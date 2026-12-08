@@ -3,6 +3,16 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [0.2.2] - 2026-12-08
+
+### Changed
+- **Higher-fidelity print view.** Every extrusion line is now drawn as a lit 3D bead at
+  the slicer's real line width and layer height, so you can see individual perimeters and
+  infill lines. Lines are coloured by type (external perimeter, perimeter, infill, solid
+  infill, top, bridge, skirt, support…) with a colour key under the view. Remaining lines
+  show as a faint ghost.
+- While a print is running on the printer, the Simulate button reads **Printer in use**.
+
 ## [0.2.1] - 2026-12-08
 
 ### Fixed

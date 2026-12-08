@@ -26,10 +26,9 @@ final class ToolpathScene {
         var hideRemaining: Bool
     }
 
-    private let printedMaterial = ToolpathScene.material(.systemOrange, alpha: 1)
-    /// Printed colour per layer: darker at the bottom, alternating slightly so layers read as 3D.
-    private var layerMaterials: [SCNMaterial] = []
-    private let remainingMaterial = ToolpathScene.material(.secondaryLabelColor, alpha: 0.18)
+    /// Lit and coloured per vertex by feature type.
+    private let printedMaterial = ToolpathScene.material(.white, alpha: 1, lit: true)
+    private let remainingMaterial = ToolpathScene.material(.white, alpha: 0.12, lit: true)
 
     init() {
         let camera = SCNCamera()
@@ -38,6 +37,25 @@ final class ToolpathScene {
         camera.fieldOfView = 40
         cameraNode.camera = camera
         scene.rootNode.addChildNode(cameraNode)
+
+        // Soft ambient fill plus a key light that follows the camera, and one from above.
+        let ambient = SCNNode()
+        ambient.light = SCNLight()
+        ambient.light?.type = .ambient
+        ambient.light?.intensity = 350
+        scene.rootNode.addChildNode(ambient)
+        let headlight = SCNNode()
+        headlight.light = SCNLight()
+        headlight.light?.type = .directional
+        headlight.light?.intensity = 650
+        headlight.eulerAngles = SCNVector3(-0.35, 0.25, 0)
+        cameraNode.addChildNode(headlight)
+        let top = SCNNode()
+        top.light = SCNLight()
+        top.light?.type = .directional
+        top.light?.intensity = 350
+        top.eulerAngles = SCNVector3(-CGFloat.pi / 2, 0, 0)
+        scene.rootNode.addChildNode(top)
         scene.rootNode.addChildNode(content)
 
         let sphere = SCNSphere(radius: 1.6)
@@ -62,17 +80,10 @@ final class ToolpathScene {
         center = ((path.minX + path.maxX) / 2, (path.minY + path.maxY) / 2)
 
         content.addChildNode(bedNode())
-        let count = max(layerCount, 0)
-        layerMaterials = (0...count).map { layer in
-            let t = count > 0 ? CGFloat(layer) / CGFloat(count) : 1
-            let brightness = 0.55 + 0.4 * t + (layer % 2 == 0 ? 0.05 : -0.05)
-            let color = NSColor(hue: 0.075, saturation: 0.85, brightness: min(brightness, 1), alpha: 1)
-            return ToolpathScene.material(color, alpha: 1)
-        }
-        for layer in 0...count {
+        for layer in 0...max(layerCount, 0) {
             let node = SCNNode()
             node.geometry = geometry(for: path.segments(inLayer: layer))
-            node.geometry?.materials = [layerMaterials[layer]]
+            node.geometry?.materials = [printedMaterial]
             content.addChildNode(node)
             layerNodes.append(node)
         }
@@ -104,12 +115,12 @@ final class ToolpathScene {
             guard layer <= maxLayer else { node.isHidden = true; continue }
             guard let currentLayer else {
                 node.isHidden = false
-                node.geometry?.materials = [layerMaterials[layer]]
+                node.geometry?.materials = [printedMaterial]
                 continue
             }
             if layer < currentLayer {
                 node.isHidden = false
-                node.geometry?.materials = [layerMaterials[layer]]
+                node.geometry?.materials = [printedMaterial]
             } else if layer > currentLayer {
                 node.isHidden = hideRemaining
                 node.geometry?.materials = [remainingMaterial]
@@ -123,7 +134,7 @@ final class ToolpathScene {
                 let range = toolpath.segments(inLayer: currentLayer)
                 let cut = min(max(printed, range.lowerBound), range.upperBound)
                 splitPrinted.geometry = geometry(for: range.lowerBound..<cut)
-                splitPrinted.geometry?.materials = [layerMaterials.indices.contains(currentLayer) ? layerMaterials[currentLayer] : printedMaterial]
+                splitPrinted.geometry?.materials = [printedMaterial]
                 splitRemaining.geometry = geometry(for: cut..<range.upperBound)
                 splitRemaining.geometry?.materials = [remainingMaterial]
             }
@@ -154,31 +165,72 @@ final class ToolpathScene {
         SCNVector3(CGFloat(x - center.x), CGFloat(z), CGFloat(-(y - center.y)))
     }
 
+    /// Each extrusion move becomes a bead: a diamond cross-section (top, right, bottom, left)
+    /// swept from start to end, sized by the slicer's line width and layer height, with
+    /// normals that make it shade like a rounded line. Coloured by feature type.
     private func geometry(for range: Range<Int>) -> SCNGeometry? {
         guard !range.isEmpty else { return nil }
         let pts = toolpath.points
-        var floats = [Float]()
-        floats.reserveCapacity(range.count * 6)
+        let n = range.count
+        var positions = [Float](); positions.reserveCapacity(n * 24)
+        var normals = [Float](); normals.reserveCapacity(n * 24)
+        var colors = [Float](); colors.reserveCapacity(n * 24)
+        var indices = [UInt32](); indices.reserveCapacity(n * 24)
+        let cx = center.x, cy = center.y
+
+        var k: UInt32 = 0
         for i in range {
             let p = i * 6
-            floats.append(contentsOf: [pts[p] - center.x, pts[p + 2], -(pts[p + 1] - center.y),
-                                       pts[p + 3] - center.x, pts[p + 5], -(pts[p + 4] - center.y)])
+            let ax = pts[p], ay = pts[p + 1], az = pts[p + 2]
+            let bx = pts[p + 3], by = pts[p + 4], bz = pts[p + 5]
+            let dx = bx - ax, dy = by - ay
+            let len = (dx * dx + dy * dy).squareRoot()
+            guard len > 0 else { continue }
+            let sx = -dy / len, sy = dx / len           // sideways, in the XY plane
+            let hw = toolpath.widths[i] / 2, hh = toolpath.heights[i] / 2
+            let c = Toolpath.featureList[Int(toolpath.features[i]) < Toolpath.featureList.count ? Int(toolpath.features[i]) : 0].color
+
+            for (ex, ey, ez) in [(ax, ay, az), (bx, by, bz)] {
+                let mz = ez - hh                        // the nozzle sits on top of the bead
+                // (printer x, y, z, normal x, y, z) for top, right, bottom, left
+                let ring: [(Float, Float, Float, Float, Float, Float)] = [
+                    (ex, ey, mz + hh, 0, 0, 1),
+                    (ex + sx * hw, ey + sy * hw, mz, sx, sy, 0),
+                    (ex, ey, mz - hh, 0, 0, -1),
+                    (ex - sx * hw, ey - sy * hw, mz, -sx, -sy, 0),
+                ]
+                for v in ring {
+                    // Printer → scene: x right, z up, y back.
+                    positions.append(contentsOf: [v.0 - cx, v.2, -(v.1 - cy)])
+                    normals.append(contentsOf: [v.3, v.5, -v.4])
+                    colors.append(contentsOf: [c.r, c.g, c.b])
+                }
+            }
+            for j: UInt32 in 0..<4 {
+                let j2 = (j + 1) % 4
+                let a0 = k + j, a1 = k + j2, b0 = k + 4 + j, b1 = k + 4 + j2
+                indices.append(contentsOf: [a0, b0, b1, a0, b1, a1])
+            }
+            k += 8
         }
-        let data = floats.withUnsafeBufferPointer { Data(buffer: $0) }
-        let vertexCount = range.count * 2
-        let source = SCNGeometrySource(data: data, semantic: .vertex, vectorCount: vertexCount,
-                                       usesFloatComponents: true, componentsPerVector: 3,
-                                       bytesPerComponent: MemoryLayout<Float>.size, dataOffset: 0,
-                                       dataStride: MemoryLayout<Float>.size * 3)
-        let indices = (0..<Int32(vertexCount)).map { $0 }
-        let element = SCNGeometryElement(indices: indices, primitiveType: .line)
-        return SCNGeometry(sources: [source], elements: [element])
+        guard k > 0 else { return nil }
+
+        func source(_ values: [Float], _ semantic: SCNGeometrySource.Semantic) -> SCNGeometrySource {
+            let data = values.withUnsafeBufferPointer { Data(buffer: $0) }
+            return SCNGeometrySource(data: data, semantic: semantic, vectorCount: Int(k),
+                                     usesFloatComponents: true, componentsPerVector: 3,
+                                     bytesPerComponent: MemoryLayout<Float>.size, dataOffset: 0,
+                                     dataStride: MemoryLayout<Float>.size * 3)
+        }
+        let element = SCNGeometryElement(indices: indices, primitiveType: .triangles)
+        return SCNGeometry(sources: [source(positions, .vertex), source(normals, .normal), source(colors, .color)],
+                           elements: [element])
     }
 
     /// The Ender 3 V2's 220 × 220 mm bed.
     private func bedNode() -> SCNNode {
         let plane = SCNPlane(width: 220, height: 220)
-        let mat = ToolpathScene.material(.tertiaryLabelColor, alpha: 0.25)
+        let mat = ToolpathScene.material(NSColor(white: 0.45, alpha: 1), alpha: 0.35)
         mat.isDoubleSided = true
         plane.materials = [mat]
         let node = SCNNode(geometry: plane)
@@ -187,9 +239,10 @@ final class ToolpathScene {
         return node
     }
 
-    private static func material(_ color: NSColor, alpha: CGFloat) -> SCNMaterial {
+    private static func material(_ color: NSColor, alpha: CGFloat, lit: Bool = false) -> SCNMaterial {
         let m = SCNMaterial()
-        m.lightingModel = .constant
+        m.lightingModel = lit ? .lambert : .constant
+        m.isDoubleSided = lit
         m.diffuse.contents = color.withAlphaComponent(alpha)
         if alpha < 1 {
             m.transparency = alpha
@@ -248,6 +301,7 @@ struct PrintPreviewCard: View {
                         .id(resetCount)
                         .frame(minHeight: 380)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
+                    FeatureLegend(features: file.toolpath.featuresPresent)
                     HStack(spacing: 12) {
                         Text("Layers").font(.caption).foregroundStyle(.secondary)
                         Slider(value: $maxLayer, in: 0...Double(max(file.layerCount, 1)))
@@ -293,5 +347,28 @@ struct PrintPreviewCard: View {
         controller.update(byte: printer.fileMatchesPrint ? printer.sdByte : nil,
                           maxLayer: Int(maxLayer.rounded()),
                           hideRemaining: hideRemaining)
+    }
+}
+
+/// Colour key for the feature types in the loaded file.
+struct FeatureLegend: View {
+    let features: Set<UInt8>
+
+    var body: some View {
+        let shown = features.sorted().filter { Int($0) < Toolpath.featureList.count }
+        if shown.count > 1 {
+            HStack(spacing: 14) {
+                ForEach(shown, id: \.self) { index in
+                    let f = Toolpath.featureList[Int(index)]
+                    HStack(spacing: 5) {
+                        Circle()
+                            .fill(Color(red: Double(f.color.r), green: Double(f.color.g), blue: Double(f.color.b)))
+                            .frame(width: 8, height: 8)
+                        Text(f.name).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+            }
+        }
     }
 }

@@ -113,12 +113,11 @@ struct ContentView: View {
                     if printer.connection == .simulating {
                         Button("Stop simulation") { printer.stopSimulation() }
                     } else {
-                        Button("Simulate print") { printer.startSimulation(speed: simSpeed) }
-                            .disabled(printer.file?.estimatedTotalSeconds == nil || printer.isPrintingOnPrinter)
-                        if printer.isPrintingOnPrinter {
-                            Text("Not available while the printer is printing.")
-                                .font(.caption).foregroundStyle(.secondary)
-                        } else if printer.connection == .connected {
+                        Button(printer.isPrintingOnPrinter ? "Printer in use" : "Simulate print") {
+                            printer.startSimulation(speed: simSpeed)
+                        }
+                        .disabled(printer.file?.estimatedTotalSeconds == nil || printer.isPrintingOnPrinter)
+                        if printer.connection == .connected && !printer.isPrintingOnPrinter {
                             Text("Pauses the printer connection and reconnects when the simulation ends.")
                                 .font(.caption).foregroundStyle(.secondary)
                         }

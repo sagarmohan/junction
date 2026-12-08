@@ -84,6 +84,9 @@ struct GCodeFile {
         var lineMotionTime: [Float] = []
         lineMotionTime.reserveCapacity(200_000)
         var path = Toolpath()
+        var feature: UInt8 = 0
+        var extrusionWidth: Float = 0.45
+        var layerHeight: Float = 0.2
 
         data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let bytes = raw.bindMemory(to: UInt8.self)
@@ -98,6 +101,12 @@ struct GCodeFile {
                 if line.hasPrefix(";") {
                     if line.hasPrefix(";LAYER_CHANGE") {
                         layer += 1
+                    } else if line.hasPrefix(";TYPE:") {
+                        feature = Toolpath.feature(named: String(line.dropFirst(6)))
+                    } else if line.hasPrefix(";WIDTH:"), let w = Float(line.dropFirst(7)), w > 0 {
+                        extrusionWidth = w
+                    } else if line.hasPrefix(";HEIGHT:"), let h = Float(line.dropFirst(8)), h > 0 {
+                        layerHeight = h
                     } else if line.hasPrefix(";Z:"), let layerTop = Double(line.dropFirst(3)) {
                         if layerZ.count < Int(layer) { layerZ.append(layerTop) }
                     } else if line.hasPrefix("; filament used [mm] =") {
@@ -133,7 +142,8 @@ struct GCodeFile {
                                 cumulativeE += eDelta
                             }
                             if eDelta > 0 && (nx != x || ny != y) {
-                                path.add(from: (x, y, z), to: (nx, ny, nz), byte: start, layer: Int(layer))
+                                path.add(from: (x, y, z), to: (nx, ny, nz), byte: start, layer: Int(layer),
+                                         width: extrusionWidth, height: layerHeight, feature: feature)
                             }
                             x = nx; y = ny; z = nz
                         case "G92":
@@ -227,6 +237,12 @@ struct Toolpath {
     private(set) var points: [Float] = []
     /// Byte offset of the line that makes each segment.
     private(set) var byteOffsets: [Int] = []
+    /// Extrusion width and height (mm) and feature type of each segment.
+    private(set) var widths: [Float] = []
+    private(set) var heights: [Float] = []
+    private(set) var features: [UInt8] = []
+    /// Feature types that appear in this file.
+    private(set) var featuresPresent = Set<UInt8>()
     /// layerStarts[L] is the first segment of layer L; layerStarts[layerCount + 1] is the end.
     private(set) var layerStarts: [Int] = []
     private(set) var minX = Float.greatestFiniteMagnitude, maxX = -Float.greatestFiniteMagnitude
@@ -239,10 +255,15 @@ struct Toolpath {
     var segmentCount: Int { byteOffsets.count }
     var isEmpty: Bool { byteOffsets.isEmpty }
 
-    mutating func add(from a: (Double, Double, Double), to b: (Double, Double, Double), byte: Int, layer: Int) {
+    mutating func add(from a: (Double, Double, Double), to b: (Double, Double, Double), byte: Int, layer: Int,
+                      width: Float, height: Float, feature: UInt8) {
         while layerStarts.count <= layer { layerStarts.append(byteOffsets.count) }
         points.append(contentsOf: [Float(a.0), Float(a.1), Float(a.2), Float(b.0), Float(b.1), Float(b.2)])
         byteOffsets.append(byte)
+        widths.append(min(max(width, 0.1), 2))
+        heights.append(min(max(height, 0.05), 1))
+        features.append(feature)
+        featuresPresent.insert(feature)
         allMinX = min(allMinX, Float(a.0), Float(b.0)); allMaxX = max(allMaxX, Float(a.0), Float(b.0))
         allMinY = min(allMinY, Float(a.1), Float(b.1)); allMaxY = max(allMaxY, Float(a.1), Float(b.1))
         guard layer >= 1 else { return } // min/max X/Y/Z frame the model, not the purge line
@@ -289,5 +310,43 @@ struct Toolpath {
     func endPoint(ofSegment index: Int) -> (x: Float, y: Float, z: Float) {
         let p = index * 6
         return (points[p + 3], points[p + 4], points[p + 5])
+    }
+}
+
+extension Toolpath {
+    struct Feature {
+        let name: String
+        let color: (r: Float, g: Float, b: Float)
+    }
+
+    /// PrusaSlicer's ;TYPE: names, with colours close to its preview. Index 0 is "other".
+    static let featureList: [Feature] = [
+        Feature(name: "Other", color: (0.62, 0.62, 0.62)),
+        Feature(name: "External perimeter", color: (1.00, 0.55, 0.10)),
+        Feature(name: "Perimeter", color: (1.00, 0.82, 0.30)),
+        Feature(name: "Overhang perimeter", color: (0.20, 0.35, 1.00)),
+        Feature(name: "Internal infill", color: (0.70, 0.18, 0.18)),
+        Feature(name: "Solid infill", color: (0.62, 0.28, 0.78)),
+        Feature(name: "Top solid infill", color: (0.95, 0.32, 0.32)),
+        Feature(name: "Ironing", color: (1.00, 0.55, 0.65)),
+        Feature(name: "Bridge infill", color: (0.40, 0.62, 0.95)),
+        Feature(name: "Gap fill", color: (0.95, 0.95, 0.95)),
+        Feature(name: "Skirt/Brim", color: (0.10, 0.62, 0.56)),
+        Feature(name: "Support material", color: (0.35, 0.82, 0.35)),
+        Feature(name: "Support material interface", color: (0.15, 0.55, 0.22)),
+        Feature(name: "Wipe tower", color: (0.62, 0.90, 0.62)),
+    ]
+
+    private static let featureIndex: [String: UInt8] = {
+        var map: [String: UInt8] = [:]
+        for (i, f) in featureList.enumerated() { map[f.name.lowercased()] = UInt8(i) }
+        // Cura-style names
+        map["wall-outer"] = 1; map["wall-inner"] = 2; map["fill"] = 4; map["skin"] = 5
+        map["skirt"] = 10; map["support"] = 11; map["support-interface"] = 12
+        return map
+    }()
+
+    static func feature(named name: String) -> UInt8 {
+        featureIndex[name.trimmingCharacters(in: .whitespaces).lowercased()] ?? 0
     }
 }
