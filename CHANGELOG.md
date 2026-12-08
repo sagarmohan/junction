@@ -3,6 +3,19 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [0.2.4] - 2026-12-08
+
+### Changed
+- The print view's main scheme is now **Filament**: the model is drawn in your filament
+  colour, Bambu green (#00AE42) by default, shaded darker at the bottom. The layer being
+  printed shows in a contrasting colour picked automatically (pink for green).
+- A colour picker under the view sets the filament colour; Reset goes back to green.
+  The choice is remembered.
+
+### Planned
+- Match the print view to the loaded filament automatically, from the slicer's
+  `filament_colour` in the G-code, and later from per-filament profiles.
+
 ## [0.2.3] - 2026-12-08
 
 ### Changed

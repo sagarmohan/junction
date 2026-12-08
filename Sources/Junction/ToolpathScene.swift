@@ -4,15 +4,42 @@ import AppKit
 
 /// Colour schemes for the print view.
 enum PrintViewColors: String, CaseIterable, Identifiable {
-    /// Everything in Junction orange, shaded by height; the current layer stands out in cyan.
-    case orange = "Orange"
+    /// Everything in the filament colour, shaded by height; the current layer stands out
+    /// in a contrasting colour.
+    case filament = "Filament"
     /// Each line coloured by what it is (walls, infill, support…).
     case lineType = "Line type"
 
     var id: String { rawValue }
 
-    static let currentLayer: (r: Float, g: Float, b: Float) = (0.25, 0.85, 1.00)
-    static let orangeBase: (r: Float, g: Float, b: Float) = (1.00, 0.55, 0.12)
+    /// Bambu Lab green, #00AE42.
+    static let defaultFilamentHex = "#00AE42"
+}
+
+typealias RGB = (r: Float, g: Float, b: Float)
+
+enum ColorMath {
+    static func rgb(hex: String) -> RGB? {
+        var h = hex.trimmingCharacters(in: .whitespaces)
+        if h.hasPrefix("#") { h.removeFirst() }
+        guard h.count == 6, let v = UInt32(h, radix: 16) else { return nil }
+        return (Float((v >> 16) & 0xFF) / 255, Float((v >> 8) & 0xFF) / 255, Float(v & 0xFF) / 255)
+    }
+
+    static func hex(_ c: RGB) -> String {
+        func byte(_ x: Float) -> Int { Int((min(max(x, 0), 1) * 255).rounded()) }
+        return String(format: "#%02X%02X%02X", byte(c.r), byte(c.g), byte(c.b))
+    }
+
+    /// A colour that stands out against `c`: its opposite hue, bright and saturated;
+    /// orange for greys, whites and blacks.
+    static func highlight(for c: RGB) -> RGB {
+        let ns = NSColor(srgbRed: CGFloat(c.r), green: CGFloat(c.g), blue: CGFloat(c.b), alpha: 1)
+        guard ns.saturationComponent > 0.2 else { return (1.00, 0.55, 0.12) }
+        let hue = (ns.hueComponent + 0.5).truncatingRemainder(dividingBy: 1)
+        let out = NSColor(hue: hue, saturation: 0.75, brightness: 1, alpha: 1).usingColorSpace(.sRGB) ?? ns
+        return (Float(out.redComponent), Float(out.greenComponent), Float(out.blueComponent))
+    }
 }
 
 /// SceneKit scene for a G-code toolpath: printed layers solid, remaining layers faint,
@@ -83,13 +110,17 @@ final class ToolpathScene {
 
     // MARK: - Loading
 
-    private(set) var colors: PrintViewColors = .orange
+    private(set) var colors: PrintViewColors = .filament
+    private var filament: RGB = (0, 0.68, 0.26)
+    private var highlight: RGB = (1, 0.4, 0.7)
 
-    func load(_ path: Toolpath, layerCount: Int, id: UUID, colors: PrintViewColors) {
-        guard id != loadedID || colors != self.colors else { return }
+    func load(_ path: Toolpath, layerCount: Int, id: UUID, colors: PrintViewColors, filament: RGB) {
+        guard id != loadedID || colors != self.colors || filament != self.filament else { return }
         let sameFile = id == loadedID
         loadedID = id
         self.colors = colors
+        self.filament = filament
+        self.highlight = ColorMath.highlight(for: filament)
         toolpath = path
         lastState = nil
         content.childNodes.forEach { $0.removeFromParentNode() }
@@ -153,7 +184,7 @@ final class ToolpathScene {
                 let range = toolpath.segments(inLayer: currentLayer)
                 let cut = min(max(printed, range.lowerBound), range.upperBound)
                 splitPrinted.geometry = geometry(for: range.lowerBound..<cut,
-                                                 highlight: colors == .orange ? PrintViewColors.currentLayer : nil)
+                                                 highlight: colors == .filament ? highlight : nil)
                 splitPrinted.geometry?.materials = [printedMaterial]
                 splitRemaining.geometry = geometry(for: cut..<range.upperBound)
                 splitRemaining.geometry?.materials = [remainingMaterial]
@@ -252,12 +283,11 @@ final class ToolpathScene {
         case .lineType:
             let f = Int(toolpath.features[i])
             return Toolpath.featureList[f < Toolpath.featureList.count ? f : 0].color
-        case .orange:
+        case .filament:
             // Darker at the bottom, brighter at the top, so the shape reads in 3D.
             let t = toolpath.maxZ > 0 ? min(max(z / toolpath.maxZ, 0), 1) : 1
-            let k = 0.55 + 0.45 * t
-            let o = PrintViewColors.orangeBase
-            return (o.r * k, o.g * k, o.b * k)
+            let k = 0.6 + 0.4 * t
+            return (filament.r * k, filament.g * k, filament.b * k)
         }
     }
 
@@ -326,7 +356,20 @@ struct PrintPreviewCard: View {
     @State private var maxLayer: Double = 0
     @State private var hideRemaining = false
     @State private var resetCount = 0
-    @AppStorage("printViewColors") private var colors: PrintViewColors = .orange
+    @AppStorage("printViewColors") private var colors: PrintViewColors = .filament
+    @AppStorage("filamentColor") private var filamentHex = PrintViewColors.defaultFilamentHex
+
+    private var filamentRGB: RGB { ColorMath.rgb(hex: filamentHex) ?? (0, 0.68, 0.26) }
+
+    private var filamentColor: Binding<Color> {
+        Binding(
+            get: { let c = filamentRGB; return Color(.sRGB, red: Double(c.r), green: Double(c.g), blue: Double(c.b)) },
+            set: { newValue in
+                if let ns = NSColor(newValue).usingColorSpace(.sRGB) {
+                    filamentHex = ColorMath.hex((Float(ns.redComponent), Float(ns.greenComponent), Float(ns.blueComponent)))
+                }
+            })
+    }
 
     var body: some View {
         GroupBox {
@@ -340,7 +383,13 @@ struct PrintPreviewCard: View {
                         if colors == .lineType {
                             FeatureLegend(features: file.toolpath.featuresPresent)
                         } else {
-                            OrangeLegend()
+                            FilamentLegend(filament: filamentRGB)
+                            ColorPicker("Filament colour", selection: filamentColor, supportsOpacity: false)
+                                .font(.caption)
+                                .fixedSize()
+                            Button("Reset") { filamentHex = PrintViewColors.defaultFilamentHex }
+                                .controlSize(.small)
+                                .help("Back to Bambu green")
                         }
                         Picker("Colours", selection: $colors) {
                             ForEach(PrintViewColors.allCases) { Text($0.rawValue).tag($0) }
@@ -372,6 +421,7 @@ struct PrintPreviewCard: View {
                 .onChange(of: maxLayer) { refresh() }
                 .onChange(of: hideRemaining) { refresh() }
                 .onChange(of: colors) { load(file) }
+                .onChange(of: filamentHex) { load(file) }
             } else {
                 VStack(spacing: 6) {
                     Image(systemName: "cube.transparent").font(.largeTitle)
@@ -386,7 +436,7 @@ struct PrintPreviewCard: View {
 
     private func load(_ file: GCodeFile) {
         let isNew = controller.loadedID != file.id
-        controller.load(file.toolpath, layerCount: file.layerCount, id: file.id, colors: colors)
+        controller.load(file.toolpath, layerCount: file.layerCount, id: file.id, colors: colors, filament: filamentRGB)
         if isNew { maxLayer = Double(file.layerCount) }
         refresh()
     }
@@ -421,19 +471,21 @@ struct FeatureLegend: View {
     }
 }
 
-struct OrangeLegend: View {
+struct FilamentLegend: View {
+    let filament: RGB
+
     var body: some View {
         HStack(spacing: 14) {
-            swatch(PrintViewColors.orangeBase, "Printed")
-            swatch(PrintViewColors.currentLayer, "Current layer")
+            swatch(filament, "Printed")
+            swatch(ColorMath.highlight(for: filament), "Current layer")
             swatch((0.55, 0.55, 0.58), "Remaining")
             Spacer()
         }
     }
 
-    private func swatch(_ c: (r: Float, g: Float, b: Float), _ name: String) -> some View {
+    private func swatch(_ c: RGB, _ name: String) -> some View {
         HStack(spacing: 5) {
-            Circle().fill(Color(red: Double(c.r), green: Double(c.g), blue: Double(c.b))).frame(width: 8, height: 8)
+            Circle().fill(Color(.sRGB, red: Double(c.r), green: Double(c.g), blue: Double(c.b))).frame(width: 8, height: 8)
             Text(name).font(.caption).foregroundStyle(.secondary)
         }
     }

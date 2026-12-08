@@ -73,8 +73,10 @@ dependencies, no bloat.
 - **v0.2 (done, 0.2.0):** 3D G-code view (SceneKit, `ToolpathScene.swift`), auto-match
   file from a watch folder, remember port/file, auto-reconnect, finished state, Pace fix.
   Menu bar status and notifications (`MenuBar.swift`, `Notifier.swift`) from v0.3 also shipped.
-- **Next:** app icon; optional MQTT events to House Agent; check the 3D view's
-  performance on big files.
+- **Next:** print view colour follows the loaded filament automatically (read
+  `; filament_colour = #RRGGBB` from the G-code; later per-filament profiles). Sagar wants
+  the model drawn in the real filament colour (default Bambu green #00AE42). Optional MQTT
+  events to House Agent; check the 3D view's performance on big files (Benchy ~4-5 s).
 - **v0.4+:** print over USB from the app (line numbers and checksums, resend handling,
   `ok` flow control); a separate safety watchdog with power-cut authority (smart plug);
   camera snapshots (UniFi Protect via Scrypted); calibration loops; per-filament profiles.
