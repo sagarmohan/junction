@@ -32,7 +32,7 @@ struct ContentView: View {
     private var sidebar: some View {
         @Bindable var printer = printer
         return VStack(alignment: .leading, spacing: 18) {
-            Text("End Game")
+            Text("Junction")
                 .font(.title2.weight(.semibold))
 
             GroupBox {

@@ -1,4 +1,6 @@
-# End Game — v0.1
+# Junction
+
+(Formerly End Game.) Version 0.1.1.
 
 A small companion Mac app for the Ender 3 V2. It watches a print over USB and shows
 progress, layer, time remaining, finish time, filament used and temperatures.
@@ -7,18 +9,22 @@ progress, layer, time remaining, finish time, filament used and temperatures.
 
 You still start prints from the SD card. Over USB, Marlin reports which byte of the
 file it's on (`M27`) and the temperatures (`M155`). Load the **same .gcode file** you
-copied to the card and End Game maps that byte position to layer, filament and time.
+copied to the card and Junction maps that byte position to layer, filament and time.
 If the file you load isn't the same size as the one printing, it warns you.
 
-## Build and run (on the studio Mac)
+## Build and install
 
-Requires macOS 14+ and Xcode.
+Requires macOS 14+ and Xcode (or the Command Line Tools). The code lives in
+`~/Developer/Junction`.
 
 ```bash
-cd EndGame
-swift run            # quick run from Terminal
-./make-app.sh        # or build "End Game.app" you can put in /Applications
+cd ~/Developer/Junction
+git pull                 # get the latest changes
+./make-app.sh            # builds and installs /Applications/Junction.app
 ```
+
+`./make-app.sh --no-install` only builds `build/Junction.app`. `swift run` runs it
+straight from Terminal. GitHub Actions builds every push on a Mac runner.
 
 You can also open `Package.swift` in Xcode and press Run.
 
@@ -32,10 +38,10 @@ Don't connect for the first time in the middle of a print you care about.
 
 ## Files
 
-- `Sources/EndGame/SerialPort.swift`: USB serial (POSIX, no dependencies)
-- `Sources/EndGame/GCodeFile.swift`: parses G-code into per-byte layer, filament and time tables
-- `Sources/EndGame/PrinterModel.swift`: Marlin parsing, ETA, simulation
-- `Sources/EndGame/ContentView.swift`: the window
+- `Sources/Junction/SerialPort.swift`: USB serial (POSIX, no dependencies)
+- `Sources/Junction/GCodeFile.swift`: parses G-code into per-byte layer, filament and time tables
+- `Sources/Junction/PrinterModel.swift`: Marlin parsing, ETA, simulation
+- `Sources/Junction/ContentView.swift`: the window
 - `ender3v2_bltouch_dd_pla.ini`: PrusaSlicer profile (BLTouch, direct drive, PLA), with
   remaining-time hints (`M73`) turned on so ETAs are exact for future slices
 

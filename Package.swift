@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "EndGame",
+    name: "Junction",
     platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(
-            name: "EndGame",
-            path: "Sources/EndGame"
+            name: "Junction",
+            path: "Sources/Junction"
         )
     ]
 )

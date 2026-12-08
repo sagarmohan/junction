@@ -22,7 +22,7 @@ final class SerialPort {
 
     private var fd: Int32 = -1
     private var source: DispatchSourceRead?
-    private let queue = DispatchQueue(label: "endgame.serial")
+    private let queue = DispatchQueue(label: "junction.serial")
     private var buffer = Data()
 
     init(path: String) {

@@ -15,12 +15,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct EndGameApp: App {
+struct JunctionApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var printer = PrinterModel()
 
     var body: some Scene {
-        WindowGroup("End Game") {
+        WindowGroup("Junction") {
             ContentView()
                 .environment(printer)
                 .frame(minWidth: 860, minHeight: 560)
