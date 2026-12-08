@@ -1,6 +1,6 @@
 # Junction specification
 
-_Version 0.5.0. Describes what the app does today and how. Kept up to date with every
+_Version 0.6.0. Describes what the app does today and how. Kept up to date with every
 release._
 
 ## 1. Purpose
@@ -120,17 +120,27 @@ time and the 3D view still work.
 - **Connection:** port picker and rescan. Remembers the last port and connects at launch.
   Reconnects automatically every 3 s after an unplug, to the same port or to the only
   printer-like port. One checkbox turns both off.
-- **Job:** open or drop a .gcode file. The last file reloads at launch.
+- **Job:** open or drop a .gcode file. The last file reloads at launch. Files are parsed
+  on a background task (`loadFile(_:completion:)`; the sidebar and print view show
+  "Reading…"), and `GCodeCache` keeps the last 3 parses keyed by path, size and
+  modification date, so queue files (read ahead by the queue) open instantly.
 - **Auto-match:** a chosen "sliced files" folder is scanned (at most every 15 s) for a
   .gcode/.gco/.g file whose size equals the SD job's; the newest match is loaded.
-- **Dashboard:** progress ring, layer, remaining, elapsed / total time, finishes / finished
-  at, filament used (g or m), pace vs. slicer, temperature readouts and a 15-minute chart.
+- **Dashboard:** progress ring, layer, remaining, started at (with "… ago" or "took …";
+  "about" when estimated as now − elapsed because Junction joined mid-print; measured when
+  first seen below 2 %), finishes / finished at, filament used (g or m), pace vs. slicer,
+  temperature tiles and a 15-minute chart. Temperature tiles are tinted by `HeatColor`:
+  fraction = (T − 25 °C) / (hot − 25 °C) with hot = 220 °C (nozzle) or 65 °C (bed), mapped
+  blue → amber → orange → red; the chart's plot area has the same scale bottom to top.
 - **3D print view (SceneKit):** every extrusion move is drawn as a lit bead with the
   slicer's width and height (`;WIDTH:`, `;HEIGHT:`). Printed layers are solid, remaining
   ones a faint ghost, the current layer splits at the nozzle, and a red sphere marks the
   nozzle. Orbit, zoom, layer slider, "Hide remaining", reset view. Colour schemes:
   *Filament* (default; the model in the filament colour, Bambu green #00AE42 by default,
-  current layer in a contrasting colour) and *Line type* (by `;TYPE:`).
+  current layer in a contrasting colour) and *Line type* (by `;TYPE:`). In *Filament* mode
+  the colour comes from the file's `; filament_colour = #RRGGBB` (first entry; PrusaSlicer's
+  stock #29B2B2 is ignored) when *From G-code* is on (`filamentFromGCode`, default on),
+  else from the colour picker.
 - **Simulate:** plays the loaded file back at 60×, 300× or 1000× using the slicer's
   timing. Disabled during a real print, when the button reads "Printer in use".
 - **Menu bar:** Junction icon with percent and time left; a panel with layer, ETA and
@@ -147,8 +157,31 @@ time and the 3D view still work.
   tiles (layer, remaining, finishes at, elapsed, nozzle, bed, filament, pace; temperature
   tiles open a 15-minute chart) and the 3D print view. Start and Stop confirm first.
 - **Slicing:** see section 6a.
-- **Settings window (⌘,):** slicer setup, auto-connect, sliced-files folder, queue folder (Show in
-  Finder), Claude connection status and Set Up…, default simulation speed.
+- **Print History** (window `history`, ⌘Y, toolbar): `PrintHistory` stores `PrintRecord`s
+  (name, start/end, whether the start was measured, outcome finished/stopped/failed, SD
+  card or USB, progress, layers, slicer estimate, filament, G-code path, note) in
+  `~/Library/Application Support/Junction/History/history.json`, newest first. A record is
+  added once per print by `recordHistory` on finish (`markFinished`), stop (Stop button,
+  "Not SD printing" mid-print, USB cancel) and USB failure; never for simulations. Table
+  with search, totals, "vs. slicer", Print Again (adds the G-code back to the queue with
+  source "History"; never starts a print), Show in Finder, Remove.
+- **Done folder:** when a print from the queue finishes (`currentQueueItemID`, set when
+  Junction starts or recognises a queue print), its G-code is copied to the done folder
+  (`doneFolderPath`, default `~/Library/Application Support/Junction/Done/`) as
+  `<name>.gcode` and the item leaves the queue (`moveFinishedToDone`, default on).
+- **Guidance:** `Guide.swift`. Topics: getting started, which way to print, managing the
+  queue, Simulate, history and the done folder, the SD card list, slicing. `TipCard`
+  shows a topic's summary inline until dismissed (`tip.dismissed.<topic>`; all hidden by
+  `tips.allHidden`); `GuideButton` (?) and Help → Junction Guide (⌘?) open the Guide
+  window (`guide`) at a topic. Tips appear on the dashboard (getting started, or Simulate
+  while simulating), the Queue window (queue, print methods) and History.
+- **Launch screen:** an overlay on the main window once per launch with the icon, name,
+  version and "Don't use my tokens to patronize me!"; fades after 2.2 s or on a click or
+  key. `showLaunchScreen` (default on).
+- **Settings window (⌘,):** auto-connect, delete files from the SD card after they print,
+  sliced-files folder, queue folder, done folder (move finished prints, Choose…, Show in
+  Finder), Claude connection, slicer setup, Marketplace, appearance (launch screen, tips,
+  show all tips again), default simulation speed.
 - **Printer Control window:** motion, temperature and fan, extruder, live tuning,
   leveling and settings; see section 4.
 - **Console window:** terminal style (green on black) log of everything sent and
@@ -267,7 +300,9 @@ source:)` or by posting `JunctionOpenModelForSlicing` with `url`, `name` and `so
 `filamentColor` (hex), `deleteSDAfterPrint` (default on: after a print Junction
 started from the sidebar or an upload finishes, and the job's size matches that file,
 send `M30 <name>` 3 s later; stopped jobs clear it), `slicerKind`, `slicerApp.prusa`, `slicerApp.orca`,
-`marketplace.site`, `marketplace.favorites`, `marketplace.recent` (JSON), `marketplace.autoSlice`.
+`marketplace.site`, `marketplace.favorites`, `marketplace.recent` (JSON), `marketplace.autoSlice`,
+`filamentFromGCode`, `moveFinishedToDone`, `doneFolderPath`, `showLaunchScreen`,
+`tips.allHidden`, `tip.dismissed.<topic>`, `sidebar.*Expanded`.
 
 The queue lives in `~/Library/Application Support/Junction/Queue/`: `queue.json` (the
 ordered items; written only by the app), `Files/` (a copy of each item's G-code) and
@@ -306,6 +341,10 @@ the app checks it every 2 s).
 | `Marketplace.swift` | Model Marketplace sites, favourites, downloads, unzip |
 | `MarketplaceBrowser.swift` | One site's WKWebView, download capture, sign-in pop-ups |
 | `MarketplaceView.swift` | Marketplace window, download card, hand-off to Slice/queue, sidebar rows, Settings section |
+| `PrintHistory.swift` | Print records, storage, reprint, done folder |
+| `HistoryView.swift` | Print History window |
+| `Guide.swift` | Guide topics, tip cards, Guide window |
+| `LaunchScreen.swift` | Launch screen |
 | `JunctionMCP/main.swift` | `junction-mcp`, the MCP server for Claude |
 
 ## 9. Build and release

@@ -3,7 +3,34 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
-## [Unreleased]
+## [0.6.0] - 2026-12-08
+
+### Added
+- **Print History** (toolbar History, Printer → Print History…, ⌘Y). Every print that
+  finishes, stops or fails is kept with its start time, how long it took against the
+  slicer's estimate, filament used and how far it got. Totals at the top. **Print Again**
+  puts a print back in Up next.
+- **Done folder.** When a print from the queue finishes, its G-code leaves Up next and
+  moves to the done folder. Choose the folder or turn this off in Settings › Print queue.
+- **Start time** on the dashboard, next to the finish time, with how long ago it began
+  (marked "about" when Junction joined a print already running).
+- **Print view in the filament's colour.** When the G-code names its filament colour
+  (`filament_colour`), the 3D view uses it. Untick *From G-code* to use your own colour.
+- **Built-in guidance.** Tips appear the first time you meet a feature (getting started,
+  which way to print, managing the queue, Simulate, History) and the **Junction Guide**
+  (Help menu, ⌘?) explains each in full, including when to upload to the printer's card,
+  when to stream over USB and when to use a card in the Mac. Hide or bring back tips in
+  Settings › Appearance.
+- **Launch screen** with the icon and the motto: "Don't use my tokens to patronize me!"
+  It fades after a moment or with a click, and can be turned off in Settings › Appearance.
+
+### Changed
+- **Temperature tiles warm up with the heat:** a cool blue wash at room temperature turns
+  amber, orange and then red as the nozzle or bed reaches printing temperature. The
+  temperature chart has the same scale behind it.
+- **Big files open faster.** G-code is read in the background (the window stays usable and
+  shows "Reading…"), a file read recently opens instantly (queue files are read ahead),
+  and building the 3D view does far less work.
 
 ### Fixed
 - **OrcaSlicer slicing** failed with "run found error, exit". Orca only sets up its

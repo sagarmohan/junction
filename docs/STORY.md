@@ -1,6 +1,6 @@
 # The story of Junction
 
-_Last updated: build 47, version 0.5.0 (8 December 2026). Refreshed every 10 builds or
+_Last updated: build 62, version 0.6.0 (8 December 2026). Refreshed every 10 builds or
 with each major feature._
 
 > **Draft.** The line marked _[to confirm]_ is Claude's best guess. Sagar will replace
@@ -61,11 +61,18 @@ Settings window. The **Model Marketplace** browses MakerWorld and Printables ins
 app, **Slice** turns a downloaded model into G-code with PrusaSlicer or OrcaSlicer, and
 the result goes straight into the queue.
 
+Version 0.6 came from a family feature list. Sagar's son wrote down what the Ender
+project should do, and most of it was already there; the rest arrived together: a
+**Print History** with reprinting, a done folder for finished jobs, the start time on the
+dashboard, the print view taking its colour from the G-code, temperature tiles that glow
+warmer as things heat up, built-in guidance that explains each choice (above all, when to
+upload to the printer's card and when to stream), faster loading of big files, and a
+launch screen with the family motto for AI agents: "Don't use my tokens to patronize me!"
+
 ## Where it's going
 
-Next come print history, the print view taking its colour from the G-code, faster big
-files and built-in guidance that explains each choice as you make it. Further out: native
-iPhone and Apple Watch apps, filament inventory, a safety watchdog that can cut power,
-and camera snapshots. The guiding
+Next: Slice writes the real filament colour into its G-code. Further out: native iPhone
+and Apple Watch apps, filament inventory and spool scanning, Thingiverse, more than one
+printer, a safety watchdog that can cut power, and a camera that can spot a failed print. The guiding
 rule stays the same as on day one: small, native, and never risky for a print in
 progress. See **Future features**.

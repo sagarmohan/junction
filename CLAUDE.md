@@ -54,7 +54,7 @@ dependencies, no bloat.
   `docs/ROADMAP.md` (future features; move shipped items out), `docs/STORY.md` (the
   story; refresh every 10 builds or with each major feature, and update its "Last
   updated" line. Build number = `git rev-list --count HEAD`. Story last refreshed at
-  build 47, so next at build 57. Items marked [to confirm] await Sagar's own words).
+  build 62, so next at build 72. Items marked [to confirm] await Sagar's own words).
 - macOS 14+, swift-tools-version 5.9 (Swift 5 language mode).
 - Always build after changes and fix all errors and warnings before handing back.
 
@@ -89,10 +89,11 @@ dependencies, no bloat.
 - **v0.2 (done, 0.2.0):** 3D G-code view (SceneKit, `ToolpathScene.swift`), auto-match
   file from a watch folder, remember port/file, auto-reconnect, finished state, Pace fix.
   Menu bar status and notifications (`MenuBar.swift`, `Notifier.swift`) from v0.3 also shipped.
-- **Next:** print view colour follows the loaded filament automatically (read
-  `; filament_colour = #RRGGBB` from the G-code; later per-filament profiles). Sagar wants
-  the model drawn in the real filament colour (default Bambu green #00AE42). Optional MQTT
-  events to House Agent; check the 3D view's performance on big files (Benchy ~4-5 s).
+- **v0.6 (0.6.0):** Print History (`PrintHistory.swift`, `HistoryView.swift`), done folder,
+  start time, print view colour from `; filament_colour`, heat-tinted temperature tiles,
+  guidance (`Guide.swift`), launch screen with the tagline "Don't use my tokens to
+  patronize me!" (exact wording, from Sagar and Sagar's son), background G-code loading
+  with `GCodeCache`. Next: Slice writes the filament colour; MQTT events to House Agent.
 - **v0.4 (0.4.0):** Print Queue (`PrintQueue.swift`, `QueueView.swift`) with three print
   methods: upload to the printer's SD over USB with M28/M29 then print (Sagar's default),
   stream over USB (optional; `HostJob.swift` does line numbers, checksums, resend and `ok`

@@ -2,28 +2,12 @@
 
 What's planned, roughly in order. Shipped items move to the release notes.
 
-## Planned for 0.6.0
+## Next
 
-- **Print history.** Every print kept with its file, start and finish times, how long it
-  took against the slicer's estimate, filament used and how it ended (finished, stopped,
-  failed). Reprint from history in one click. The main window also shows when the current
-  print started, next to the finish time.
-- **Done folder.** Finished jobs move their G-code from the queue into a "done" folder
-  you choose in Settings, next to the watch folder.
-- **Print view follows the filament.** Read the slicer's filament colour from the G-code
-  (`; filament_colour = #RRGGBB`) so the model shows in the real colour of the spool.
-- **Built-in guidance.** Short tips and walkthroughs where you need them: which print
-  method to pick (upload to the printer's SD card, stream over USB, or a card in the
-  Mac) and why, how Simulate works, and how to manage the queue. Shown the first time and
-  always reachable from a help button.
-- **Richer, heat-aware look.** Temperature tiles and the temperature chart get background
-  gradients that warm with the heat: cool blue near room temperature, through orange, to
-  red-hot at printing temperatures, so you can see how hot things are at a glance.
-- **Launch screen.** A brief splash with the icon and the tagline Sagar and Sagar's son came
-  up with: "Don't use my tokens to patronize me!" It fades on its own after a moment,
-  a click dismisses it, and it never slows down opening the app.
-- **Faster big files.** Parse G-code and build the 3D view in the background, so large
-  files open as quickly as the Benchy (about 4–5 s today).
+- **Slicer colour from your filament.** When Junction slices, write the chosen filament
+  colour into the G-code, so the print view and History show the real spool colour.
+- **Guidance in Slice and the Marketplace**, matching the tips elsewhere.
+- **3D view built in the background** for very large files (parsing already is).
 
 ## Software, later
 
@@ -88,15 +72,15 @@ The original feature list, and where each item stands:
 |---|---|
 | Directly print with the app | Shipped (0.4, Print Queue) |
 | Queue, rearrange and delete from the queue | Shipped (0.4, and Up next in the 0.5 sidebar) |
-| Print history | Planned for 0.6.0 |
+| Print history | Shipped (0.6) |
 | Print, pause, quit | Shipped (main window and Control) |
 | Slicer | Shipped (0.5, Slice with PrusaSlicer or OrcaSlicer) |
 | Camera feed and detection | Needs new hardware |
 | Smart outlet for emergency shutoff | Needs new hardware (safety watchdog) |
 | No printing while an object is on the bed | Needs new hardware (camera) |
-| Print time, start time, end time, estimation | Shipped, except start time (0.6.0) |
+| Print time, start time, end time, estimation | Shipped (start time in 0.6) |
 | Directly drag a G-code file | Shipped |
-| Watch folder, printing folder, done folder | Watch and queue folders shipped; done folder in 0.6.0 |
+| Watch folder, printing folder, done folder | Shipped (done folder in 0.6) |
 | Connect Thingiverse | Later |
 | Presets that turn an STL into G-code | Shipped (0.5, Slice presets) |
 | Multiple printers, one queue split between them | Later |
