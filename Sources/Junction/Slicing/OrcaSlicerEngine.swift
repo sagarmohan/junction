@@ -22,10 +22,50 @@ struct OrcaSlicerEngine: SlicerEngine {
 
     static let machineParent = "Creality Ender-3 V2 0.4 nozzle"
     static let processParent = "0.20mm Standard @Creality Ender3V2"
-    static let filamentParent = "Creality Generic PLA"
+    static let filamentParent = "Generic PLA @Creality"
+
+    /// Orca's data folder. Its `system/` subfolder holds the vendor profiles that
+    /// "inherits" names are looked up in; Orca fills it the first time the app is opened.
+    static var dataDir: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("OrcaSlicer", isDirectory: true)
+    }
+
+    enum ProfileStatus: Equatable {
+        case ready
+        /// Orca has never been opened, so there's no `system/` folder.
+        case neverOpened
+        /// Orca has been opened, but the Creality Ender-3 V2 profile isn't installed.
+        case missingPrinter
+    }
+
+    /// Whether Orca's system profiles include the Ender-3 V2 profiles Junction inherits from.
+    static func profileStatus() -> ProfileStatus {
+        let fm = FileManager.default
+        let system = dataDir.appendingPathComponent("system", isDirectory: true)
+        guard fm.fileExists(atPath: system.path) else { return .neverOpened }
+        let wanted = "\(machineParent).json"
+        if fm.fileExists(atPath: system.appendingPathComponent("Creality/machine/\(wanted)").path) { return .ready }
+        guard let walker = fm.enumerator(at: system, includingPropertiesForKeys: nil,
+                                         options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return .missingPrinter }
+        for case let url as URL in walker where url.lastPathComponent == wanted { return .ready }
+        // Newer Orca builds may keep vendors packed (e.g. "Creality.opc"); any Creality
+        // vendor entry means the profiles are there, and Orca will say if one isn't.
+        let top = (try? fm.contentsOfDirectory(atPath: system.path)) ?? []
+        return top.contains { $0.hasPrefix("Creality") } ? .ready : .missingPrinter
+    }
+
+    static let setupAdvice = "Open OrcaSlicer once, choose Creality › Ender-3 V2 in its setup, then quit it and try again."
 
     func slice(_ job: SliceJob) async throws -> SliceResult {
         let fm = FileManager.default
+        switch Self.profileStatus() {
+        case .ready: break
+        case .neverOpened:
+            throw SlicerError(message: "OrcaSlicer hasn't set up its printer profiles yet. " + Self.setupAdvice)
+        case .missingPrinter:
+            throw SlicerError(message: "OrcaSlicer doesn't have the Creality Ender-3 V2 profile installed. " + Self.setupAdvice)
+        }
         let machine = job.workDir.appendingPathComponent("machine.json")
         let process = job.workDir.appendingPathComponent("process.json")
         let filament = job.workDir.appendingPathComponent("filament.json")
@@ -37,7 +77,8 @@ struct OrcaSlicerEngine: SlicerEngine {
         try Self.writeJSON(profiles.filament, to: filament)
 
         let threeMF = outDir.appendingPathComponent("junction.gcode.3mf")
-        var args = ["--slice", "0", "--arrange", "1",
+        var args = ["--datadir", Self.dataDir.path,
+                    "--slice", "0", "--arrange", "1",
                     "--load-settings", "\(machine.path);\(process.path)",
                     "--load-filaments", filament.path,
                     "--outputdir", outDir.path,
@@ -58,7 +99,7 @@ struct OrcaSlicerEngine: SlicerEngine {
             }
         }
         guard let gcode else {
-            throw SlicerError(message: PrusaSlicerEngine.errorLine(result.output) ?? "OrcaSlicer stopped with code \(result.status).",
+            throw SlicerError(message: SlicerOutput.message(from: result.output, slicer: "OrcaSlicer", status: result.status),
                               log: result.output)
         }
         try? fm.removeItem(at: job.output)

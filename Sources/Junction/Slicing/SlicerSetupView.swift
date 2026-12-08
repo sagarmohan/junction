@@ -21,7 +21,7 @@ struct SlicerSetupSection: View {
                 Text(integration.kind.blurb).font(.caption).foregroundStyle(.secondary)
             }
 
-            step(2, done: integration.isReady, title: integration.isReady ? "\(integration.label) is installed" : "Install \(integration.kind.name)") {
+            step(2, done: integration.isReady && !integration.needsFirstLaunch, title: integration.isReady ? "\(integration.label) is installed" : "Install \(integration.kind.name)") {
                 installStep
             }
 
@@ -35,6 +35,10 @@ struct SlicerSetupSection: View {
                 .font(.caption).foregroundStyle(.secondary)
         }
         .onAppear { integration.refresh() }
+        // Coming back from OrcaSlicer's setup: look for its profiles again.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            integration.refresh()
+        }
     }
 
     private var isTestPassed: Bool {
@@ -70,6 +74,18 @@ struct SlicerSetupSection: View {
                     Text("Junction downloads the official release from GitHub, checks its signature and copies it to Applications.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
+                if integration.needsFirstLaunch {
+                    Label(integration.orcaProfiles == .neverOpened
+                          ? "One more step: open OrcaSlicer once so it can set up its printer profiles. In its setup, choose Creality › Ender-3 V2, then quit it."
+                          : "OrcaSlicer doesn't have the Creality Ender-3 V2 profile yet. Open it, add Creality › Ender-3 V2 (Printer › Add printer), then quit it.",
+                          systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange).font(.caption)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack {
+                        Button("Open OrcaSlicer") { integration.openSlicerApp() }
+                        Button("Check again") { integration.refresh() }
+                    }
+                }
                 if case .failed(let message) = installer.state {
                     Label(message, systemImage: "xmark.octagon.fill").foregroundStyle(.red).font(.caption)
                 }
@@ -94,12 +110,14 @@ struct SlicerSetupSection: View {
             case .passed(let message):
                 Label(message, systemImage: "checkmark.circle.fill").foregroundStyle(.green)
             case .failed(let message):
-                Label(message, systemImage: "xmark.octagon.fill").foregroundStyle(.red).lineLimit(4)
+                Label(message, systemImage: "xmark.octagon.fill").foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
             case .notRun:
                 EmptyView()
             }
             Button("Slice a test cube") { Task { await integration.runTest() } }
-                .disabled(!integration.isReady || integration.test == .running || installer.isBusy)
+                .disabled(!integration.isReady || integration.needsFirstLaunch || integration.test == .running || installer.isBusy)
         }
     }
 

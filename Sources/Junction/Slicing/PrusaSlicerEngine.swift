@@ -27,7 +27,7 @@ struct PrusaSlicerEngine: SlicerEngine {
         let result = await ProcessRunner.run(executable, args)
         let seconds = Date().timeIntervalSince(start)
         guard result.status == 0, FileManager.default.fileExists(atPath: job.output.path) else {
-            throw SlicerError(message: Self.errorLine(result.output) ?? "PrusaSlicer stopped with code \(result.status).",
+            throw SlicerError(message: SlicerOutput.message(from: result.output, slicer: "PrusaSlicer", status: result.status),
                               log: result.output)
         }
         return SliceResult(gcode: job.output, log: result.output, seconds: seconds)
@@ -75,12 +75,5 @@ struct PrusaSlicerEngine: SlicerEngine {
         o["remaining_times"] = "1"
         o["binary_gcode"] = "0"
         return base.text(with: o)
-    }
-
-    /// The most useful line of PrusaSlicer's output for an error message.
-    static func errorLine(_ output: String) -> String? {
-        let lines = output.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
-        return lines.last { $0.localizedCaseInsensitiveContains("error") || $0.localizedCaseInsensitiveContains("outside") }
-            ?? lines.last { !$0.isEmpty }
     }
 }
