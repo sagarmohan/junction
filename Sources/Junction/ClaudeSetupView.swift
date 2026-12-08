@@ -1,0 +1,356 @@
+import SwiftUI
+import AppKit
+import Observation
+
+/// Connects Claude Desktop and Claude Code to Junction's MCP server (`junction-mcp`), so
+/// Claude can add G-code to the print queue. Nothing here touches the printer.
+@MainActor
+@Observable
+final class ClaudeSetup {
+    static let shared = ClaudeSetup()
+
+    enum Status: Equatable {
+        case checking, missing, notConnected, connected, working, failed(String)
+    }
+
+    /// The MCP server inside Junction.app (or next to the binary when run with `swift run`).
+    static var serverPath: String {
+        let dir = Bundle.main.executableURL?.deletingLastPathComponent() ?? Bundle.main.bundleURL
+        return dir.appendingPathComponent("junction-mcp").path
+    }
+
+    static let desktopBundleID = "com.anthropic.claudefordesktop"
+    static var desktopConfig: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/Claude/claude_desktop_config.json")
+    }
+    static var codeCommand: String { "claude mcp add --scope user junction \"\(serverPath)\"" }
+    static let examplePrompt = "Add ~/Downloads/cube.gcode to my Junction print queue."
+
+    private(set) var server: Status = .checking
+    private(set) var desktop: Status = .checking
+    private(set) var code: Status = .checking
+    private(set) var desktopNeedsRestart = false
+    private(set) var claudeCLI: String?
+
+    var isConnected: Bool { desktop == .connected || code == .connected }
+
+    // MARK: - Checking
+
+    func refresh() {
+        desktop = desktopStatus()
+        claudeCLI = Self.findClaudeCLI()
+        code = codeStatus()
+        Task { await testServer() }
+    }
+
+    private func desktopStatus() -> Status {
+        let installed = NSWorkspace.shared.urlForApplication(withBundleIdentifier: Self.desktopBundleID) != nil
+            || FileManager.default.fileExists(atPath: "/Applications/Claude.app")
+        guard installed else { return .missing }
+        let servers = (Self.readJSON(Self.desktopConfig)?["mcpServers"] as? [String: Any]) ?? [:]
+        let entry = servers["junction"] as? [String: Any]
+        return entry?["command"] as? String == Self.serverPath ? .connected : .notConnected
+    }
+
+    private func codeStatus() -> Status {
+        guard claudeCLI != nil else { return .missing }
+        // User-scope servers live under "mcpServers" in ~/.claude.json.
+        let file = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".claude.json")
+        let servers = (Self.readJSON(file)?["mcpServers"] as? [String: Any]) ?? [:]
+        return servers["junction"] != nil ? .connected : .notConnected
+    }
+
+    static func findClaudeCLI() -> String? {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let candidates = ["\(home)/.local/bin/claude", "\(home)/.claude/local/claude",
+                          "/opt/homebrew/bin/claude", "/usr/local/bin/claude", "\(home)/.npm-global/bin/claude"]
+        return candidates.first { FileManager.default.isExecutableFile(atPath: $0) }
+    }
+
+    /// Starts junction-mcp and checks that it lists its tools.
+    func testServer() async {
+        server = .checking
+        let path = Self.serverPath
+        guard FileManager.default.isExecutableFile(atPath: path) else {
+            server = .failed("junction-mcp is missing from the app. Rebuild with make-app.sh.")
+            return
+        }
+        let input = """
+            {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"junction-setup","version":"1"}}}
+            {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+
+            """
+        let result = await Self.run(path, [], input: input)
+        server = result.output.contains("add_to_queue") ? .working : .failed("junction-mcp didn't answer as expected.")
+    }
+
+    // MARK: - Connecting
+
+    /// Adds Junction to Claude Desktop's config, keeping everything else and a backup.
+    func connectDesktop() {
+        let url = Self.desktopConfig
+        do {
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            var root: [String: Any] = [:]
+            if FileManager.default.fileExists(atPath: url.path) {
+                guard let existing = Self.readJSON(url) else {
+                    desktop = .failed("Claude's config file isn't valid JSON, so Junction left it alone.")
+                    return
+                }
+                root = existing
+                let backup = url.appendingPathExtension("junction-backup")
+                try? FileManager.default.removeItem(at: backup)
+                try FileManager.default.copyItem(at: url, to: backup)
+            }
+            var servers = root["mcpServers"] as? [String: Any] ?? [:]
+            servers["junction"] = ["command": Self.serverPath]
+            root["mcpServers"] = servers
+            let data = try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+            try data.write(to: url, options: .atomic)
+            desktop = .connected
+            desktopNeedsRestart = !NSRunningApplication.runningApplications(withBundleIdentifier: Self.desktopBundleID).isEmpty
+        } catch {
+            desktop = .failed(error.localizedDescription)
+        }
+    }
+
+    /// Quits and reopens Claude Desktop so it loads the new server.
+    func restartDesktop() async {
+        for app in NSRunningApplication.runningApplications(withBundleIdentifier: Self.desktopBundleID) {
+            app.terminate()
+        }
+        for _ in 0..<20 where !NSRunningApplication.runningApplications(withBundleIdentifier: Self.desktopBundleID).isEmpty {
+            try? await Task.sleep(for: .milliseconds(250))
+        }
+        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: Self.desktopBundleID) {
+            _ = try? await NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+        }
+        desktopNeedsRestart = false
+    }
+
+    /// Runs `claude mcp add --scope user junction <path>`.
+    func connectCode() async {
+        guard let cli = claudeCLI else { code = .missing; return }
+        code = .checking
+        // Replace an older entry (e.g. one pointing at a build folder) so the path is current.
+        _ = await Self.run(cli, ["mcp", "remove", "--scope", "user", "junction"])
+        let result = await Self.run(cli, ["mcp", "add", "--scope", "user", "junction", Self.serverPath])
+        if result.status == 0 || result.output.contains("already exists") {
+            code = .connected
+        } else {
+            let text = result.output.trimmingCharacters(in: .whitespacesAndNewlines)
+            code = .failed(text.isEmpty ? "The claude command failed." : String(text.suffix(200)))
+        }
+    }
+
+    // MARK: - Helpers
+
+    static func readJSON(_ url: URL) -> [String: Any]? {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+    }
+
+    /// Runs a command off the main thread and returns its exit status and combined output.
+    static func run(_ path: String, _ args: [String], input: String? = nil) async -> (status: Int32, output: String) {
+        await Task.detached {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: path)
+            process.arguments = args
+            var env = ProcessInfo.processInfo.environment
+            let home = FileManager.default.homeDirectoryForCurrentUser.path
+            // Apps don't get the shell's PATH; npm installs of claude need node on it.
+            env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:\(home)/.local/bin:/usr/bin:/bin:" + (env["PATH"] ?? "")
+            process.environment = env
+            let out = Pipe()
+            process.standardOutput = out
+            process.standardError = out
+            let inPipe = Pipe()
+            process.standardInput = inPipe
+            do {
+                try process.run()
+            } catch {
+                return (-1, error.localizedDescription)
+            }
+            if let input { inPipe.fileHandleForWriting.write(Data(input.utf8)) }
+            try? inPipe.fileHandleForWriting.close()
+            let data = out.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
+            return (process.terminationStatus, String(decoding: data, as: UTF8.self))
+        }.value
+    }
+}
+
+/// The guided setup window: three short steps.
+struct ClaudeSetupView: View {
+    @State private var setup = ClaudeSetup.shared
+    @State private var busy = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(spacing: 12) {
+                Image(systemName: "sparkles").font(.largeTitle).foregroundStyle(.orange)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Connect Junction to Claude").font(.title2.weight(.semibold))
+                    Text("Claude can then add G-code to your print queue. Only you can start a print.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            step(1, "Junction's Claude tools", status: setup.server, detail: serverDetail) { EmptyView() }
+
+            step(2, "Claude Desktop", status: setup.desktop, detail: desktopDetail) {
+                if setup.desktop == .notConnected || isFailed(setup.desktop) {
+                    Button("Connect") { setup.connectDesktop() }
+                        .buttonStyle(.borderedProminent)
+                } else if setup.desktop == .connected && setup.desktopNeedsRestart {
+                    Button("Restart Claude") { run { await setup.restartDesktop() } }
+                        .buttonStyle(.borderedProminent)
+                }
+            }
+
+            step(3, "Claude Code", status: setup.code, detail: codeDetail) {
+                if setup.code == .notConnected || isFailed(setup.code) {
+                    Button("Connect") { run { await setup.connectCode() } }
+                        .buttonStyle(.borderedProminent)
+                } else if setup.code == .missing {
+                    Button("Copy command") { copy(ClaudeSetup.codeCommand) }
+                }
+            }
+
+            if setup.isConnected {
+                GroupBox {
+                    HStack {
+                        Text("Try asking Claude: “\(ClaudeSetup.examplePrompt)”")
+                            .textSelection(.enabled)
+                        Spacer()
+                        Button("Copy") { copy(ClaudeSetup.examplePrompt) }
+                    }
+                    .padding(4)
+                } label: { Label("You're connected", systemImage: "checkmark.circle.fill").foregroundStyle(.green) }
+            }
+
+            Spacer(minLength: 0)
+            HStack {
+                Button("Check again") { setup.refresh() }
+                Spacer()
+                if busy { ProgressView().controlSize(.small) }
+            }
+        }
+        .padding(24)
+        .frame(width: 560, height: 460)
+        .onAppear { setup.refresh() }
+    }
+
+    // MARK: - Pieces
+
+    @ViewBuilder
+    private func step<Actions: View>(_ n: Int, _ title: String, status: ClaudeSetup.Status, detail: String,
+                                     @ViewBuilder actions: () -> Actions) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            ZStack {
+                Circle().fill(color(status).opacity(0.18)).frame(width: 28, height: 28)
+                if status == .connected || status == .working {
+                    Image(systemName: "checkmark").font(.callout.weight(.bold)).foregroundStyle(color(status))
+                } else {
+                    Text("\(n)").font(.callout.weight(.semibold)).foregroundStyle(color(status))
+                }
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.headline)
+                Text(detail).font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+            }
+            Spacer()
+            actions().disabled(busy)
+        }
+    }
+
+    private var serverDetail: String {
+        switch setup.server {
+        case .checking: return "Checking…"
+        case .working: return "Working. Claude will find it inside Junction.app."
+        case .failed(let s): return s
+        default: return ""
+        }
+    }
+
+    private var desktopDetail: String {
+        switch setup.desktop {
+        case .checking: return "Checking…"
+        case .missing: return "Not installed. Get it from claude.ai/download, then press Check again."
+        case .notConnected: return "Adds Junction to Claude's config (a backup is kept)."
+        case .connected: return setup.desktopNeedsRestart ? "Added. Restart Claude to load it." : "Connected. Look for “junction” under Claude's connectors."
+        case .failed(let s): return s
+        case .working: return ""
+        }
+    }
+
+    private var codeDetail: String {
+        switch setup.code {
+        case .checking: return "Checking…"
+        case .missing: return "The claude command wasn't found. If you use Claude Code, run the copied command in Terminal."
+        case .notConnected: return "Adds Junction for all your projects."
+        case .connected: return "Connected. New Claude Code sessions will have it."
+        case .failed(let s): return s
+        case .working: return ""
+        }
+    }
+
+    private func color(_ s: ClaudeSetup.Status) -> Color {
+        switch s {
+        case .connected, .working: return .green
+        case .failed: return .red
+        case .missing: return .secondary
+        default: return .accentColor
+        }
+    }
+
+    private func isFailed(_ s: ClaudeSetup.Status) -> Bool {
+        if case .failed = s { return true }
+        return false
+    }
+
+    private func run(_ work: @escaping @MainActor () async -> Void) {
+        busy = true
+        Task {
+            await work()
+            busy = false
+        }
+    }
+
+    private func copy(_ text: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+}
+
+/// One line for Settings or the Queue window: whether Claude is connected.
+struct ClaudeConnectionStatus: View {
+    @State private var setup = ClaudeSetup.shared
+
+    var body: some View {
+        Label(text, systemImage: setup.isConnected ? "checkmark.circle.fill" : "circle.dashed")
+            .foregroundStyle(setup.isConnected ? Color.green : Color.secondary)
+            .onAppear { setup.refresh() }
+    }
+
+    private var text: String {
+        var apps: [String] = []
+        if setup.desktop == .connected { apps.append("Claude Desktop") }
+        if setup.code == .connected { apps.append("Claude Code") }
+        return apps.isEmpty ? "Not connected to Claude" : "Connected to " + apps.joined(separator: " and ")
+    }
+}
+
+/// "Connect to Claude…" in the app menu.
+struct ClaudeSetupMenuButton: View {
+    @Environment(\.openWindow) private var openWindow
+    var body: some View {
+        Button("Connect to Claude…") {
+            openWindow(id: "claude-setup")
+            NSApp.activate(ignoringOtherApps: true)
+        }
+    }
+}

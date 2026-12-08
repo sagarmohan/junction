@@ -21,9 +21,10 @@ the release workflow copies that section into the GitHub Release notes.
   Every print asks for confirmation first. Uploads use 8.3 file names, like
   `CABLECLI.GCO`.
 - **Claude can add prints to the queue.** Junction ships `junction-mcp`, a small local
-  MCP server. Add it to Claude Code with
-  `claude mcp add junction /Applications/Junction.app/Contents/MacOS/junction-mcp`, or to
-  Claude Desktop's config, and Claude can add G-code (from a file or text), list the queue
+  MCP server. **Junction → Connect to Claude…** (also in the Queue window) walks through
+  it: it checks the server works, connects Claude Desktop (adding Junction to its config,
+  with a backup, and offering to restart Claude) and Claude Code (for all projects), and
+  shows an example to try. Claude can add G-code (from a file or text), list the queue
   and remove items. Items from Claude are marked "From Claude". Claude can't start a
   print.
 - Prints Junction uploaded, or copied to a card, are recognised when they run and the

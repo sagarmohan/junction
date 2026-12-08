@@ -56,10 +56,11 @@ Don't connect for the first time in the middle of a print you care about.
 Printer → Print Queue… (⌘J) holds prints waiting to go. Print from it by uploading to the
 printer's SD card (default), streaming over USB, or copying to a card in the Mac.
 
-Claude can add files to the queue through `junction-mcp`, an MCP server inside the app:
+Claude can add files to the queue through `junction-mcp`, an MCP server inside the app.
+Junction → **Connect to Claude…** sets up Claude Desktop and Claude Code for you. By hand:
 
 ```bash
-claude mcp add junction /Applications/Junction.app/Contents/MacOS/junction-mcp
+claude mcp add --scope user junction /Applications/Junction.app/Contents/MacOS/junction-mcp
 ```
 
 For Claude Desktop, add this to `~/Library/Application Support/Claude/claude_desktop_config.json`:

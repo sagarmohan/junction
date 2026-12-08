@@ -33,7 +33,10 @@ struct JunctionApp: App {
         }
         .windowResizability(.contentMinSize)
         .commands {
-            CommandGroup(replacing: .appInfo) { AboutMenuButton() }
+            CommandGroup(replacing: .appInfo) {
+                AboutMenuButton()
+                ClaudeSetupMenuButton()
+            }
             CommandMenu("Printer") {
                 ControlMenuButton()
                 OpenConsoleButton(withShortcut: true)
@@ -52,6 +55,11 @@ struct JunctionApp: App {
                 .environment(printer)
         }
         .windowResizability(.contentMinSize)
+
+        Window("Connect to Claude", id: "claude-setup") {
+            ClaudeSetupView()
+        }
+        .windowResizability(.contentSize)
 
         Window("Print Queue", id: "queue") {
             QueueView()
