@@ -13,6 +13,10 @@ the release workflow copies that section into the GitHub Release notes.
   show as a faint ghost.
 - While a print is running on the printer, the Simulate button reads **Printer in use**.
 
+### Added
+- **App icon:** an orange gradient junction mark on graphite, plus a matching menu bar
+  icon that adapts to light and dark menu bars.
+
 ## [0.2.1] - 2026-12-08
 
 ### Fixed

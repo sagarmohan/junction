@@ -1,5 +1,7 @@
 # Junction
 
+<img src="docs/icon.png" width="128" alt="Junction icon">
+
 (Formerly End Game.) Version 0.1.1.
 
 A small companion Mac app for the Ender 3 V2. It watches a print over USB and shows

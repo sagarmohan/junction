@@ -5,11 +5,20 @@ import AppKit
 struct MenuBarLabel: View {
     @Environment(PrinterModel.self) private var printer
 
+    /// The Junction mark from the app bundle; a plain symbol when run with `swift run`.
+    private static let icon: Image = {
+        if let image = Bundle.main.image(forResource: "MenuBarIconTemplate") {
+            image.isTemplate = true
+            return Image(nsImage: image)
+        }
+        return Image(systemName: "cube")
+    }()
+
     var body: some View {
         if let title = printer.menuBarTitle {
-            Text("\(Image(systemName: "cube.fill")) \(title)")
+            Text("\(MenuBarLabel.icon) \(title)")
         } else {
-            Image(systemName: "cube")
+            MenuBarLabel.icon
         }
     }
 }

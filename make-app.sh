@@ -15,8 +15,9 @@ BIN="$(swift build -c release --show-bin-path)/Junction"
 
 APP="build/Junction.app"
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Junction"
+cp Resources/AppIcon.icns Resources/MenuBarIconTemplate.png Resources/MenuBarIconTemplate@2x.png "$APP/Contents/Resources/"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -27,6 +28,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleDisplayName</key><string>Junction</string>
   <key>CFBundleIdentifier</key><string>com.sagarmohan.junction</string>
   <key>CFBundleExecutable</key><string>Junction</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
   <key>CFBundleVersion</key><string>1</string>
@@ -45,5 +47,6 @@ if [[ $INSTALL -eq 1 ]]; then
   pkill -x Junction 2>/dev/null && sleep 1 || true
   rm -rf "$DEST"
   ditto "$APP" "$DEST"
+  touch "$DEST"   # nudge Finder and the Dock to pick up a new icon
   echo "Installed: $DEST"
 fi
