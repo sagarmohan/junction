@@ -143,7 +143,10 @@ time and the 3D view still work.
 - **Printer Control window:** motion, temperature and fan, extruder, live tuning,
   leveling and settings; see section 4.
 - **Console window:** terminal style (green on black) log of everything sent and
-  received, with a `>` prompt. Read-only commands send straight away; others confirm.
+  received (last 1,000 lines), with a `>` prompt. Read-only commands send straight away;
+  others confirm. Status polling is hidden by default; Auto-scroll, Copy and Clear.
+- **Report sheets:** Firmware info (M115), settings (M503) and bed mesh (M420 V) replies
+  are collected until "ok" (5 s timeout) and shown in a sheet with Copy.
 - **Print Queue window** (Printer → Print Queue…, ⌘J, sidebar, menu bar): an ordered list
   of prints. Drag to reorder, Delete or the trash button to remove, + or drop to add.
   Each item shows layers, slicer time, filament, where it came from (Claude or Finder),

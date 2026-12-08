@@ -83,13 +83,7 @@ struct ConsoleView: View {
 
     /// Routine traffic from Junction's polling: temperature and SD progress reports, the
     /// polls themselves, and bare "ok" acknowledgements.
-    static func isStatus(_ line: String) -> Bool {
-        let l = line.trimmingCharacters(in: .whitespaces)
-        return l == "ok"
-            || l.hasPrefix("T:") || l.hasPrefix("ok T:")
-            || l.hasPrefix("SD printing byte") || l.hasPrefix("Not SD printing")
-            || l == "→ M105" || l == "→ M27" || l == "→ M155 S2" || l == "→ M27 S3"
-    }
+    static func isStatus(_ line: String) -> Bool { PrinterModel.isStatusLine(line) }
 
     private func row(_ line: String) -> some View {
         let sent = line.hasPrefix("→ ")

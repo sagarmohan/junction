@@ -38,8 +38,9 @@ the release workflow copies that section into the GitHub Release notes.
   the shown lines on the clipboard. Clear empties it. The console keeps 1,000 lines.
 
 ### Added
-- **Firmware info sheet.** Control Panel → Firmware info shows the printer's M115 reply
-  (firmware name and capabilities) in a sheet with a Copy button.
+- **Report sheets.** In the Control Panel, Firmware info (M115), Show settings (M503) and
+  Show mesh (M420 V) open a sheet with just the printer's reply (no polling noise) and a
+  Copy button, instead of writing into the console.
 
 ## [0.3.1] - 2026-12-08
 
