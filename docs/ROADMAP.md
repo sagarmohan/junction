@@ -13,6 +13,9 @@ What's planned, roughly in order. Shipped items move to the release notes.
   method to pick (upload to the printer's SD card, stream over USB, or a card in the
   Mac) and why, how Simulate works, and how to manage the queue. Shown the first time and
   always reachable from a help button.
+- **Richer, heat-aware look.** Temperature tiles and the temperature chart get background
+  gradients that warm with the heat: cool blue near room temperature, through orange, to
+  red-hot at printing temperatures, so you can see how hot things are at a glance.
 - **Faster big files.** Parse G-code and build the 3D view in the background, so large
   files open as quickly as the Benchy (about 4–5 s today).
 
