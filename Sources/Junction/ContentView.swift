@@ -154,12 +154,12 @@ struct ContentView: View {
                 }
 
                 HStack(alignment: .center, spacing: 28) {
-                    ProgressRing(progress: printer.progress ?? 0, label: statusText)
+                    ProgressRing(progress: printer.progress ?? 0, label: printer.statusText)
                         .frame(width: 210, height: 210)
 
                     Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 14) {
                         GridRow {
-                            StatTile(title: "Layer", value: layerText, systemImage: "square.stack.3d.up")
+                            StatTile(title: "Layer", value: printer.layerText, systemImage: "square.stack.3d.up")
                             StatTile(title: "Remaining", value: printer.finished ? "Done" : duration(printer.remainingSeconds), systemImage: "hourglass")
                         }
                         GridRow {
@@ -230,17 +230,6 @@ struct ContentView: View {
         }
     }
 
-    private var statusText: String {
-        if printer.finished { return "Done" }
-        if printer.isPrinting { return printer.connection == .simulating ? "Simulating" : "Printing" }
-        if printer.connection == .connected { return "Idle" }
-        return "Not connected"
-    }
-
-    private var layerText: String {
-        guard let file = printer.file, let snap = printer.snapshot else { return "—" }
-        return "\(max(snap.layer, 0)) / \(file.layerCount)"
-    }
 
     private var filamentUsedText: String {
         guard let mm = printer.filamentUsedMM, let file = printer.file else { return "—" }

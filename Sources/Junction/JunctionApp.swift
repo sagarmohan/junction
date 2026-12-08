@@ -8,11 +8,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // gets a Dock icon and keyboard focus.
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
+        Notifier.shared.setUp(printer: PrinterModel.shared)
         PrinterModel.shared.startUp()
     }
 
+    // Keep watching the print from the menu bar after the window is closed.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        true
+        false
     }
 }
 
@@ -22,11 +24,20 @@ struct JunctionApp: App {
     @State private var printer = PrinterModel.shared
 
     var body: some Scene {
-        WindowGroup("Junction") {
+        Window("Junction", id: "main") {
             ContentView()
                 .environment(printer)
                 .frame(minWidth: 860, minHeight: 560)
         }
         .windowResizability(.contentMinSize)
+
+        MenuBarExtra {
+            MenuBarPanel()
+                .environment(printer)
+        } label: {
+            MenuBarLabel()
+                .environment(printer)
+        }
+        .menuBarExtraStyle(.window)
     }
 }
