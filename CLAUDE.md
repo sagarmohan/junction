@@ -56,6 +56,13 @@ dependencies, no bloat.
   his Mac, home setup or accounts, no build-process history; refresh every 10 builds or
   with each major feature, and update its "Last updated" line. Build number = `git rev-list --count HEAD`. Story last refreshed at
   build 68, so next at build 78. Items marked [to confirm] await Sagar's own words).
+- **Before every install or release, check the docs against what the build contains:**
+  1. `docs/ROADMAP.md` (About › Future features) lists only unbuilt work. Remove anything
+     this build ships (or that already shipped) and make sure CHANGELOG.md has it.
+  2. `docs/USER-GUIDE.md` describes every user-visible change in the build (new or
+     renamed buttons, menus, shortcuts, settings, behaviour) and nothing that's gone.
+  3. `docs/SPEC.md` and the in-app tips (`Guide.swift`) match too.
+  Say in the hand-off message that this check was done.
 - macOS 14+, swift-tools-version 5.9 (Swift 5 language mode).
 - Always build after changes and fix all errors and warnings before handing back.
 

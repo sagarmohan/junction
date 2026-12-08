@@ -1,6 +1,7 @@
 # Future features
 
-What's planned, roughly in order. Shipped items move to the release notes.
+Only what isn't built yet, roughly in order. Everything that has shipped is in the
+release notes. Several of these ideas came from a wish list my son and I wrote.
 
 ## Next
 
@@ -30,17 +31,17 @@ What's planned, roughly in order. Shipped items move to the release notes.
 - **Slicing, round two.** Drag models around the bed, lay a model flat on a chosen face,
   free rotation, per-model settings, and a filament picker that sets temperatures and
   the print view's colour.
-- **Claude, round two.** Claude reads the queue's status and print history in the same
-  chat.
+- **Claude, round two.** Claude can already add to, list and remove from the queue; next,
+  it reads print history and the printer's live status in the same chat.
 - **iPhone and Apple Watch apps.** Native companions showing progress, layer,
   temperatures and time left, with notifications and a watch complication.
-- **House Agent events.** Optional MQTT messages for print started, progress, finished
+- **Smart-home events.** Optional MQTT messages for print started, progress, finished
   and failed, so the rest of the house can react.
 - **Signed and notarised builds**, so the first launch doesn't need "Open Anyway".
 
 ## Needs new hardware
 
-- **Camera and timelapse.** Snapshots from UniFi Protect via Scrypted (or a USB webcam),
+- **Camera and timelapse.** Snapshots from a home camera system or a USB webcam,
   in the app and in notifications, and a timelapse of each print saved with its history.
 - **AI failure detection.** Watch the camera for spaghetti and detached prints, then
   notify and offer to pause. Needs the camera first.
@@ -63,27 +64,3 @@ What's planned, roughly in order. Shipped items move to the release notes.
   covers bed levelling.
 - **Bambu-class speeds.** Limited by the Ender's frame, motion system and firmware
   (no input shaping in this Marlin build), not by Junction.
-
-## Sagar's son's list
-
-The original feature list, and where each item stands:
-
-| Feature | Status |
-|---|---|
-| Directly print with the app | Shipped (0.4, Print Queue) |
-| Queue, rearrange and delete from the queue | Shipped (0.4, and Up next in the 0.5 sidebar) |
-| Print history | Shipped (0.6) |
-| Print, pause, quit | Shipped (main window and Control) |
-| Slicer | Shipped (0.5, Slice with PrusaSlicer or OrcaSlicer) |
-| Camera feed and detection | Needs new hardware |
-| Smart outlet for emergency shutoff | Needs new hardware (safety watchdog) |
-| No printing while an object is on the bed | Needs new hardware (camera) |
-| Print time, start time, end time, estimation | Shipped (start time in 0.6) |
-| Directly drag a G-code file | Shipped |
-| Watch folder, printing folder, done folder | Shipped (done folder in 0.6) |
-| Connect Thingiverse | Later |
-| Presets that turn an STL into G-code | Shipped (0.5, Slice presets) |
-| Multiple printers, one queue split between them | Later |
-| Spool holder that knows how much filament is left | Needs new hardware |
-| Ender screen controls such as homing and preheating | Shipped (Control window) |
-| Filament detection with a QR code | Later (spool scanning) |
