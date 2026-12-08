@@ -1,0 +1,59 @@
+import SwiftUI
+import AppKit
+
+/// Junction → Settings… (⌘,): the less-used options.
+struct SettingsView: View {
+    @Environment(PrinterModel.self) private var printer
+    @AppStorage("simSpeed") private var simSpeed: Double = 60
+
+    var body: some View {
+        @Bindable var printer = printer
+        Form {
+            Section("Printer") {
+                Toggle("Connect at launch and reconnect automatically", isOn: $printer.autoConnect)
+            }
+            Section {
+                LabeledContent("Sliced files folder") {
+                    HStack {
+                        Text(printer.watchFolder?.path(percentEncoded: false) ?? "None")
+                            .lineLimit(1).truncationMode(.middle)
+                            .foregroundStyle(.secondary)
+                        Button("Choose…") { chooseWatchFolder() }
+                        if printer.watchFolder != nil {
+                            Button("Clear") { printer.watchFolder = nil }
+                        }
+                    }
+                }
+            } header: {
+                Text("Matching G-code")
+            } footer: {
+                Text("When a print is running from the SD card, Junction loads the file in this folder whose size matches it, to track layers and time.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Simulation") {
+                Picker("Default speed", selection: $simSpeed) {
+                    Text("60×").tag(60.0)
+                    Text("300×").tag(300.0)
+                    Text("1000×").tag(1000.0)
+                }
+                .pickerStyle(.segmented)
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 520)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func chooseWatchFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.prompt = "Watch Folder"
+        panel.message = "Choose the folder you export sliced G-code to."
+        if let current = printer.watchFolder { panel.directoryURL = current }
+        if panel.runModal() == .OK, let url = panel.url {
+            printer.watchFolder = url
+        }
+    }
+}

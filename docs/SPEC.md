@@ -1,6 +1,6 @@
 # Junction specification
 
-_Version 0.4.0. Describes what the app does today and how. Kept up to date with every
+_Version 0.5.0. Describes what the app does today and how. Kept up to date with every
 release._
 
 ## 1. Purpose
@@ -138,8 +138,13 @@ time and the 3D view still work.
 - **Notifications:** print finished, stopped early, connection lost mid-print, printer
   error. The same alert isn't repeated within a minute. Not sent for simulations.
 - **About window:** release notes, the story, this spec and future features.
-- **Print panel (main window):** SD card file list (listed on connect, Refresh, Mount
-  card), Start (confirm), Pause, Resume, Stop (confirm).
+- **Main window layout:** native sidebar (Print: Now printing card with progress and
+  Pause/Resume/Stop or Print for the selection; Up next = queue; SD card files; Watching =
+  tracked G-code) with a collapsible connection row at the bottom showing status. Toolbar:
+  Open G-code, Simulate (speed menu), Control, Queue, Console. Detail: progress ring, stat
+  tiles (layer, remaining, finishes at, elapsed, nozzle, bed, filament, pace; temperature
+  tiles open a 15-minute chart) and the 3D print view. Start and Stop confirm first.
+- **Settings window (⌘,):** auto-connect, sliced-files folder, default simulation speed.
 - **Printer Control window:** motion, temperature and fan, extruder, live tuning,
   leveling and settings; see section 4.
 - **Console window:** terminal style (green on black) log of everything sent and
@@ -193,7 +198,7 @@ the app checks it every 2 s).
 | `AboutView.swift` | About window and a small Markdown renderer |
 | `PrinterControl.swift` | Control commands, locks, SD file list |
 | `ControlPanelView.swift` | Printer Control window |
-| `PrintJobPanel.swift` | Print panel in the main window |
+| `SettingsView.swift` | Settings window |
 | `ConsoleView.swift` | Console window |
 | `PrintQueue.swift` | Queue items, storage, Claude's inbox, file analysis and previews |
 | `HostJob.swift` | Line sender (numbers, checksums, resend, ok flow) and G-code preparation |

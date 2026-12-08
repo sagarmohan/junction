@@ -29,9 +29,10 @@ struct JunctionApp: App {
         Window("Junction", id: "main") {
             ContentView()
                 .environment(printer)
-                .frame(minWidth: 860, minHeight: 560)
+                .frame(minWidth: 1100, minHeight: 680)
         }
         .windowResizability(.contentMinSize)
+        .windowToolbarStyle(.unified)
         .commands {
             CommandGroup(replacing: .appInfo) { AboutMenuButton() }
             CommandMenu("Printer") {
@@ -63,6 +64,11 @@ struct JunctionApp: App {
             AboutView()
         }
         .windowResizability(.contentMinSize)
+
+        Settings {
+            SettingsView()
+                .environment(printer)
+        }
 
         MenuBarExtra {
             MenuBarPanel()

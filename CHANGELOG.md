@@ -3,6 +3,24 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [0.5.0] - 2026-12-08
+
+### Changed
+- **Redesigned main window** in the standard macOS style:
+  - A native sidebar with **Print** at the top: a *Now printing* card (progress, layer,
+    time left, Pause/Resume/Stop, or Print for the selected file), then **Up next** (the
+    queue; right-click to print, show or remove, drag to reorder) and **SD card** (files on
+    the card; right-click to print), and **Watching** (the G-code Junction tracks).
+  - The printer connection is one row at the bottom of the sidebar showing its status
+    ("Connected · usbserial-1320"). Click it to expand the port picker, Connect and
+    auto-connect.
+  - Open G-code, Simulate (with a speed menu), Control, Queue and Console are in the
+    window toolbar.
+  - Nozzle and bed temperatures are tiles on the dashboard; click one for the 15-minute
+    chart.
+- **Settings window** (Junction → Settings…, ⌘,): auto-connect, the sliced-files folder
+  and the default simulation speed.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added
