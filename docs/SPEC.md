@@ -180,11 +180,26 @@ time and the 3D view still work.
   `claude mcp add --scope user junction <path>` (removing an older entry first); without
   the CLI it offers the command to copy. Status is read from those config files and
   `~/.claude.json`.
+- **Model Marketplace** (Printer → Model Marketplace…, ⇧⌘L, or Marketplace in the
+  sidebar): MakerWorld and Printables in Junction's own browser (WKWebView), one per site,
+  each keeping its page and history. Sign-ins use the app's normal website data store, so
+  they persist. Neither site has a public API and MakerWorld's terms forbid robots and
+  scraping, so Junction never loads pages or files on its own: it only keeps files the user
+  downloads with the site's own buttons. "Open in Bambu Studio / PrusaSlicer" links
+  (`bambustudio://`, `prusaslicer://`, `orcaslicer://` with a `file=` address) download that
+  file instead. Downloads go to `~/Library/Application Support/Junction/Marketplace/Downloads/`;
+  zips are unpacked with `ditto` and searched for STL, 3MF, OBJ and G-code. A card offers
+  **Open in Slice** (opens window `slice` and posts `JunctionOpenModelForSlicing` with
+  `url`, `name`, `source`) or, for G-code, **Add to Up Next** (the print queue). Sidebar:
+  sites, favourites (☆ in the toolbar) and the last 30 downloads. The address field takes a
+  URL or a search on the current site. Sign-in pop-ups open in their own window. Google
+  sign-in may refuse embedded browsers; email or Apple sign-in works.
 
 ## 7. Stored settings (UserDefaults)
 
 `lastPort`, `lastFilePath`, `autoConnect`, `watchFolderPath`, `printViewColors`,
-`filamentColor` (hex).
+`filamentColor` (hex), `marketplace.site`, `marketplace.favorites`,
+`marketplace.recent` (JSON), `marketplace.autoSlice`.
 
 The queue lives in `~/Library/Application Support/Junction/Queue/`: `queue.json` (the
 ordered items; written only by the app), `Files/` (a copy of each item's G-code) and
@@ -213,6 +228,9 @@ the app checks it every 2 s).
 | `PrinterQueue.swift` | Upload/stream/copy-to-card actions, SD byte mapping, 8.3 names |
 | `QueueView.swift` | Print Queue window, job banner, 3D preview |
 | `ClaudeSetupView.swift` | Connect to Claude setup, connection status |
+| `Marketplace.swift` | Model Marketplace sites, favourites, downloads, unzip |
+| `MarketplaceBrowser.swift` | One site's WKWebView, download capture, sign-in pop-ups |
+| `MarketplaceView.swift` | Marketplace window, download card, hand-off to Slice/queue, sidebar rows, Settings section |
 | `JunctionMCP/main.swift` | `junction-mcp`, the MCP server for Claude |
 
 ## 9. Build and release

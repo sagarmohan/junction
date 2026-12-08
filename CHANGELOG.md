@@ -5,6 +5,14 @@ the release workflow copies that section into the GitHub Release notes.
 
 ## [0.5.0] - 2026-12-08
 
+### Added
+- **Model Marketplace** (Printer → Model Marketplace…, ⇧⌘L, or Marketplace in the
+  sidebar): browse MakerWorld and Printables inside Junction. Sign in as usual and click a
+  model's Download button; Junction keeps the file and offers **Open in Slice** (or **Add
+  to Up Next** for G-code). Zips are unpacked so you can pick the part. Star pages to keep
+  them as favourites; recent downloads are listed in the sidebar. Settings has a switch to
+  open downloads in Slice right away, the downloads folder and Sign Out.
+
 ### Changed
 - **Redesigned main window** in the standard macOS style:
   - A native sidebar with **Print** at the top: a *Now printing* card (progress, layer,

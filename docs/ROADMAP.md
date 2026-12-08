@@ -12,6 +12,8 @@ What's planned, roughly in order. Shipped items move to the release notes.
   colour, so Junction knows what's loaded and colours the print view to match.
 - **House Agent events.** Optional MQTT messages for print started, progress, finished
   and failed, so the rest of the house can react.
+- **Marketplace extras.** Show a model's print profile and licence on the download card,
+  and remember which marketplace model each queued print came from.
 - **Faster big files.** Parse G-code and build the 3D view in the background, so large
   files open as quickly as the Benchy (about 4–5 s today).
 
