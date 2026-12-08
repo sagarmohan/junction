@@ -14,7 +14,7 @@ import Foundation
 //     <id>.remove              a queue item id to remove
 
 let serverName = "junction"
-let serverVersion = "0.3.0"
+let serverVersion = "0.4.0"
 let maxFileBytes = 500 * 1024 * 1024
 let gcodeExtensions: Set<String> = ["gcode", "gco", "g"]
 
@@ -62,7 +62,7 @@ let tools: [[String: Any]] = [
             absolute path to a .gcode file on this Mac) or `gcode` (the file's full text). \
             The file must already be sliced for the Ender 3 V2. This only queues the file: \
             Sagar reviews it in Junction's Queue window (with a 3D preview) and starts the \
-            print himself. Junction must be running to pick it up; if it isn't, the file \
+            print. Junction must be running to pick it up; if it isn't, the file \
             waits until it opens.
             """,
         "inputSchema": [
