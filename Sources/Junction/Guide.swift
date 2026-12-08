@@ -84,10 +84,10 @@ enum GuideTopic: String, CaseIterable, Identifiable {
             ]
         case .simulate:
             return [
-                .text("Simulate needs a G-code file loaded (Open G-code, or drop one on the window) and no real print running. While the printer is printing the button reads \"Printer in use\"."),
+                .text("Simulate needs a G-code file loaded (press Open in the toolbar, or drop one on the window) and no real print running. While the printer is printing the button reads \"Printer in use\"."),
                 .step("Start", "Press Simulate for the default speed, or use its menu for 60×, 300× or 1000×. If the printer is connected Junction steps away from it and reconnects when the simulation ends."),
                 .step("Watch", "The progress ring, layer, time left and 3D view behave as in a real print, using the slicer's own timing. Temperatures are made up."),
-                .step("Stop", "Press Stop simulation at any time. Nothing is ever sent to the printer."),
+                .step("Stop", "Press Stop Simulation at any time. Nothing is ever sent to the printer."),
             ]
         case .history:
             return [

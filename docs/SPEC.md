@@ -158,7 +158,7 @@ time and the 3D view still work.
   scroll area 5 rows tall, hiding system files (TRASHE~1, SPOTLI~1, FSEVEN~1, SYSTEM~1,
   `._` and dot files); Watching = tracked G-code; each section
   collapses, state kept in `sidebar.*Expanded`) with a collapsible connection row at the bottom showing status. Toolbar:
-  Open G-code, Simulate (speed menu), Control, Queue, Console. Detail: progress ring, stat
+  Open, Simulate (speed menu), Control, Slice, Queue, History, Console, each with icon and title. Detail: progress ring, stat
   tiles (layer, remaining, finishes at, elapsed, nozzle, bed, filament, pace; temperature
   tiles open a 15-minute chart) and the 3D print view. Start and Stop confirm first.
 - **Slicing:** see section 6a.
