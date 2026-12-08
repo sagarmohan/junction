@@ -15,7 +15,7 @@ struct ControlPanelView: View {
     @State private var speedPercent = 100
     @State private var flowPercent = 100
     @State private var pending: PendingAction?
-    @State private var showFirmware = false
+    @State private var showReport = false
 
     struct PendingAction: Identifiable {
         let id = UUID()
@@ -49,7 +49,7 @@ struct ControlPanelView: View {
         }
         .frame(minWidth: 860, minHeight: 640)
         .disabled(!printer.canControl)
-        .sheet(isPresented: $showFirmware) { FirmwareSheet() }
+        .sheet(isPresented: $showReport) { ReportSheet() }
         .confirmationDialog(pending?.title ?? "",
                             isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
                             presenting: pending) { p in
@@ -294,8 +294,11 @@ struct ControlPanelView: View {
                         button: "Level bed") { printer.autoLevel() }
                 }
                 .disabled(!printer.canMove)
-                Button("Show mesh") { printer.showMesh() }
-                    .help("Print the stored bed mesh in the console (M420 V)")
+                Button("Show mesh") {
+                    printer.showMesh()
+                    showReport = true
+                }
+                .help("Show the stored bed mesh (M420 V)")
             }
             HStack {
                 Button("Save to printer…") {
@@ -307,9 +310,12 @@ struct ControlPanelView: View {
                 .disabled(!printer.canMove)
                 Button("Firmware info") {
                     printer.firmwareInfo()
-                    showFirmware = true
+                    showReport = true
                 }
-                Button("Show settings") { printer.reportSettings() }
+                Button("Show settings") {
+                    printer.reportSettings()
+                    showReport = true
+                }
             }
         }
     }
@@ -346,23 +352,31 @@ struct ControlMenuButton: View {
     }
 }
 
-/// The printer's M115 reply, ready to copy.
-struct FirmwareSheet: View {
+/// A report from the printer (firmware info, settings or bed mesh), ready to copy.
+struct ReportSheet: View {
     @Environment(PrinterModel.self) private var printer
     @Environment(\.dismiss) private var dismiss
 
-    private var text: String { printer.firmwareReport.joined(separator: "\n") }
+    private var text: String { printer.reportLines.joined(separator: "\n") }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Firmware info").font(.title3.weight(.semibold))
+            HStack {
+                Text(printer.reportKind?.rawValue ?? "Report").font(.title3.weight(.semibold))
+                if let kind = printer.reportKind {
+                    Text(kind.command).font(.system(.callout, design: .monospaced)).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if !printer.reportComplete { ProgressView().controlSize(.small) }
+            }
             ScrollView {
-                Text(printer.firmwareReport.isEmpty ? "Waiting for the printer…" : text)
+                Text(printer.reportLines.isEmpty
+                     ? (printer.reportComplete ? "The printer didn't send anything back." : "Waiting for the printer…")
+                     : text)
                     .font(.system(size: 11, design: .monospaced))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .textSelection(.enabled)
             }
-            .frame(minHeight: 240)
             .padding(8)
             .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 6))
             HStack {
@@ -371,11 +385,11 @@ struct FirmwareSheet: View {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(text, forType: .string)
                 }
-                .disabled(printer.firmwareReport.isEmpty)
+                .disabled(printer.reportLines.isEmpty)
                 Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
         .padding(20)
-        .frame(width: 560, height: 380)
+        .frame(width: 640, height: 460)
     }
 }

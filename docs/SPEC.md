@@ -1,6 +1,6 @@
 # Junction specification
 
-_Version 0.3.1. Describes what the app does today and how. Kept up to date with every
+_Version 0.3.2. Describes what the app does today and how. Kept up to date with every
 release._
 
 ## 1. Purpose
@@ -113,7 +113,10 @@ Claude never presses these or sends such commands itself.
 - **Printer Control window:** motion, temperature and fan, extruder, live tuning,
   leveling and settings; see section 4.
 - **Console window:** terminal style (green on black) log of everything sent and
-  received, with a `>` prompt. Read-only commands send straight away; others confirm.
+  received (last 1,000 lines), with a `>` prompt. Read-only commands send straight away;
+  others confirm. Status polling is hidden by default; Auto-scroll, Copy and Clear.
+- **Report sheets:** Firmware info (M115), settings (M503) and bed mesh (M420 V) replies
+  are collected until "ok" (5 s timeout) and shown in a sheet with Copy.
 
 ## 7. Stored settings (UserDefaults)
 

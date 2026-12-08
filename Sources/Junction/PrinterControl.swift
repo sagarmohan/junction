@@ -1,5 +1,20 @@
 import Foundation
 
+/// Reports shown in a sheet.
+enum ReportKind: String {
+    case firmware = "Firmware info"
+    case settings = "Printer settings"
+    case mesh = "Bed mesh"
+
+    var command: String {
+        switch self {
+        case .firmware: return "M115"
+        case .settings: return "M503"
+        case .mesh: return "M420 V"
+        }
+    }
+}
+
 /// A file on the printer's SD card, from `M20 L`.
 struct SDFile: Identifiable, Hashable {
     let name: String        // 8.3 DOS name, used to select the file
@@ -192,8 +207,7 @@ extension PrinterModel {
     }
 
     func showMesh() {
-        guard canControl else { return }
-        send("M420 V")
+        requestReport(.mesh)
     }
 
     /// Writes current settings (including the bed mesh) to the printer's EEPROM.
@@ -203,14 +217,37 @@ extension PrinterModel {
     }
 
     func firmwareInfo() {
-        guard canControl else { return }
-        firmwareReport = []
-        send("M115")
+        requestReport(.firmware)
     }
 
     func reportSettings() {
+        requestReport(.settings)
+    }
+
+    func requestReport(_ kind: ReportKind) {
         guard canControl else { return }
-        send("M503")
+        reportKind = kind
+        reportLines = []
+        reportComplete = false
+        collectingReport = true
+        send(kind.command)
+        // Don't wait forever if the firmware doesn't answer.
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(5))
+            guard let self, self.collectingReport, self.reportKind == kind else { return }
+            self.collectingReport = false
+            self.reportComplete = true
+        }
+    }
+
+    /// Routine traffic from Junction's polling: temperature and SD progress reports, the
+    /// polls themselves, and bare "ok" acknowledgements.
+    static func isStatusLine(_ line: String) -> Bool {
+        let l = line.trimmingCharacters(in: .whitespaces)
+        return l == "ok"
+            || l.hasPrefix("T:") || l.hasPrefix("ok T:")
+            || l.hasPrefix("SD printing byte") || l.hasPrefix("Not SD printing")
+            || l == "→ M105" || l == "→ M27" || l == "→ M155 S2" || l == "→ M27 S3"
     }
 
     // MARK: Custom

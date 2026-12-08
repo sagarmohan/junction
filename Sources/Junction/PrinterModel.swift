@@ -73,8 +73,11 @@ final class PrinterModel {
     var position: (x: Double, y: Double, z: Double)?
     var homedAxes: Set<String> = []
     var babystepTotal: Double = 0
-    /// The printer's reply to M115: FIRMWARE_NAME line and Cap: lines.
-    var firmwareReport: [String] = []
+    /// The reply to a report command (M115, M503, M420 V), shown in a sheet.
+    var reportKind: ReportKind?
+    var reportLines: [String] = []
+    var reportComplete = false
+    @ObservationIgnored var collectingReport = false
     @ObservationIgnored private var collectingFiles: [SDFile]?
 
     // Loaded G-code
@@ -310,11 +313,19 @@ final class PrinterModel {
         lastLineAt = Date()
         appendConsole(line)
 
-        // Firmware info (M115)
-        if line.hasPrefix("FIRMWARE_NAME:") {
-            firmwareReport = [line]
-        } else if line.hasPrefix("Cap:"), !firmwareReport.isEmpty {
-            firmwareReport.append(line)
+        // Report replies (M115, M503, M420 V) end with "ok"; polling traffic is skipped.
+        if collectingReport {
+            if (line == "ok" || line.hasPrefix("ok ")) && !line.hasPrefix("ok T:") {
+                // A poll's "ok" can arrive first; only finish once something was collected.
+                if !reportLines.isEmpty {
+                    collectingReport = false
+                    reportComplete = true
+                }
+            } else if !PrinterModel.isStatusLine(line) {
+                var text = line
+                if text.hasPrefix("echo:") { text.removeFirst(5) }
+                reportLines.append(text)
+            }
         }
 
         // SD card file list (M20)
