@@ -13,12 +13,15 @@ VERSION="${VERSION:-$(cat VERSION)}"
 BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 
 swift build -c release
-BIN="$(swift build -c release --show-bin-path)/Junction"
+BIN_DIR="$(swift build -c release --show-bin-path)"
+BIN="$BIN_DIR/Junction"
 
 APP="build/Junction.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Junction"
+# MCP server for Claude Desktop / Claude Code (adds G-code to the queue)
+cp "$BIN_DIR/JunctionMCP" "$APP/Contents/MacOS/junction-mcp"
 cp Resources/AppIcon.icns Resources/MenuBarIconTemplate.png Resources/MenuBarIconTemplate@2x.png "$APP/Contents/Resources/"
 # Documents shown in the About window
 cp CHANGELOG.md docs/STORY.md docs/SPEC.md docs/ROADMAP.md "$APP/Contents/Resources/"

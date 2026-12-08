@@ -17,9 +17,11 @@ What's planned, roughly in order. Shipped items move to the release notes.
 
 ## v0.4 and later
 
-- **Print over USB from Junction.** Upload and start prints without the SD card, with
-  line numbers and checksums, resend handling and `ok` flow control. A long-running
-  process owns the serial port for the whole print.
+- **Queue, round two.** Print the next item automatically after the bed is cleared
+  (with a confirmation), park the nozzle when a USB print is paused, and faster uploads
+  where the firmware has binary file transfer.
+- **Claude, round two.** Let Claude slice an STL with the PrusaSlicer profile and queue the
+  result, and read the queue's status in the same chat.
 - **Safety watchdog.** A small separate process with authority to cut power through a
   smart plug if temperatures run away or the printer stops responding.
 - **Camera snapshots.** Pictures of the print from UniFi Protect via Scrypted, in the app

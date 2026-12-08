@@ -51,6 +51,25 @@ You can also open `Package.swift` in Xcode and press Run.
 
 Don't connect for the first time in the middle of a print you care about.
 
+## Print queue and Claude
+
+Printer → Print Queue… (⌘J) holds prints waiting to go. Print from it by uploading to the
+printer's SD card (default), streaming over USB, or copying to a card in the Mac.
+
+Claude can add files to the queue through `junction-mcp`, an MCP server inside the app:
+
+```bash
+claude mcp add junction /Applications/Junction.app/Contents/MacOS/junction-mcp
+```
+
+For Claude Desktop, add this to `~/Library/Application Support/Claude/claude_desktop_config.json`:
+
+```json
+{ "mcpServers": { "junction": { "command": "/Applications/Junction.app/Contents/MacOS/junction-mcp" } } }
+```
+
+Claude can add, list and remove queue items. Only you can start a print.
+
 ## Files
 
 - `Sources/Junction/SerialPort.swift`: USB serial (POSIX, no dependencies)

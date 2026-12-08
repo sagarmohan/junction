@@ -63,6 +63,8 @@ struct ContentView: View {
                     ControlMenuButton(withShortcut: false)
                         .disabled(printer.connection != .connected)
                         .help("Home, move, heat, extrude, tune, level and print from the SD card")
+                    QueueMenuButton(withShortcut: false)
+                        .help("Prints waiting to go, including files Claude sent")
                     Toggle("Connect and reconnect automatically", isOn: $printer.autoConnect)
                         .font(.caption)
                         .toggleStyle(.checkbox)

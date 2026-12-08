@@ -75,6 +75,12 @@ final class PrinterModel {
     var babystepTotal: Double = 0
     @ObservationIgnored private var collectingFiles: [SDFile]?
 
+    // Printing from the queue (see PrinterQueue.swift)
+    /// The current or last upload or USB print.
+    var hostJob: HostJob?
+    /// Maps the SD file Junction uploaded back to the original G-code.
+    @ObservationIgnored var sdMap: SDByteMap?
+
     // Loaded G-code
     var file: GCodeFile?
     var fileError: String?
@@ -132,11 +138,20 @@ final class PrinterModel {
 
     var fileMatchesPrint: Bool {
         guard let file, let total = sdTotal else { return true }
-        return file.totalBytes == total
+        return file.totalBytes == total || sdMap?.matches(file: file, sdTotal: total) == true
+    }
+
+    /// The printer's position in the loaded file. Same as `sdByte` unless the print is a
+    /// file Junction uploaded (comments stripped), whose positions are mapped back.
+    var fileByte: Int? {
+        guard let file, let byte = sdByte, let total = sdTotal else { return nil }
+        if file.totalBytes == total { return byte }
+        if let map = sdMap, map.matches(file: file, sdTotal: total) { return map.prepared.sourceOffset(forSDByte: byte) }
+        return nil
     }
 
     var snapshot: GCodeFile.Snapshot? {
-        guard let file, let byte = sdByte, fileMatchesPrint else { return nil }
+        guard let file, let byte = fileByte else { return nil }
         return file.snapshot(atByte: byte)
     }
 
@@ -215,7 +230,7 @@ final class PrinterModel {
     }
 
     /// Asks Marlin to report temperatures every 2 s and SD progress every 3 s (read-only, safe mid-print).
-    private func requestAutoReports() {
+    func requestAutoReports() {
         send("M155 S2")
         send("M27 S3")
         send("M105")
@@ -239,14 +254,29 @@ final class PrinterModel {
     }
 
     func send(_ command: String) {
+        if let job = hostJob, job.isActive {
+            // Mid-job, everything goes through the job's numbered stream.
+            if job.sendPriority(command) {
+                appendConsole("→ \(command)")
+            } else {
+                appendConsole("✕ \(command) (not sent: uploading to the SD card)")
+            }
+            return
+        }
         port?.send(command)
         appendConsole("→ \(command)")
+    }
+
+    /// Writes a line straight to the port. Only HostJob uses this.
+    func writeRaw(_ line: String) {
+        port?.send(line)
     }
 
     private func portClosed(reason: String) {
         pollTimer?.invalidate()
         pollTimer = nil
         port = nil
+        hostJob?.fail("The USB connection was lost (\(reason)).")
         if isPrinting && !finished {
             printerEvent(.connectionLost(reason))
         }
@@ -289,7 +319,8 @@ final class PrinterModel {
 
     /// Fallback for firmware without auto-reporting.
     private func pollIfQuiet() {
-        guard connection == .connected else { return }
+        // During a job the printer is busy answering the job; temperatures still auto-report.
+        guard connection == .connected, hostJob?.isActive != true else { return }
         let now = Date()
         if now.timeIntervalSince(lastLineAt) > 20 {
             // Board may have rebooted (power-cycle with USB still powered): re-arm auto-reports.
@@ -306,7 +337,13 @@ final class PrinterModel {
     private func handle(line: String) {
         lastPrinterLine = line
         lastLineAt = Date()
-        appendConsole(line)
+        if let job = hostJob, job.isActive {
+            job.received(line)
+            // Thousands of "ok"s would bury everything else in the console.
+            if !line.hasPrefix("ok") { appendConsole(line) }
+        } else {
+            appendConsole(line)
+        }
 
         // SD card file list (M20)
         if line.hasPrefix("Begin file list") { collectingFiles = []; return }
@@ -353,6 +390,7 @@ final class PrinterModel {
             }
         } else if line.contains("Not SD printing") {
             lastSDUpdate = Date()
+            if hostJob?.isActive == true { return } // streaming, not an SD print
             if isPrinting {
                 isPrinting = false
                 if !finished { printerEvent(.stopped) }
@@ -394,7 +432,7 @@ final class PrinterModel {
         return (cur, target)
     }
 
-    private func updateSD(byte: Int, total: Int) {
+    func updateSD(byte: Int, total: Int) {
         lastSDUpdate = Date()
         if sdTotal != total || (finished && byte < total) {
             // New or different print: reset timing
@@ -471,9 +509,12 @@ final class PrinterModel {
     /// Looks in the watch folder for a .gcode file the same size as the SD job and loads it.
     /// Throttled, because it runs on every progress report while nothing matches.
     func autoMatchFile() {
-        guard let folder = watchFolder, let total = sdTotal, file?.totalBytes != total else { return }
+        guard let total = sdTotal, file == nil || !fileMatchesPrint else { return }
         guard Date().timeIntervalSince(lastAutoMatch) > 15 else { return }
         lastAutoMatch = Date()
+        // A file from the queue: uploaded by Junction, or copied to a card on the Mac.
+        if matchQueueItem(sdTotal: total) { return }
+        guard let folder = watchFolder else { return }
         let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
         guard let items = try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]) else { return }

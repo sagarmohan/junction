@@ -10,6 +10,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         Notifier.shared.setUp(printer: PrinterModel.shared)
         PrinterModel.shared.startUp()
+        // Start watching for files Claude sends, even before the Queue window is opened.
+        _ = PrintQueue.shared
     }
 
     // Keep watching the print from the menu bar after the window is closed.
@@ -35,6 +37,7 @@ struct JunctionApp: App {
             CommandMenu("Printer") {
                 ControlMenuButton()
                 OpenConsoleButton(withShortcut: true)
+                QueueMenuButton()
             }
         }
 
@@ -46,6 +49,12 @@ struct JunctionApp: App {
 
         Window("Printer Control", id: "control") {
             ControlPanelView()
+                .environment(printer)
+        }
+        .windowResizability(.contentMinSize)
+
+        Window("Print Queue", id: "queue") {
+            QueueView()
                 .environment(printer)
         }
         .windowResizability(.contentMinSize)

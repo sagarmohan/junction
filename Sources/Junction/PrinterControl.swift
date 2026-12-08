@@ -38,7 +38,7 @@ extension PrinterModel {
     var isPaused: Bool { jobActive && !isPrinting }
 
     /// Motion is allowed only when connected and no job is active.
-    var canMove: Bool { canControl && !jobActive }
+    var canMove: Bool { canControl && !jobActive && hostJob?.isActive != true }
 
     // MARK: Motion
 
@@ -164,17 +164,20 @@ extension PrinterModel {
     }
 
     func pausePrint() {
+        if isStreaming { pauseQueueStream(); return }
         guard canControl, isPrinting else { return }
         send("M25")
     }
 
     func resumePrint() {
+        if hostJob?.phase == .paused { resumeQueueStream(); return }
         guard canControl, isPaused else { return }
         send("M24")
     }
 
     /// Aborts the SD print (M524). Heaters stay as they are; cool down separately.
     func stopPrint() {
+        if hostJob?.isActive == true { cancelQueueJob(); return }
         guard canControl, jobActive else { return }
         send("M524")
         clearJobState()

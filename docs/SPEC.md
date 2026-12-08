@@ -1,6 +1,6 @@
 # Junction specification
 
-_Version 0.3.1. Describes what the app does today and how. Kept up to date with every
+_Version 0.4.0. Describes what the app does today and how. Kept up to date with every
 release._
 
 ## 1. Purpose
@@ -8,8 +8,10 @@ release._
 Junction is a native macOS companion for a Creality Ender 3 V2 running Marlin. It watches
 prints that were started from the printer's SD card over USB and shows progress, layer,
 time remaining, finish time, filament used and temperatures, with a 3D view of the
-print. On its own it only sends read-only commands; the Control window sends motion,
-heating and print commands when Sagar presses a button.
+print. It keeps a print queue that Claude can add files to, and prints from it by
+uploading to the printer's SD card or streaming over USB. On its own it only sends
+read-only commands; the Control and Queue windows send motion, heating and print commands
+when Sagar presses a button and confirms.
 
 ## 2. Platform
 
@@ -69,6 +71,34 @@ If no line arrives for 20 s, the auto-report commands are sent again.
 A job is active when the printer is SD printing, or a paused job hasn't finished.
 Claude never presses these or sends such commands itself.
 
+**Printing from the queue** (sent only after Print is pressed and confirmed):
+
+Every line goes out as `N<n> <command>*<checksum>` (checksum = XOR of the bytes before
+`*`), one line in flight, the next sent on `ok`. `Resend: n` sends line *n* again;
+line-number and checksum errors are recovered this way. If nothing at all arrives for
+30 s, the same line is sent again (Marlin skips a line number it has already run); after
+five tries the job fails. `start`, `!!` and any other `Error:` stop the job. Comments,
+blank lines and extra spaces are stripped before sending; lines over 80 characters are
+refused. While a job runs, all other commands (temperature, speed, flow from the
+Control window) go through the same numbered stream; the fallback polls stop. The Mac is
+kept from idle-sleeping (`ProcessInfo` activity) until the job ends.
+
+| Method | Sequence |
+|---|---|
+| Upload to SD and print (default) | `M110 N0`, `M27 S0`, `M28 NAME.GCO`, file lines, `M29`, `M23 NAME.GCO`, `M24` |
+| Upload to SD only | Same without `M23`/`M24` |
+| Print over USB | `M110 N0`, `M27 S0`, file lines, `M400` |
+| Stop a USB print | Stop sending, then `M104 S0`, `M140 S0`, `M107`, `G91`, `G1 Z10 F600`, `G90`, `M84` |
+| Cancel an upload | `M29`, `M30 NAME.GCO` (deletes the partial file) |
+
+Uploads only start once Marlin answers `M28` with `Writing to file`, so the file can never
+be run as commands by mistake, and are refused if any line contains `M29`. Nothing else
+can be sent during an upload (it would be written into the file). Names are 8.3, made from
+the queue item's name (`Cable clip` → `CABLECLI.GCO`), with a digit added if the SD list
+already has that name. Marlin writes each line plus CR LF, so the SD file is smaller than
+the original; Junction keeps a map from SD bytes back to the original file, so layers,
+time and the 3D view still work.
+
 ## 5. Progress and time
 
 1. The loaded .gcode is parsed into per-line tables: byte offset → layer, cumulative
@@ -114,11 +144,36 @@ Claude never presses these or sends such commands itself.
   leveling and settings; see section 4.
 - **Console window:** terminal style (green on black) log of everything sent and
   received, with a `>` prompt. Read-only commands send straight away; others confirm.
+- **Print Queue window** (Printer → Print Queue…, ⌘J, sidebar, menu bar): an ordered list
+  of prints. Drag to reorder, Delete or the trash button to remove, + or drop to add.
+  Each item shows layers, slicer time, filament, where it came from (Claude or Finder),
+  an optional note, and a 3D preview in the print view's colours. Rename by editing the
+  title. Actions: **Upload to SD and print** (default), Upload to SD only, Print over
+  USB, Copy to an SD card in the Mac and eject, Show in Dashboard, Show in Finder. A
+  banner shows upload or print progress, speed and time left, with pause/resume (USB) and
+  cancel. Printing needs the printer connected and idle; every print asks for
+  confirmation.
+- **Following queued prints:** a print Junction uploaded is recognised by its SD file size
+  and the original file loaded automatically; a file copied to a card on the Mac keeps
+  its size and is matched the same way. A USB print drives the dashboard directly.
+- **Claude integration (MCP):** `junction-mcp`, bundled in the app, is a stdio MCP server
+  (JSON-RPC 2.0, newline-delimited, no dependencies). Tools: `add_to_queue` (`path` or
+  `gcode`, optional `name` and `note`; checks it looks like G-code, 500 MB limit),
+  `list_queue`, `remove_from_queue` (`id`). It writes only to the queue's inbox and never
+  touches the printer. Set up once:
+  `claude mcp add junction /Applications/Junction.app/Contents/MacOS/junction-mcp`
+  (Claude Code), or add the same path as a `command` under `mcpServers` in Claude
+  Desktop's `claude_desktop_config.json`.
 
 ## 7. Stored settings (UserDefaults)
 
 `lastPort`, `lastFilePath`, `autoConnect`, `watchFolderPath`, `printViewColors`,
 `filamentColor` (hex).
+
+The queue lives in `~/Library/Application Support/Junction/Queue/`: `queue.json` (the
+ordered items; written only by the app), `Files/` (a copy of each item's G-code) and
+`Inbox/` (where `junction-mcp` drops `<id>.gcode` then `<id>.json`, or `<id>.remove`;
+the app checks it every 2 s).
 
 ## 8. Code layout
 
@@ -137,6 +192,11 @@ Claude never presses these or sends such commands itself.
 | `ControlPanelView.swift` | Printer Control window |
 | `PrintJobPanel.swift` | Print panel in the main window |
 | `ConsoleView.swift` | Console window |
+| `PrintQueue.swift` | Queue items, storage, Claude's inbox, file analysis and previews |
+| `HostJob.swift` | Line sender (numbers, checksums, resend, ok flow) and G-code preparation |
+| `PrinterQueue.swift` | Upload/stream/copy-to-card actions, SD byte mapping, 8.3 names |
+| `QueueView.swift` | Print Queue window, job banner, 3D preview |
+| `JunctionMCP/main.swift` | `junction-mcp`, the MCP server for Claude |
 
 ## 9. Build and release
 
@@ -149,5 +209,4 @@ Claude never presses these or sends such commands itself.
 
 ## 10. Non-goals (for now)
 
-Network access, streaming prints over USB (the SD card does the printing), firmware
-changes, other printers.
+Network access (the MCP server is local stdio only), firmware changes, other printers.

@@ -64,6 +64,10 @@ struct MenuBarPanel: View {
                 openWindow(id: "control")
                 NSApp.activate(ignoringOtherApps: true)
             }
+            Button("Print Queue…") {
+                openWindow(id: "queue")
+                NSApp.activate(ignoringOtherApps: true)
+            }
             Button("About Junction") {
                 openWindow(id: "about")
                 NSApp.activate(ignoringOtherApps: true)

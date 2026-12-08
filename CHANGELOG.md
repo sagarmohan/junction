@@ -3,6 +3,32 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [0.4.0] - 2026-12-08
+
+### Added
+- **Print Queue** (Printer → Print Queue…, ⌘J, the sidebar or the menu bar). Prints wait
+  here in order. Drag to reorder, delete, rename, add with + or by dropping files. Each
+  one shows layers, slicer time, filament and a 3D preview.
+- **Print from the queue**, three ways:
+  - **Upload to SD and print** (default): Junction writes the file onto the printer's SD
+    card over USB, then starts it from the card. The print doesn't depend on the Mac,
+    and the file stays on the card. Copying is slow (about 2–4 KB/s), so a Benchy takes
+    roughly 15–30 minutes before it starts.
+  - **Print over USB**: starts straight away and streams the file. The Mac must stay on
+    and connected; Junction keeps it awake until the print ends. Pause, resume and stop
+    (stop turns the heaters off and lifts the nozzle).
+  - **Copy to an SD card in the Mac** (a USB card reader) and eject it, to carry over.
+  Every print asks for confirmation first. Uploads use 8.3 file names, like
+  `CABLECLI.GCO`.
+- **Claude can add prints to the queue.** Junction ships `junction-mcp`, a small local
+  MCP server. Add it to Claude Code with
+  `claude mcp add junction /Applications/Junction.app/Contents/MacOS/junction-mcp`, or to
+  Claude Desktop's config, and Claude can add G-code (from a file or text), list the queue
+  and remove items. Items from Claude are marked "From Claude". Claude can't start a
+  print.
+- Prints Junction uploaded, or copied to a card, are recognised when they run and the
+  dashboard follows them with the right file automatically.
+
 ## [0.3.1] - 2026-12-08
 
 ### Changed

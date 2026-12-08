@@ -86,8 +86,14 @@ dependencies, no bloat.
   `; filament_colour = #RRGGBB` from the G-code; later per-filament profiles). Sagar wants
   the model drawn in the real filament colour (default Bambu green #00AE42). Optional MQTT
   events to House Agent; check the 3D view's performance on big files (Benchy ~4-5 s).
-- **v0.4+:** print over USB from the app (line numbers and checksums, resend handling,
-  `ok` flow control); a separate safety watchdog with power-cut authority (smart plug);
+- **v0.4 (0.4.0):** Print Queue (`PrintQueue.swift`, `QueueView.swift`) with three print
+  methods: upload to the printer's SD over USB with M28/M29 then print (Sagar's default),
+  stream over USB (optional; `HostJob.swift` does line numbers, checksums, resend and `ok`
+  flow control), copy to an SD card in a USB reader on the Mac. Claude adds files through
+  `junction-mcp` (`Sources/JunctionMCP`), a stdio MCP server that only writes to the
+  queue's inbox and can't start prints. Firmware's M115 caps (SDCARD, LONG_FILENAME,
+  BINARY_FILE_TRANSFER) not yet confirmed; uploads assume ASCII M28 and 8.3 names.
+- **Later:** a separate safety watchdog with power-cut authority (smart plug);
   camera snapshots (UniFi Protect via Scrypted); calibration loops; per-filament profiles.
 
 ## Design principles

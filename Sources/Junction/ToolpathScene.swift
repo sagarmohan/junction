@@ -442,7 +442,7 @@ struct PrintPreviewCard: View {
     }
 
     private func refresh() {
-        controller.update(byte: printer.fileMatchesPrint ? printer.sdByte : nil,
+        controller.update(byte: printer.fileByte,
                           maxLayer: Int(maxLayer.rounded()),
                           hideRemaining: hideRemaining)
     }
