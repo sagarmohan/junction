@@ -6,7 +6,10 @@ What's planned, roughly in order. Shipped items move to the release notes.
 
 - **Print history.** Every print kept with its file, start and finish times, how long it
   took against the slicer's estimate, filament used and how it ended (finished, stopped,
-  failed). Reprint from history in one click.
+  failed). Reprint from history in one click. The main window also shows when the current
+  print started, next to the finish time.
+- **Done folder.** Finished jobs move their G-code from the queue into a "done" folder
+  you choose in Settings, next to the watch folder.
 - **Print view follows the filament.** Read the slicer's filament colour from the G-code
   (`; filament_colour = #RRGGBB`) so the model shows in the real colour of the spool.
 - **Built-in guidance.** Short tips and walkthroughs where you need them: which print
@@ -21,6 +24,9 @@ What's planned, roughly in order. Shipped items move to the release notes.
 
 ## Software, later
 
+- **Thingiverse in the Model Marketplace**, alongside MakerWorld and Printables.
+- **More than one printer.** Add several printers, each with its own connection, and
+  split one queue across them.
 - **Marketplace extras.** Show a model's print profile and licence on the download card,
   and remember which marketplace model each queued print came from.
 - **Filament inventory.** Spools with brand, material, colour, weight left and cost.
@@ -51,6 +57,11 @@ What's planned, roughly in order. Shipped items move to the release notes.
   in the app and in notifications, and a timelapse of each print saved with its history.
 - **AI failure detection.** Watch the camera for spaghetti and detached prints, then
   notify and offer to pause. Needs the camera first.
+- **No printing with something on the bed.** Use the camera to check the bed is clear
+  before a print starts, and refuse to start if an object is detected. Pairs with
+  failure detection.
+- **Smart spool holder.** A load cell under the spool that weighs how much filament is
+  left. Pairs with the filament inventory.
 - **Filament runout sensor.** Pause and notify when filament runs out. The printer's
   firmware has runout support turned off, so this needs a sensor and a firmware flash.
 - **Safety watchdog with a smart plug.** A small separate process that can cut power if
@@ -65,3 +76,27 @@ What's planned, roughly in order. Shipped items move to the release notes.
   covers bed levelling.
 - **Bambu-class speeds.** Limited by the Ender's frame, motion system and firmware
   (no input shaping in this Marlin build), not by Junction.
+
+## Sagar's son's list
+
+The original feature list, and where each item stands:
+
+| Feature | Status |
+|---|---|
+| Directly print with the app | Shipped (0.4, Print Queue) |
+| Queue, rearrange and delete from the queue | Shipped (0.4, and Up next in the 0.5 sidebar) |
+| Print history | Planned for 0.6.0 |
+| Print, pause, quit | Shipped (main window and Control) |
+| Slicer | Shipped (0.5, Slice with PrusaSlicer or OrcaSlicer) |
+| Camera feed and detection | Needs new hardware |
+| Smart outlet for emergency shutoff | Needs new hardware (safety watchdog) |
+| No printing while an object is on the bed | Needs new hardware (camera) |
+| Print time, start time, end time, estimation | Shipped, except start time (0.6.0) |
+| Directly drag a G-code file | Shipped |
+| Watch folder, printing folder, done folder | Watch and queue folders shipped; done folder in 0.6.0 |
+| Connect Thingiverse | Later |
+| Presets that turn an STL into G-code | Shipped (0.5, Slice presets) |
+| Multiple printers, one queue split between them | Later |
+| Spool holder that knows how much filament is left | Needs new hardware |
+| Ender screen controls such as homing and preheating | Shipped (Control window) |
+| Filament detection with a QR code | Later (spool scanning) |
