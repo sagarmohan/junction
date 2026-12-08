@@ -4,6 +4,7 @@ import AppKit
 /// Junction → Settings… (⌘,): the less-used options.
 struct SettingsView: View {
     @Environment(PrinterModel.self) private var printer
+    @Environment(\.openWindow) private var openWindow
     @AppStorage("simSpeed") private var simSpeed: Double = 60
 
     var body: some View {
@@ -29,6 +30,34 @@ struct SettingsView: View {
             } footer: {
                 Text("When a print is running from the SD card, Junction loads the file in this folder whose size matches it, to track layers and time.")
                     .font(.caption).foregroundStyle(.secondary)
+            }
+            Section {
+                LabeledContent("Queue folder") {
+                    HStack {
+                        Text(PrintQueue.queueDir.path(percentEncoded: false))
+                            .lineLimit(1).truncationMode(.middle)
+                            .foregroundStyle(.secondary)
+                        Button("Show in Finder") {
+                            NSWorkspace.shared.activateFileViewerSelecting([PrintQueue.queueDir])
+                        }
+                    }
+                }
+            } header: {
+                Text("Print queue")
+            } footer: {
+                Text("Where queued prints are kept, including files Claude sends.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Claude") {
+                LabeledContent("Connection") {
+                    HStack {
+                        ClaudeConnectionStatus()
+                        Button("Set Up…") {
+                            openWindow(id: "claude-setup")
+                            NSApp.activate(ignoringOtherApps: true)
+                        }
+                    }
+                }
             }
             Section("Simulation") {
                 Picker("Default speed", selection: $simSpeed) {

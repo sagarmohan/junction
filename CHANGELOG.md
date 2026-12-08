@@ -19,7 +19,8 @@ the release workflow copies that section into the GitHub Release notes.
   - Nozzle and bed temperatures are tiles on the dashboard; click one for the 15-minute
     chart.
 - **Settings window** (Junction → Settings…, ⌘,): auto-connect, the sliced-files folder
-  and the default simulation speed.
+  (Choose…/Clear), the print queue's folder (Show in Finder), the Claude connection
+  (status and Set Up…) and the default simulation speed.
 
 ## [0.4.0] - 2026-12-08
 

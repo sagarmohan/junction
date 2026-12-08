@@ -144,7 +144,8 @@ time and the 3D view still work.
   Open G-code, Simulate (speed menu), Control, Queue, Console. Detail: progress ring, stat
   tiles (layer, remaining, finishes at, elapsed, nozzle, bed, filament, pace; temperature
   tiles open a 15-minute chart) and the 3D print view. Start and Stop confirm first.
-- **Settings window (⌘,):** auto-connect, sliced-files folder, default simulation speed.
+- **Settings window (⌘,):** auto-connect, sliced-files folder, queue folder (Show in
+  Finder), Claude connection status and Set Up…, default simulation speed.
 - **Printer Control window:** motion, temperature and fan, extruder, live tuning,
   leveling and settings; see section 4.
 - **Console window:** terminal style (green on black) log of everything sent and
