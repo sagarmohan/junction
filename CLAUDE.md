@@ -70,19 +70,11 @@ dependencies, no bloat.
 
 ## Roadmap
 
-- **v0.2 (next):**
-  - 3D G-code view in SceneKit: extrusion segments by layer; printed layers solid,
-    remaining layers faint, current layer split at the current byte; nozzle marker;
-    orbit and zoom; layer slider; toggle to hide remaining layers.
-  - Auto-match the file: watch a folder of sliced files and pick the one whose size
-    equals the SD job's total bytes.
-  - Remember the last port and file between launches.
-  - Fix: "Pace vs. slicer" must show "—" when no file is loaded (it currently shows
-    "On estimate").
-  - A clear finished state with total time; automatic reconnect after unplug or
-    power-cycle; an app icon.
-- **v0.3:** menu bar icon (percent and time left), finish and failure notifications,
-  optional MQTT events to House Agent.
+- **v0.2 (done, 0.2.0):** 3D G-code view (SceneKit, `ToolpathScene.swift`), auto-match
+  file from a watch folder, remember port/file, auto-reconnect, finished state, Pace fix.
+  Menu bar status and notifications (`MenuBar.swift`, `Notifier.swift`) from v0.3 also shipped.
+- **Next:** app icon; optional MQTT events to House Agent; check the 3D view's
+  performance on big files.
 - **v0.4+:** print over USB from the app (line numbers and checksums, resend handling,
   `ok` flow control); a separate safety watchdog with power-cut authority (smart plug);
   camera snapshots (UniFi Protect via Scrypted); calibration loops; per-filament profiles.

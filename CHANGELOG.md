@@ -3,6 +3,27 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [0.2.0] - 2026-12-08
+
+### Added
+- **3D print view.** The G-code's extrusion moves in 3D: printed layers solid, remaining
+  layers faint, the current layer split where the nozzle is, and a red nozzle marker.
+  Drag to orbit, scroll or pinch to zoom, a layer slider, a "Hide remaining" toggle and
+  a reset-view button.
+- **Auto-match the G-code file.** Choose your sliced-files folder once. When a print is
+  running, Junction loads the .gcode there whose size matches the SD card job.
+- **Menu bar status.** Shows percent done and time left; click it for layer, ETA and
+  temperatures. Closing the window keeps Junction running in the menu bar.
+- **Notifications** when a print finishes, stops early, loses its USB connection, or the
+  printer reports an error (such as thermal runaway).
+- Junction remembers the last port and G-code file, and connects at launch.
+- Automatic reconnect after an unplug, and auto-reports are re-armed after the printer
+  reboots. A checkbox turns this off.
+- A clear finished state, with the finish time and total print time.
+
+### Fixed
+- "Pace vs. slicer" shows "—" when no matching file is loaded (it said "On estimate").
+
 ## [0.1.1] - 2026-12-08
 
 ### Changed

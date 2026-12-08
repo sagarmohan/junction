@@ -39,8 +39,13 @@ You can also open `Package.swift` in Xcode and press Run.
 ## Use
 
 1. Plug the Ender into the Mac over USB, pick the port (`cu.usbserial-…`), Connect.
-2. Drop the .gcode file onto the window (or Open G-code…).
-3. Try **Simulate print** first, with no printer connected, to see the interface move.
+   Junction remembers the port and reconnects by itself next time.
+2. Drop the .gcode file onto the window (or Open G-code…), or choose your sliced-files
+   folder once and let Junction pick the file that matches the SD card print.
+3. Try **Simulate print** first, with no printer connected, to see the interface and
+   the 3D view move.
+4. Close the window to keep watching from the menu bar. Allow notifications to hear
+   when a print finishes or fails.
 
 Don't connect for the first time in the middle of a print you care about.
 
@@ -50,11 +55,13 @@ Don't connect for the first time in the middle of a print you care about.
 - `Sources/Junction/GCodeFile.swift`: parses G-code into per-byte layer, filament and time tables
 - `Sources/Junction/PrinterModel.swift`: Marlin parsing, ETA, simulation
 - `Sources/Junction/ContentView.swift`: the window
+- `Sources/Junction/ToolpathScene.swift`: the 3D print view (SceneKit)
+- `Sources/Junction/MenuBar.swift`: menu bar status
+- `Sources/Junction/Notifier.swift`: notifications
 - `ender3v2_bltouch_dd_pla.ini`: PrusaSlicer profile (BLTouch, direct drive, PLA), with
   remaining-time hints (`M73`) turned on so ETAs are exact for future slices
 
 ## Roadmap
 
-- v0.2: 3D view of the G-code, with printed vs. remaining parts
-- v0.3: menu bar icon, finish and failure notifications
-- v0.4: print over USB from the app; folder mailbox for Claude; camera
+See `CHANGELOG.md` for what's shipped. Next: app icon, MQTT events to House Agent,
+then printing over USB from the app (v0.4).
