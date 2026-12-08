@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import Charts
 import UniformTypeIdentifiers
 
@@ -71,6 +72,10 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     if let file = printer.file {
                         Text(file.name).font(.callout.weight(.medium)).lineLimit(2)
+                        if printer.fileWasAutoMatched {
+                            Label("Matched automatically", systemImage: "checkmark.seal")
+                                .font(.caption).foregroundStyle(.green)
+                        }
                         infoRow("Layers", "\(file.layerCount)")
                         infoRow("Filament", filamentText(mm: file.totalFilamentMM, g: file.totalFilamentG))
                         infoRow("Slicer estimate", duration(file.estimatedTotalSeconds))
@@ -82,6 +87,17 @@ struct ContentView: View {
                         Text(err).font(.caption).foregroundStyle(.red)
                     }
                     Button("Open G-code…") { showImporter = true }
+                    Divider()
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Sliced files folder").font(.caption).foregroundStyle(.secondary)
+                            Text(printer.watchFolder?.lastPathComponent ?? "None")
+                                .font(.callout).lineLimit(1).truncationMode(.middle)
+                        }
+                        Spacer()
+                        Button("Choose…") { chooseWatchFolder() }
+                    }
+                    .help("Junction loads the file here whose size matches the print on the SD card.")
                 }
                 .padding(4)
             } label: { Label("Job", systemImage: "doc.text") }
@@ -268,6 +284,19 @@ struct ContentView: View {
                     Text(String(format: "/ %.0f°", t)).foregroundStyle(.secondary).monospacedDigit()
                 }
             }
+        }
+    }
+
+    private func chooseWatchFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.prompt = "Watch Folder"
+        panel.message = "Choose the folder you export sliced G-code to."
+        if let current = printer.watchFolder { panel.directoryURL = current }
+        if panel.runModal() == .OK, let url = panel.url {
+            printer.watchFolder = url
         }
     }
 

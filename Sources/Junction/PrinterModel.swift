@@ -32,6 +32,7 @@ private enum Keys {
     static let lastPort = "lastPort"
     static let lastFile = "lastFilePath"
     static let autoConnect = "autoConnect"
+    static let watchFolder = "watchFolderPath"
 }
 
 @MainActor
@@ -70,6 +71,17 @@ final class PrinterModel {
     // Loaded G-code
     var file: GCodeFile?
     var fileError: String?
+    /// Folder of sliced files; the one whose size matches the SD job is loaded automatically.
+    var watchFolder: URL? = UserDefaults.standard.string(forKey: Keys.watchFolder).map { URL(fileURLWithPath: $0, isDirectory: true) } {
+        didSet {
+            UserDefaults.standard.set(watchFolder?.path, forKey: Keys.watchFolder)
+            lastAutoMatch = .distantPast
+            autoMatchFile()
+        }
+    }
+    /// Set when the loaded file was picked automatically from the watch folder.
+    var fileWasAutoMatched = false
+    @ObservationIgnored private var lastAutoMatch = Date.distantPast
 
     // Timing
     @ObservationIgnored private var firstObservation: (date: Date, slicerElapsed: Double)?
@@ -363,6 +375,7 @@ final class PrinterModel {
         if watchStart == nil { watchStart = (Date(), byte) }
         sdByte = byte
         sdTotal = total
+        if file?.totalBytes != total { autoMatchFile() }
         isPrinting = byte < total
         updateSpeedFactor()
         if byte >= total && !finished { markFinished() }
@@ -422,12 +435,35 @@ final class PrinterModel {
 
     // MARK: - G-code file
 
+    /// Looks in the watch folder for a .gcode file the same size as the SD job and loads it.
+    /// Throttled, because it runs on every progress report while nothing matches.
+    func autoMatchFile() {
+        guard let folder = watchFolder, let total = sdTotal, file?.totalBytes != total else { return }
+        guard Date().timeIntervalSince(lastAutoMatch) > 15 else { return }
+        lastAutoMatch = Date()
+        let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
+        guard let items = try? FileManager.default.contentsOfDirectory(
+            at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]) else { return }
+        let gcodeExtensions: Set<String> = ["gcode", "gco", "g"]
+        let matches = items.compactMap { url -> (URL, Date)? in
+            guard gcodeExtensions.contains(url.pathExtension.lowercased()),
+                  let v = try? url.resourceValues(forKeys: Set(keys)),
+                  v.isRegularFile == true, v.fileSize == total else { return nil }
+            return (url, v.contentModificationDate ?? .distantPast)
+        }
+        // Several files of exactly the same size is unlikely; prefer the newest.
+        guard let best = matches.max(by: { $0.1 < $1.1 }) else { return }
+        loadFile(best.0)
+        fileWasAutoMatched = true
+    }
+
     func loadFile(_ url: URL) {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do {
             file = try GCodeFile.load(url: url)
             fileError = nil
+            fileWasAutoMatched = false
             UserDefaults.standard.set(url.path, forKey: Keys.lastFile)
             firstObservation = nil
             speedFactor = 1
