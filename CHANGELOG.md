@@ -3,6 +3,27 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [0.3.0] - 2026-12-08
+
+### Added
+- **Printer Control window** (Printer → Control Panel…, ⌘K, the sidebar or the menu bar):
+  - **Motion:** home all or one axis, jog X/Y/Z by 0.1, 1, 10 or 50 mm, move to the bed
+    centre, motors off, live position.
+  - **Temperature and fan:** set or turn off nozzle and bed, preheat PLA (210°/60°) or
+    PETG (235°/80°), cool down, fan speed.
+  - **Extruder:** extrude or retract 5–50 mm once the nozzle is at 180°, and filament
+    change (M600).
+  - **Live tuning:** print speed, flow and Z offset (babystepping), usable mid-print.
+  - **Print from the SD card:** list files, start, pause, resume and stop.
+  - **Bed leveling and settings:** BLTouch auto-level, show the mesh, save settings to the
+    printer, firmware info and settings report.
+  - **Console** with a command box.
+- **Safety:** while a print is running or paused, motion, homing, extrusion, leveling and
+  starting another print are locked. Jogging unlocks per axis only after homing. Starting
+  or stopping a print, auto-leveling, saving to the printer, filament change and any
+  non-read-only custom command ask for confirmation. Temperatures are capped at 260° and
+  100°.
+
 ## [0.2.5] - 2026-12-08
 
 ### Added

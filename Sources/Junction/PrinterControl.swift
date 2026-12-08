@@ -1,0 +1,234 @@
+import Foundation
+
+/// A file on the printer's SD card, from `M20 L`.
+struct SDFile: Identifiable, Hashable {
+    let name: String        // 8.3 DOS name, used to select the file
+    let size: Int?
+    let longName: String?
+
+    var id: String { name }
+    var displayName: String { longName ?? name }
+
+    /// Parses "BENCHY~1.GCO 3512345 3DBenchy_Ender3V2.gcode" or "BENCHY~1.GCO 3512345".
+    init?(listLine line: String) {
+        let parts = line.split(separator: " ", omittingEmptySubsequences: true)
+        guard let first = parts.first else { return nil }
+        name = String(first)
+        size = parts.count > 1 ? Int(parts[1]) : nil
+        longName = parts.count > 2 ? parts[2...].joined(separator: " ") : nil
+    }
+}
+
+/// Printer control: every command here is sent only when Sagar presses a button in the
+/// Control window. Motion, homing, extrusion and leveling are refused while a job is on
+/// the SD card (printing or paused); live tuning, temperatures and pause/resume/stop are not.
+extension PrinterModel {
+    /// Commands Junction already uses for monitoring; they never change anything.
+    static let readOnlyCommands: Set<String> = ["M105", "M27", "M155", "M115", "M503", "M114", "M20", "M420 V", "M119"]
+
+    var canControl: Bool { connection == .connected }
+
+    /// A print is on the SD card and not finished: printing or paused.
+    var jobActive: Bool {
+        if isPrinting { return true }
+        guard let byte = sdByte, let total = sdTotal, !finished else { return false }
+        return byte > 0 && byte < total
+    }
+
+    var isPaused: Bool { jobActive && !isPrinting }
+
+    /// Motion is allowed only when connected and no job is active.
+    var canMove: Bool { canControl && !jobActive }
+
+    // MARK: Motion
+
+    func home(_ axes: [String] = []) {
+        guard canMove else { return }
+        send(axes.isEmpty ? "G28" : "G28 " + axes.joined(separator: " "))
+        homedAxes.formUnion(axes.isEmpty ? ["X", "Y", "Z"] : axes)
+        send("M114")
+    }
+
+    func jog(_ axis: String, by distance: Double) {
+        guard canMove, homedAxes.contains(axis) else { return }
+        let feed = axis == "Z" ? 600 : 3000
+        send("G91")
+        send("G0 \(axis)\(format(distance)) F\(feed)")
+        send("G90")
+        send("M114")
+    }
+
+    func moveToCenter() {
+        guard canMove, homedAxes.isSuperset(of: ["X", "Y", "Z"]) else { return }
+        // Lift first so the nozzle never drags across the bed.
+        send("G91")
+        send("G0 Z5 F600")
+        send("G90")
+        send("G0 X110 Y110 F3000")
+        send("M114")
+    }
+
+    func motorsOff() {
+        guard canMove else { return }
+        send("M84")
+        homedAxes = []
+    }
+
+    func refreshPosition() {
+        guard canControl else { return }
+        send("M114")
+    }
+
+    // MARK: Temperature and fan
+
+    func setNozzle(_ celsius: Int) {
+        guard canControl else { return }
+        send("M104 S\(min(max(celsius, 0), 260))")
+    }
+
+    func setBed(_ celsius: Int) {
+        guard canControl else { return }
+        send("M140 S\(min(max(celsius, 0), 100))")
+    }
+
+    func preheat(nozzle: Int, bed: Int) {
+        setNozzle(nozzle)
+        setBed(bed)
+    }
+
+    func coolDown() {
+        setNozzle(0)
+        setBed(0)
+    }
+
+    func setFan(percent: Double) {
+        guard canControl else { return }
+        let p = min(max(percent, 0), 100)
+        send(p < 0.5 ? "M107" : "M106 S\(Int((p / 100 * 255).rounded()))")
+    }
+
+    // MARK: Extruder
+
+    /// Marlin refuses cold extrusion below 170 °C; we ask for 180 °C to be safe.
+    var nozzleHotEnough: Bool { (nozzleTemp ?? 0) >= 180 }
+
+    func extrude(_ mm: Double) {
+        guard canMove, nozzleHotEnough else { return }
+        send("M83")
+        send("G1 E\(format(mm)) F180")
+        send("M82")
+    }
+
+    /// Filament change (M600): parks, unloads and waits for the new filament on the
+    /// printer's screen. Works mid-print if the firmware has it enabled.
+    func filamentChange() {
+        guard canControl else { return }
+        send("M600")
+    }
+
+    // MARK: Live tuning (safe during a print)
+
+    func setSpeed(percent: Int) {
+        guard canControl else { return }
+        send("M220 S\(min(max(percent, 10), 300))")
+    }
+
+    func setFlow(percent: Int) {
+        guard canControl else { return }
+        send("M221 S\(min(max(percent, 50), 150))")
+    }
+
+    func babystep(_ z: Double) {
+        guard canControl else { return }
+        send("M290 Z\(format(z))")
+        babystepTotal += z
+    }
+
+    // MARK: SD card printing
+
+    func listSDFiles() {
+        guard canControl else { return }
+        send("M20 L")
+    }
+
+    func mountSDCard() {
+        guard canMove else { return }
+        send("M21")
+    }
+
+    func startPrint(_ file: SDFile) {
+        guard canMove else { return }
+        clearJobState()
+        send("M23 \(file.name)")
+        send("M24")
+    }
+
+    func pausePrint() {
+        guard canControl, isPrinting else { return }
+        send("M25")
+    }
+
+    func resumePrint() {
+        guard canControl, isPaused else { return }
+        send("M24")
+    }
+
+    /// Aborts the SD print (M524). Heaters stay as they are; cool down separately.
+    func stopPrint() {
+        guard canControl, jobActive else { return }
+        send("M524")
+        clearJobState()
+    }
+
+    // MARK: Leveling and settings
+
+    func autoLevel() {
+        guard canMove else { return }
+        send("G28")
+        send("G29")
+        homedAxes = ["X", "Y", "Z"]
+        send("M420 S1")
+        send("M114")
+    }
+
+    func showMesh() {
+        guard canControl else { return }
+        send("M420 V")
+    }
+
+    /// Writes current settings (including the bed mesh) to the printer's EEPROM.
+    func saveSettings() {
+        guard canMove else { return }
+        send("M500")
+    }
+
+    func firmwareInfo() {
+        guard canControl else { return }
+        send("M115")
+    }
+
+    func reportSettings() {
+        guard canControl else { return }
+        send("M503")
+    }
+
+    // MARK: Custom
+
+    static func isReadOnly(_ command: String) -> Bool {
+        let c = command.trimmingCharacters(in: .whitespaces).uppercased()
+        return readOnlyCommands.contains { c == $0 || c.hasPrefix($0 + " ") }
+    }
+
+    func sendCustom(_ command: String) {
+        let c = command.trimmingCharacters(in: .whitespaces)
+        guard canControl, !c.isEmpty else { return }
+        send(c)
+    }
+
+    private func format(_ d: Double) -> String {
+        var s = String(format: "%.3f", d)
+        while s.hasSuffix("0") { s.removeLast() }
+        if s.hasSuffix(".") { s.removeLast() }
+        return s
+    }
+}

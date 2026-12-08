@@ -1,6 +1,6 @@
 # Junction specification
 
-_Version 0.2.5. Describes what the app does today and how. Kept up to date with every
+_Version 0.3.0. Describes what the app does today and how. Kept up to date with every
 release._
 
 ## 1. Purpose
@@ -8,7 +8,8 @@ release._
 Junction is a native macOS companion for a Creality Ender 3 V2 running Marlin. It watches
 prints that were started from the printer's SD card over USB and shows progress, layer,
 time remaining, finish time, filament used and temperatures, with a 3D view of the
-print. It never sends commands that heat, move or start anything.
+print. On its own it only sends read-only commands; the Control window sends motion,
+heating and print commands when Sagar presses a button.
 
 ## 2. Platform
 
@@ -52,8 +53,21 @@ If no line arrives for 20 s, the auto-report commands are sent again.
 | `start` | Board rebooted; re-arm auto-reports |
 | `Error:…`, `!!…` | Printer error; triggers a notification |
 
-**Never sent without Sagar's explicit approval:** anything that heats, moves, extrudes,
-homes, probes, starts or stops a print, or changes stored settings.
+**Control window commands** (sent only when pressed):
+
+| Area | Commands | Locked while a job is active |
+|---|---|---|
+| Motion | `G28 [X Y Z]`, `G91`/`G0 … F`/`G90` jog, `M84`, `M114` | Yes; jog also needs the axis homed |
+| Temperature | `M104 S` (≤ 260), `M140 S` (≤ 100), `M106 S`/`M107` | No |
+| Extruder | `M83`/`G1 E… F180`/`M82` (nozzle ≥ 180°) | Yes |
+| Filament change | `M600` (confirm) | No |
+| Live tuning | `M220 S`, `M221 S`, `M290 Z` | No |
+| SD printing | `M20 L`, `M21`, `M23`+`M24` (confirm), `M25`, `M24`, `M524` (confirm) | Start and mount: yes |
+| Leveling | `G28`+`G29`+`M420 S1` (confirm), `M420 V`, `M500` (confirm), `M115`, `M503` | Level and save: yes |
+| Custom | anything; non-read-only commands need confirmation | No |
+
+A job is active when the printer is SD printing, or a paused job hasn't finished.
+Claude never presses these or sends such commands itself.
 
 ## 5. Progress and time
 
@@ -94,6 +108,7 @@ homes, probes, starts or stops a print, or changes stored settings.
 - **Notifications:** print finished, stopped early, connection lost mid-print, printer
   error. The same alert isn't repeated within a minute. Not sent for simulations.
 - **About window:** release notes, the story, this spec and future features.
+- **Printer Control window:** see section 4.
 
 ## 7. Stored settings (UserDefaults)
 
@@ -113,6 +128,8 @@ homes, probes, starts or stops a print, or changes stored settings.
 | `MenuBar.swift` | Menu bar label and panel |
 | `Notifier.swift` | Notifications |
 | `AboutView.swift` | About window and a small Markdown renderer |
+| `PrinterControl.swift` | Control commands, locks, SD file list |
+| `ControlPanelView.swift` | Printer Control window |
 
 ## 9. Build and release
 
@@ -125,4 +142,5 @@ homes, probes, starts or stops a print, or changes stored settings.
 
 ## 10. Non-goals (for now)
 
-Network access, printing over USB, firmware changes, other printers.
+Network access, streaming prints over USB (the SD card does the printing), firmware
+changes, other printers.

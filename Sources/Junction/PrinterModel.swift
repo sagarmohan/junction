@@ -68,6 +68,13 @@ final class PrinterModel {
     var lastPrinterLine = ""
     var consoleLines: [String] = []
 
+    // Control panel state
+    var sdFiles: [SDFile] = []
+    var position: (x: Double, y: Double, z: Double)?
+    var homedAxes: Set<String> = []
+    var babystepTotal: Double = 0
+    @ObservationIgnored private var collectingFiles: [SDFile]?
+
     // Loaded G-code
     var file: GCodeFile?
     var fileError: String?
@@ -300,6 +307,28 @@ final class PrinterModel {
         lastPrinterLine = line
         lastLineAt = Date()
         appendConsole(line)
+
+        // SD card file list (M20)
+        if line.hasPrefix("Begin file list") { collectingFiles = []; return }
+        if line.hasPrefix("End file list") {
+            sdFiles = collectingFiles ?? []
+            collectingFiles = nil
+            return
+        }
+        if collectingFiles != nil {
+            if let f = SDFile(listLine: line) { collectingFiles?.append(f) }
+            return
+        }
+        // Position (M114): "X:10.00 Y:20.00 Z:5.00 E:0.00 Count X:…"
+        if line.hasPrefix("X:"), line.contains(" Y:"), line.contains(" Z:") {
+            let head = line.components(separatedBy: " Count").first ?? line
+            var v: [String: Double] = [:]
+            for part in head.split(separator: " ") {
+                let kv = part.split(separator: ":", maxSplits: 1)
+                if kv.count == 2, let d = Double(kv[1]) { v[String(kv[0])] = d }
+            }
+            if let x = v["X"], let y = v["Y"], let z = v["Z"] { position = (x, y, z) }
+        }
 
         if line == "start" {
             // Marlin just booted (reset or power-cycle): auto-report settings were lost.
@@ -545,7 +574,7 @@ final class PrinterModel {
     }
 
     /// Forgets the simulated job so the real printer's reports start from a clean slate.
-    private func clearJobState() {
+    func clearJobState() {
         sdByte = nil
         sdTotal = nil
         isPrinting = false

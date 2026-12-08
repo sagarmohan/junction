@@ -63,6 +63,9 @@ dependencies, no bloat.
   `M303`, `G1`, `M24`, `M25`, `M500`, `M502`, `M851`, …). Never send these while a print
   is running unless he asks.
 - Never flash firmware or write the printer's stored settings (EEPROM) without explicit approval.
+- The Control window (`PrinterControl.swift`) sends motion/heat/print commands only when
+  Sagar presses a button, with locks during a job and confirmations for risky actions.
+  Keep those locks when changing it. Claude never triggers those commands while testing.
 - A long-running process must own the serial port during host-driven prints. Never
   reopen the port mid-print.
 

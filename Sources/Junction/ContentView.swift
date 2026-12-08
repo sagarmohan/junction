@@ -61,6 +61,9 @@ struct ContentView: View {
                                 .keyboardShortcut(.defaultAction)
                         }
                     }
+                    ControlMenuButton(withShortcut: false)
+                        .disabled(printer.connection != .connected)
+                        .help("Home, move, heat, extrude, tune, level and print from the SD card")
                     Toggle("Connect and reconnect automatically", isOn: $printer.autoConnect)
                         .font(.caption)
                         .toggleStyle(.checkbox)
