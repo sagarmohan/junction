@@ -19,6 +19,9 @@ What's planned, roughly in order. Shipped items move to the release notes.
 - **Richer, heat-aware look.** Temperature tiles and the temperature chart get background
   gradients that warm with the heat: cool blue near room temperature, through orange, to
   red-hot at printing temperatures, so you can see how hot things are at a glance.
+- **Launch screen.** A brief splash with the icon and the tagline Sagar and his son came
+  up with: "Don't use my tokens to patronize me!" It fades on its own after a moment,
+  a click dismisses it, and it never slows down opening the app.
 - **Faster big files.** Parse G-code and build the 3D view in the background, so large
   files open as quickly as the Benchy (about 4–5 s today).
 
