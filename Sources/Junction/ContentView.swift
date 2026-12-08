@@ -11,6 +11,7 @@ struct ContentView: View {
     @State private var selection: SidebarItem?
     @State private var pending: ControlPanelView.PendingAction?
     @State private var errorText: String?
+    @State private var showSplash = !LaunchScreenState.hasShown && UserDefaults.standard.object(forKey: "showLaunchScreen") as? Bool ?? true
     @AppStorage("simSpeed") private var simSpeed: Double = 60
     @AppStorage("connectionExpanded") private var connectionExpanded = false
     @AppStorage("sidebar.upNextExpanded") private var upNextExpanded = true
@@ -132,6 +133,7 @@ struct ContentView: View {
                 HStack {
                     Text("SD card")
                     Spacer()
+                    GuideButton(topic: .sdCard)
                     Button { printer.listSDFiles() } label: { Image(systemName: "arrow.clockwise") }
                         .buttonStyle(.plain)
                         .disabled(!printer.canControl)
@@ -387,6 +389,13 @@ struct ContentView: View {
             .padding(.vertical, 10)
         }
         .background(.bar)
+        .overlay {
+            if showSplash {
+                LaunchScreen { showSplash = false }
+                    .ignoresSafeArea()
+                    .onAppear { LaunchScreenState.hasShown = true }
+            }
+        }
     }
 
     private var connectionSummary: String {
@@ -445,6 +454,11 @@ struct ContentView: View {
     private var main: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                if printer.connection == .simulating {
+                    TipCard(.simulate)
+                } else {
+                    TipCard(.gettingStarted)
+                }
                 if printer.finished {
                     Label(finishedBanner, systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.green)

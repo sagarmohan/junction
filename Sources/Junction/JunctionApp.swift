@@ -36,6 +36,9 @@ struct JunctionApp: App {
         .windowResizability(.contentMinSize)
         .windowToolbarStyle(.unified)
         .commands {
+            CommandGroup(replacing: .help) {
+                GuideMenuButton()
+            }
             CommandGroup(replacing: .appInfo) {
                 AboutMenuButton()
                 ClaudeSetupMenuButton()
@@ -76,6 +79,11 @@ struct JunctionApp: App {
         Window("Print Queue", id: "queue") {
             QueueView()
                 .environment(printer)
+        }
+        .windowResizability(.contentMinSize)
+
+        Window("Junction Guide", id: "guide") {
+            GuideView()
         }
         .windowResizability(.contentMinSize)
 

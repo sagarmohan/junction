@@ -73,6 +73,7 @@ struct QueueView: View {
     private var list: some View {
         @Bindable var queue = queue
         return VStack(spacing: 0) {
+            TipCard(.queue).padding(10)
             if queue.items.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "tray").font(.largeTitle)
@@ -186,6 +187,7 @@ struct QueueView: View {
 
     private func actions(_ item: QueueItem) -> some View {
         VStack(alignment: .leading, spacing: 10) {
+            TipCard(.printMethods)
             HStack(spacing: 10) {
                 Button {
                     confirm = PendingAction(item: item, method: .uploadAndPrint)
@@ -216,6 +218,7 @@ struct QueueView: View {
                 }
                 .controlSize(.large)
                 .fixedSize()
+                GuideButton(topic: .printMethods)
             }
             if let reason = printer.queueBlockReason {
                 Label(reason, systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)

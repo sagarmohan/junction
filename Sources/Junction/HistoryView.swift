@@ -20,6 +20,8 @@ struct HistoryView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            TipCard(.history)
+                .padding([.horizontal, .top], 16)
             summary
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)

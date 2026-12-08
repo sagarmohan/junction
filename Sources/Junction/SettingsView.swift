@@ -8,6 +8,8 @@ struct SettingsView: View {
     @AppStorage("simSpeed") private var simSpeed: Double = 60
     @AppStorage("deleteSDAfterPrint") private var deleteSDAfterPrint = true
     @AppStorage("moveFinishedToDone") private var moveFinishedToDone = true
+    @AppStorage("showLaunchScreen") private var showLaunchScreen = true
+    @AppStorage("tips.allHidden") private var tipsHidden = false
     @AppStorage("doneFolderPath") private var doneFolderPath = ""
 
     var body: some View {
@@ -86,6 +88,11 @@ struct SettingsView: View {
             }
             SlicerSetupSection()
             MarketplaceSettingsSection()
+            Section("Appearance") {
+                Toggle("Show the launch screen", isOn: $showLaunchScreen)
+                Toggle("Show tips", isOn: Binding(get: { !tipsHidden }, set: { tipsHidden = !$0 }))
+                Button("Show All Tips Again") { Tips.resetAll() }
+            }
             Section("Simulation") {
                 Picker("Default speed", selection: $simSpeed) {
                     Text("60×").tag(60.0)
