@@ -30,8 +30,8 @@ the release workflow copies that section into the GitHub Release notes.
   - A native sidebar with **Print** at the top: a *Now printing* card (progress, layer,
     time left, Pause/Resume/Stop, or Print for the selected file), then **Up next** (the
     queue; right-click to print, show or remove, drag to reorder), **Marketplace**,
-    **SD card** (the first five files on the card, with *Show all…* for a searchable list;
-    right-click to print), and **Watching** (the G-code Junction tracks). Each section
+    **SD card** (the card's files in their own scrolling area, about five rows tall, with
+    system files such as the Mac's hidden Trash folder left out; right-click to print), and **Watching** (the G-code Junction tracks). Each section
     collapses from its header and remembers how you left it.
   - The printer connection is one row at the bottom of the sidebar showing its status
     ("Connected · usbserial-1320"). Click it to expand the port picker, Connect and
@@ -40,6 +40,9 @@ the release workflow copies that section into the GitHub Release notes.
     window toolbar.
   - Nozzle and bed temperatures are tiles on the dashboard; click one for the 15-minute
     chart.
+- **Tidy SD card:** when a print Junction started or uploaded finishes, Junction deletes
+  the file from the card. Stopped or failed prints are kept, and prints started from the
+  printer's own screen are never touched. Turn it off in Settings › Printer.
 - **Settings window** (Junction → Settings…, ⌘,): auto-connect, the sliced-files folder
   (Choose…/Clear), the print queue's folder (Show in Finder), the Claude connection
   (status and Set Up…) and the default simulation speed.

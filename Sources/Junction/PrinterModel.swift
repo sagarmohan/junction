@@ -63,6 +63,9 @@ final class PrinterModel {
     var isPrinting = false
     var finished = false
     var finishedAt: Date?
+    /// The SD card file Junction itself started (from the sidebar or an upload), so it can
+    /// be deleted from the card once it finishes. `bytes` must match the printer's job size.
+    var junctionSDJob: (name: String, bytes: Int)?
     /// How long the finished print took (measured if we watched it from the start, else estimated).
     var totalPrintSeconds: Double?
     var lastPrinterLine = ""
@@ -373,7 +376,7 @@ final class PrinterModel {
             return
         }
         if collectingFiles != nil {
-            if let f = SDFile(listLine: line) { collectingFiles?.append(f) }
+            if let f = SDFile(listLine: line), !f.isSystemFile { collectingFiles?.append(f) }
             return
         }
         // Position (M114): "X:10.00 Y:20.00 Z:5.00 E:0.00 Count X:…"
@@ -413,7 +416,7 @@ final class PrinterModel {
             if hostJob?.isActive == true { return } // streaming, not an SD print
             if isPrinting {
                 isPrinting = false
-                if !finished { printerEvent(.stopped) }
+                if !finished { junctionSDJob = nil; printerEvent(.stopped) }
             }
         } else if line.contains("Done printing file") {
             if let t = sdTotal { sdByte = t }
@@ -486,6 +489,7 @@ final class PrinterModel {
             totalPrintSeconds = nil
         }
         if notify { printerEvent(.finished) }
+        deleteFinishedSDFileIfWanted()
     }
 
     // MARK: - Events (notifications hook in here)

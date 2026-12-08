@@ -139,8 +139,9 @@ time and the 3D view still work.
   error. The same alert isn't repeated within a minute. Not sent for simulations.
 - **About window:** release notes, the story, this spec and future features.
 - **Main window layout:** native sidebar (Print: Now printing card with progress and
-  Pause/Resume/Stop or Print for the selection; Up next = queue; Marketplace; SD card = the
-  first 5 files plus a searchable "Show all" sheet; Watching = tracked G-code; each section
+  Pause/Resume/Stop or Print for the selection; Up next = queue; Marketplace; SD card = its own
+  scroll area 5 rows tall, hiding system files (TRASHE~1, SPOTLI~1, FSEVEN~1, SYSTEM~1,
+  `._` and dot files); Watching = tracked G-code; each section
   collapses, state kept in `sidebar.*Expanded`) with a collapsible connection row at the bottom showing status. Toolbar:
   Open G-code, Simulate (speed menu), Control, Queue, Console. Detail: progress ring, stat
   tiles (layer, remaining, finishes at, elapsed, nozzle, bed, filament, pace; temperature
@@ -256,7 +257,9 @@ source:)` or by posting `JunctionOpenModelForSlicing` with `url`, `name` and `so
 ## 7. Stored settings (UserDefaults)
 
 `lastPort`, `lastFilePath`, `autoConnect`, `watchFolderPath`, `printViewColors`,
-`filamentColor` (hex), `slicerKind`, `slicerApp.prusa`, `slicerApp.orca`,
+`filamentColor` (hex), `deleteSDAfterPrint` (default on: after a print Junction
+started from the sidebar or an upload finishes, and the job's size matches that file,
+send `M30 <name>` 3 s later; stopped jobs clear it), `slicerKind`, `slicerApp.prusa`, `slicerApp.orca`,
 `marketplace.site`, `marketplace.favorites`, `marketplace.recent` (JSON), `marketplace.autoSlice`.
 
 The queue lives in `~/Library/Application Support/Junction/Queue/`: `queue.json` (the

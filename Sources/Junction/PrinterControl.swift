@@ -32,6 +32,20 @@ struct SDFile: Identifiable, Hashable {
         size = parts.count > 1 ? Int(parts[1]) : nil
         longName = parts.count > 2 ? parts[2...].joined(separator: " ") : nil
     }
+
+    /// Files the Mac or Windows left on the card (.Trashes, ._ resource forks, Spotlight,
+    /// System Volume Information…), which the list hides.
+    var isSystemFile: Bool {
+        let hiddenDirs: Set<String> = ["TRASHE~1", "SPOTLI~1", "FSEVEN~1", "SYSTEM~1", "TEMPOR~1", "DOCUME~1"]
+        let shortParts = name.uppercased().split(separator: "/").map(String.init)
+        if shortParts.dropLast().contains(where: { hiddenDirs.contains($0) }) { return true }
+        if let first = shortParts.last?.first, first == "_" { return true }
+        if let long = longName {
+            let leaf = long.split(separator: "/").last.map(String.init) ?? long
+            if leaf.hasPrefix(".") { return true }
+        }
+        return false
+    }
 }
 
 /// Printer control: every command here is sent only when Sagar presses a button in the
@@ -174,8 +188,26 @@ extension PrinterModel {
     func startPrint(_ file: SDFile) {
         guard canMove else { return }
         clearJobState()
+        junctionSDJob = file.size.map { (file.name, $0) }
         send("M23 \(file.name)")
         send("M24")
+    }
+
+    /// After a print Junction started finishes on its own (not stopped, not failed), delete
+    /// the file from the SD card with M30, if Settings › Printer allows it (on by default).
+    /// Only when the finished job's size matches the file Junction started, so a print
+    /// started from the printer's own screen is never deleted.
+    func deleteFinishedSDFileIfWanted() {
+        guard let job = junctionSDJob else { return }
+        junctionSDJob = nil
+        let enabled = UserDefaults.standard.object(forKey: "deleteSDAfterPrint") as? Bool ?? true
+        guard enabled, sdTotal == job.bytes else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+            guard let self, self.canControl, self.hostJob?.isActive != true, !self.jobActive else { return }
+            self.appendConsoleNote("Deleting \(job.name) from the SD card (it finished printing)")
+            self.send("M30 \(job.name)")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.listSDFiles() }
+        }
     }
 
     func pausePrint() {
@@ -195,6 +227,7 @@ extension PrinterModel {
         if hostJob?.isActive == true { cancelQueueJob(); return }
         guard canControl, jobActive else { return }
         send("M524")
+        junctionSDJob = nil
         clearJobState()
     }
 

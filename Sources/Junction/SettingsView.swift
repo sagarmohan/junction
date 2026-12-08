@@ -6,12 +6,17 @@ struct SettingsView: View {
     @Environment(PrinterModel.self) private var printer
     @Environment(\.openWindow) private var openWindow
     @AppStorage("simSpeed") private var simSpeed: Double = 60
+    @AppStorage("deleteSDAfterPrint") private var deleteSDAfterPrint = true
 
     var body: some View {
         @Bindable var printer = printer
         Form {
             Section("Printer") {
                 Toggle("Connect at launch and reconnect automatically", isOn: $printer.autoConnect)
+                Toggle(isOn: $deleteSDAfterPrint) {
+                    Text("Delete files from the SD card after they print")
+                    Text("Only files Junction started or uploaded, and only when the print finishes. Stopped or failed prints are kept.")
+                }
             }
             Section {
                 LabeledContent("Sliced files folder") {

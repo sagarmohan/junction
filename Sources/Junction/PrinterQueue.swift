@@ -127,6 +127,7 @@ extension PrinterModel {
             appendConsoleNote("Saved \(sdName) to the SD card" + (thenPrint ? " and started it" : ""))
             if thenPrint {
                 clearJobState()
+                junctionSDJob = (sdName, job.prepared.sdBytes)
                 loadFile(url)
             }
             listSDFiles()
@@ -181,7 +182,7 @@ extension PrinterModel {
         return false
     }
 
-    private func appendConsoleNote(_ text: String) {
+    func appendConsoleNote(_ text: String) {
         consoleLines.append("• \(text)")
     }
 }
