@@ -59,6 +59,10 @@ struct QueueView: View {
         .confirmationDialog(confirm.map { title(for: $0) } ?? "", isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
                             presenting: confirm) { action in
             Button(action.method.title) { run(action) }
+            if action.method == .uploadAndPrint {
+                // Offer the no-print choice here too, for when the file should just go on the card.
+                Button("Upload to SD only") { run(PendingAction(item: action.item, method: .uploadOnly)) }
+            }
             Button("Cancel", role: .cancel) {}
         } message: { action in
             Text(message(for: action))
@@ -199,9 +203,17 @@ struct QueueView: View {
                 .buttonStyle(.borderedProminent)
                 .disabled(!printer.canPrintFromQueue)
 
+                Button {
+                    confirm = PendingAction(item: item, method: .uploadOnly)
+                } label: {
+                    Label("Upload to SD only", systemImage: "sdcard")
+                        .padding(.horizontal, 6)
+                }
+                .controlSize(.large)
+                .disabled(!printer.canPrintFromQueue)
+                .help("Copy the file onto the printer's SD card without starting it")
+
                 Menu("More") {
-                    Button("Upload to SD only…") { confirm = PendingAction(item: item, method: .uploadOnly) }
-                        .disabled(!printer.canPrintFromQueue)
                     Button("Print over USB…") { confirm = PendingAction(item: item, method: .stream) }
                         .disabled(!printer.canPrintFromQueue)
                     Divider()

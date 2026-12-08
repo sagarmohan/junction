@@ -10,7 +10,7 @@ final class ClaudeSetup {
     static let shared = ClaudeSetup()
 
     enum Status: Equatable {
-        case checking, missing, notConnected, connected, working, failed(String)
+        case checking, missing, notConnected, connected, working, skipped, failed(String)
     }
 
     /// The MCP server inside Junction.app (or next to the binary when run with `swift run`).
@@ -209,12 +209,9 @@ struct ClaudeSetupView: View {
                 }
             }
 
-            step(3, "Claude Code", status: setup.code, detail: codeDetail) {
+            step(3, "Claude Code (optional)", status: setup.code == .missing ? .skipped : setup.code, detail: codeDetail) {
                 if setup.code == .notConnected || isFailed(setup.code) {
                     Button("Connect") { run { await setup.connectCode() } }
-                        .buttonStyle(.borderedProminent)
-                } else if setup.code == .missing {
-                    Button("Copy command") { copy(ClaudeSetup.codeCommand) }
                 }
             }
 
@@ -250,7 +247,9 @@ struct ClaudeSetupView: View {
         HStack(alignment: .top, spacing: 12) {
             ZStack {
                 Circle().fill(color(status).opacity(0.18)).frame(width: 28, height: 28)
-                if status == .connected || status == .working {
+                if status == .skipped {
+                    Image(systemName: "minus").font(.callout.weight(.bold)).foregroundStyle(color(status))
+                } else if status == .connected || status == .working {
                     Image(systemName: "checkmark").font(.callout.weight(.bold)).foregroundStyle(color(status))
                 } else {
                     Text("\(n)").font(.callout.weight(.semibold)).foregroundStyle(color(status))
@@ -283,18 +282,18 @@ struct ClaudeSetupView: View {
         case .notConnected: return "Adds Junction to Claude's config (a backup is kept)."
         case .connected: return setup.desktopNeedsRestart ? "Added. Restart Claude to load it." : "Connected. Look for “junction” under Claude's connectors."
         case .failed(let s): return s
-        case .working: return ""
+        case .working, .skipped: return ""
         }
     }
 
     private var codeDetail: String {
         switch setup.code {
         case .checking: return "Checking…"
-        case .missing: return "The claude command wasn't found. If you use Claude Code, run the copied command in Terminal."
-        case .notConnected: return "Adds Junction for all your projects."
-        case .connected: return "Connected. New Claude Code sessions will have it."
+        case .missing: return "Not on this Mac, so there's nothing to do here. This step is only for Claude Code, the version of Claude that runs in Terminal."
+        case .notConnected: return "Only if you use Claude Code, the version of Claude that runs in Terminal. Skip it if you just use the Claude app."
+        case .connected: return "Connected. New Claude Code sessions can use Junction."
         case .failed(let s): return s
-        case .working: return ""
+        case .working, .skipped: return ""
         }
     }
 
@@ -302,7 +301,7 @@ struct ClaudeSetupView: View {
         switch s {
         case .connected, .working: return .green
         case .failed: return .red
-        case .missing: return .secondary
+        case .missing, .skipped: return .secondary
         default: return .accentColor
         }
     }

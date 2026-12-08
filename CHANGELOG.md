@@ -25,6 +25,12 @@ the release workflow copies that section into the GitHub Release notes.
   It fades after a moment or with a click, and can be turned off in Settings › Appearance.
 
 ### Changed
+- **Upload to SD only** is now a button next to Upload to SD and print in the Queue
+  window (it was under More), and the print confirmation offers it too, so you can put a
+  file on the card without starting it.
+- **Connect to Claude, step 3** is now "Claude Code (optional)" and says plainly that
+  it's only for Claude in Terminal. When Claude Code isn't installed the step shows as
+  skipped instead of offering a command.
 - **Junction keeps the printer's port to itself** while connected. Another app that tries
   to open it gets "port busy" instead of quietly sharing the connection, which could
   scramble a print Junction is sending. If another app already has the port, Junction

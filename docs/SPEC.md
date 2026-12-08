@@ -197,7 +197,8 @@ time and the 3D view still work.
   of prints. Drag to reorder, Delete or the trash button to remove, + or drop to add.
   Each item shows layers, slicer time, filament, where it came from (Claude or Finder),
   an optional note, and a 3D preview in the print view's colours. Rename by editing the
-  title. Actions: **Upload to SD and print** (default), Upload to SD only, Print over
+  title. Buttons: **Upload to SD and print** (default) and **Upload to SD only**; the
+  first one's confirmation also offers Upload to SD only. Under More: Print over
   USB, Copy to an SD card in the Mac and eject, Show in Dashboard, Show in Finder. A
   banner shows upload or print progress, speed and time left, with pause/resume (USB) and
   cancel. Printing needs the printer connected and idle; every print asks for
