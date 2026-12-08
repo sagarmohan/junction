@@ -88,7 +88,7 @@ kept from idle-sleeping (`ProcessInfo` activity) until the job ends.
 | Upload to SD and print (default) | `M110 N0`, `M27 S0`, `M28 NAME.GCO`, file lines, `M29`, `M23 NAME.GCO`, `M24` |
 | Upload to SD only | Same without `M23`/`M24` |
 | Print over USB | `M110 N0`, `M27 S0`, file lines, `M400` |
-| Stop a USB print | Stop sending, then `M104 S0`, `M140 S0`, `M107`, `G91`, `G1 Z10 F600`, `G90`, `M84` |
+| Stop a USB print | Stop sending, `M410` (quick stop of queued moves), then `M104 S0`, `M140 S0`, `M107`, `G91`, `G1 Z10 F600`, `G90`, `M84` |
 | Cancel an upload | `M29`, `M30 NAME.GCO` (deletes the partial file) |
 
 Uploads only start once Marlin answers `M28` with `Writing to file`, so the file can never

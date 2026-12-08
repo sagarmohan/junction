@@ -94,8 +94,12 @@ dependencies, no bloat.
   stream over USB (optional; `HostJob.swift` does line numbers, checksums, resend and `ok`
   flow control), copy to an SD card in a USB reader on the Mac. Claude adds files through
   `junction-mcp` (`Sources/JunctionMCP`), a stdio MCP server that only writes to the
-  queue's inbox and can't start prints. Firmware's M115 caps (SDCARD, LONG_FILENAME,
-  BINARY_FILE_TRANSFER) not yet confirmed; uploads assume ASCII M28 and 8.3 names.
+  queue's inbox and can't start prints.
+- **Firmware (M115, 2026-12-08):** Creality "Marlin V1.0.7" (Oct 25 2022). SDCARD, SD_WRITE,
+  LONG_FILENAME, EMERGENCY_PARSER, AUTOREPORT_TEMP, AUTOLEVEL, Z_PROBE, ARCS, BABYSTEPPING,
+  EEPROM = 1. BINARY_FILE_TRANSFER, AUTOREPORT_SD_STATUS, AUTOREPORT_POS, PROGRESS,
+  HOST_ACTION_COMMANDS, RUNOUT = 0. So uploads use ASCII M28 with 8.3 names, and SD
+  progress comes from polling M27 (`M27 S3` does nothing).
 - **Later:** a separate safety watchdog with power-cut authority (smart plug);
   camera snapshots (UniFi Protect via Scrypted); calibration loops; per-filament profiles.
 

@@ -16,7 +16,7 @@ the release workflow copies that section into the GitHub Release notes.
     roughly 15–30 minutes before it starts.
   - **Print over USB**: starts straight away and streams the file. The Mac must stay on
     and connected; Junction keeps it awake until the print ends. Pause, resume and stop
-    (stop turns the heaters off and lifts the nozzle).
+    (stop halts the queued moves at once, turns the heaters off and lifts the nozzle).
   - **Copy to an SD card in the Mac** (a USB card reader) and eject it, to carry over.
   Every print asks for confirmation first. Uploads use 8.3 file names, like
   `CABLECLI.GCO`.

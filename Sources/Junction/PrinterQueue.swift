@@ -106,7 +106,9 @@ extension PrinterModel {
             queue.update(job.itemID) { $0.lastPrintedAt = Date() }
             appendConsoleNote("USB print finished")
         case (.stream, .cancelled):
-            // Heaters and fan off, lift the nozzle clear of the print, motors off.
+            // Stop the moves already queued at once (M410 is handled by the emergency parser,
+            // which this firmware has), then heaters and fan off, lift clear, motors off.
+            writeRaw("M410")
             for c in ["M104 S0", "M140 S0", "M107", "G91", "G1 Z10 F600", "G90", "M84"] { send(c) }
             clearJobState()
             appendConsoleNote("USB print stopped")
