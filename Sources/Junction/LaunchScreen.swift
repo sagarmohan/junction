@@ -57,5 +57,5 @@ struct LaunchScreen: View {
 
 enum LaunchScreenState {
     /// Shown once per launch, not each time the main window reopens.
-    @MainActor static var hasShown = false
+    static var hasShown = false
 }
