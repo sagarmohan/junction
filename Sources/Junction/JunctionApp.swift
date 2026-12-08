@@ -45,6 +45,7 @@ struct JunctionApp: App {
                 OpenConsoleButton(withShortcut: true)
                 QueueMenuButton()
                 SliceMenuButton()
+                MarketplaceMenuButton()
             }
         }
 
@@ -74,6 +75,11 @@ struct JunctionApp: App {
         Window("Print Queue", id: "queue") {
             QueueView()
                 .environment(printer)
+        }
+        .windowResizability(.contentMinSize)
+
+        Window("Model Marketplace", id: "marketplace") {
+            MarketplaceView()
         }
         .windowResizability(.contentMinSize)
 

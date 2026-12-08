@@ -138,6 +138,10 @@ struct ContentView: View {
                 }
             }
 
+            Section("Marketplace") {
+                MarketplaceSidebarRow()
+            }
+
             Section("Watching") {
                 HStack(spacing: 8) {
                     Image(systemName: printer.fileWasAutoMatched ? "checkmark.seal" : "doc.viewfinder")

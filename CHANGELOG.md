@@ -18,6 +18,12 @@ the release workflow copies that section into the GitHub Release notes.
   download the official release from GitHub and install it (or point it at one you
   already have), then slice a test cube. Junction doesn't include a slicer; it runs the
   one you install.
+- **Model Marketplace** (Printer → Model Marketplace…, ⇧⌘L, or Marketplace in the
+  sidebar): browse MakerWorld and Printables inside Junction. Sign in as usual and click a
+  model's Download button; Junction keeps the file and offers **Open in Slice** (or **Add
+  to Up Next** for G-code). Zips are unpacked so you can pick the part. Star pages to keep
+  them as favourites; recent downloads are listed in the sidebar. Settings has a switch to
+  open downloads in Slice right away, the downloads folder and Sign Out.
 
 ### Changed
 - **Redesigned main window** in the standard macOS style:

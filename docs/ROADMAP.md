@@ -2,11 +2,6 @@
 
 What's planned, roughly in order. Shipped items move to the release notes.
 
-## In progress for 0.5.0
-
-- **Model Marketplace.** Find and download models from MakerWorld and Printables inside
-  Junction.
-
 ## Planned for 0.6.0
 
 - **Print history.** Every print kept with its file, start and finish times, how long it
@@ -19,6 +14,8 @@ What's planned, roughly in order. Shipped items move to the release notes.
 
 ## Software, later
 
+- **Marketplace extras.** Show a model's print profile and licence on the download card,
+  and remember which marketplace model each queued print came from.
 - **Filament inventory.** Spools with brand, material, colour, weight left and cost.
   Each print subtracts what it used. Pairs with spool scanning.
 - **Scan the spool's barcode.** Scan the barcode or QR code on a spool (Mac camera or an
