@@ -40,8 +40,11 @@ dependencies, no bloat.
 ## Build
 
 - `swift build`, or `./make-app.sh` to build `build/Junction.app` (ad-hoc signed) and install it in
-  `/Applications`. `--no-install` skips the install. Code lives on the Mac in `~/Developer/Junction`.
+  `/Applications`. `--no-install` skips the install. Code lives on the Mac in `~/Development/Junction`.
 - CI: GitHub Actions builds on a macOS runner (`.github/workflows/build.yml`).
+- Releases: bump `VERSION`, add a `CHANGELOG.md` section, tag `vX.Y.Z`; `release.yml` builds
+  the .dmg (`scripts/make-dmg.sh`) and publishes a GitHub Release. Always update CHANGELOG.md
+  with user-visible changes.
 - macOS 14+, swift-tools-version 5.9 (Swift 5 language mode).
 - Always build after changes and fix all errors and warnings before handing back.
 

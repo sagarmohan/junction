@@ -15,13 +15,21 @@ If the file you load isn't the same size as the one printing, it warns you.
 ## Build and install
 
 Requires macOS 14+ and Xcode (or the Command Line Tools). The code lives in
-`~/Developer/Junction`.
+`~/Development/Junction`.
 
 ```bash
-cd ~/Developer/Junction
+cd ~/Development/Junction
 git pull                 # get the latest changes
 ./make-app.sh            # builds and installs /Applications/Junction.app
 ```
+
+## Releases
+
+Release notes live in `CHANGELOG.md`. To cut a release: bump `VERSION`, add a
+`## [x.y.z]` section to the changelog, commit, then tag and push `vx.y.z`. GitHub Actions
+builds `Junction-x.y.z.dmg` and publishes a GitHub Release with that changelog section.
+The app is ad-hoc signed, not notarized, so the first launch needs System Settings →
+Privacy & Security → Open Anyway.
 
 `./make-app.sh --no-install` only builds `build/Junction.app`. `swift run` runs it
 straight from Terminal. GitHub Actions builds every push on a Mac runner.

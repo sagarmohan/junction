@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 INSTALL=1
 [[ "${1:-}" == "--no-install" ]] && INSTALL=0
 
-VERSION="0.1.1"
+VERSION="${VERSION:-$(cat VERSION)}"
 
 swift build -c release
 BIN="$(swift build -c release --show-bin-path)/Junction"

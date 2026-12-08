@@ -16,3 +16,5 @@ jobs:
         run: swift build -c release
       - name: Package app (no install)
         run: ./make-app.sh --no-install
+      - name: Build installer
+        run: ./scripts/make-dmg.sh
