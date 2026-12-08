@@ -185,6 +185,22 @@ extension PrinterModel {
         send("M21")
     }
 
+    /// Files can be deleted when connected and nothing is printing or uploading.
+    var canManageSDFiles: Bool {
+        connection == .connected && !jobActive && hostJob?.isActive != true
+    }
+
+    /// Deletes files from the printer's SD card (M30, one per file), then refreshes the list.
+    /// Only when Sagar presses Delete and confirms; refused during a print or upload.
+    func deleteSDFiles(_ files: [SDFile]) {
+        guard canManageSDFiles, !files.isEmpty else { return }
+        for f in files {
+            appendConsoleNote("Deleting \(f.displayName) from the SD card")
+            send("M30 \(f.name)")
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.listSDFiles() }
+    }
+
     func startPrint(_ file: SDFile) {
         guard canMove else { return }
         clearJobState()

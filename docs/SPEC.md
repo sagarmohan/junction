@@ -161,7 +161,9 @@ time and the 3D view still work.
 - **Main window layout:** native sidebar (Print: Now printing card with progress and
   Pause/Resume/Stop or Print for the selection; Up next = queue; Marketplace; SD card = its own
   scroll area 5 rows tall, hiding system files (TRASHE~1, SPOTLI~1, FSEVEN~1, SYSTEM~1,
-  `._` and dot files); Watching = tracked G-code; each section
+  `._` and dot files; ⌘/⇧-click multi-select; right-click Print… or Delete… (M30 per
+  file after a confirmation, only when connected with no print or upload running, then
+  M20 L); + uploads a file from the Mac via the queue's Upload to SD only); Watching = tracked G-code; each section
   collapses, state kept in `sidebar.*Expanded`) with a collapsible connection row at the bottom showing status. Toolbar:
   Open, Simulate (speed menu), Control, Slice, Queue, History, Console, each with icon and title. Detail: progress ring, stat
   tiles (layer, remaining, finishes at, elapsed, nozzle, bed, filament, pace; temperature

@@ -113,6 +113,8 @@ enum GuideTopic: String, CaseIterable, Identifiable {
             return [
                 .text("The SD card section lists the .gcode files on the printer's card (refresh with the arrow). System files that a Mac or PC leaves on the card are hidden."),
                 .step("Print", "Right-click a file and choose Print, or select it and press Print in the Now printing card."),
+                .step("Delete", "Right-click a file and choose Delete. ⌘-click or ⇧-click to pick several first. Junction always asks, and nothing can be deleted while a print or upload is running."),
+                .step("Upload", "Press + in the SD card header to copy a G-code file from the Mac to the card without starting it."),
                 .step("Tidy up", "When a print that Junction started or uploaded finishes, Junction deletes that file from the card. Stopped or failed prints are kept, and prints started from the printer's own screen are never deleted. Turn this off in Settings › Printer."),
             ]
         case .slicing:

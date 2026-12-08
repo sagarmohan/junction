@@ -5,7 +5,7 @@ cable, shows what the printer is doing, keeps a queue of prints, and can send pr
 the printer. This guide covers everything in Junction 0.6. For short help on one topic,
 press ⌘? or any ? button in the app.
 
-_Last updated for version 0.6.0, build 73._
+_Last updated for version 0.6.0, build 75._
 
 ## Contents
 
@@ -149,6 +149,18 @@ refresh). Hidden system files that a Mac or PC leaves on the card aren't shown. 
 print that Junction started or uploaded finishes, Junction deletes that file from the
 card so it doesn't fill up. Stopped or failed prints are kept, and files you start from
 the printer's own screen are never deleted. Turn this off in Settings › Printer.
+
+Managing the files yourself:
+
+- **Delete:** right-click a file and choose **Delete…**. To delete several, ⌘-click or
+  ⇧-click to pick them, then right-click one of them. Junction asks before deleting, and
+  deleting can't be undone. You can't delete while a print or upload is running.
+- **Upload from the Mac:** press **+** in the SD card header and pick a .gcode file. It's
+  added to Up next and copied to the card without starting.
+- **Print:** right-click a file and choose **Print…**.
+
+The printer doesn't report file dates and can't rename files over USB, so the list shows
+names and sizes only.
 
 ## Simulate
 

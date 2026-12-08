@@ -8,6 +8,9 @@ struct ContentView: View {
     @Environment(\.openWindow) private var openWindow
     @State private var queue = PrintQueue.shared
     @State private var showImporter = false
+    @State private var showSDImporter = false
+    /// Extra SD card files picked with ⌘-click or ⇧-click, for deleting several at once.
+    @State private var sdMulti: Set<String> = []
     @State private var selection: SidebarItem?
     @State private var pending: ControlPanelView.PendingAction?
     @State private var errorText: String?
@@ -136,6 +139,10 @@ struct ContentView: View {
                     Text("SD card")
                     Spacer()
                     GuideButton(topic: .sdCard)
+                    Button { showSDImporter = true } label: { Image(systemName: "plus") }
+                        .buttonStyle(.plain)
+                        .disabled(!printer.canPrintFromQueue)
+                        .help("Upload a G-code file from this Mac to the SD card")
                     Button { printer.listSDFiles() } label: { Image(systemName: "arrow.clockwise") }
                         .buttonStyle(.plain)
                         .disabled(!printer.canControl)
@@ -183,7 +190,7 @@ struct ContentView: View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(printer.sdFiles) { file in
-                    let isSelected = selection == .sdFile(file.id)
+                    let isSelected = selection == .sdFile(file.id) || sdMulti.contains(file.id)
                     HStack(spacing: 8) {
                         Image(systemName: "doc").foregroundStyle(isSelected ? Color.white : .secondary)
                         Text(file.displayName).lineLimit(1).truncationMode(.middle)
@@ -199,10 +206,16 @@ struct ContentView: View {
                     .frame(height: Self.sdRowHeight)
                     .background(isSelected ? Color.accentColor : .clear, in: RoundedRectangle(cornerRadius: 5))
                     .contentShape(Rectangle())
-                    .onTapGesture { selection = .sdFile(file.id) }
+                    .onTapGesture { tapSDFile(file) }
                     .contextMenu {
+                        let targets = sdTargets(for: file)
                         Button("Print…") { confirmSDPrint(file) }
-                            .disabled(!printer.canMove)
+                            .disabled(!printer.canMove || targets.count > 1)
+                        Divider()
+                        Button(targets.count > 1 ? "Delete \(targets.count) Files…" : "Delete…", role: .destructive) {
+                            confirmSDDelete(targets)
+                        }
+                        .disabled(!printer.canManageSDFiles)
                     }
                     .help(file.displayName)
                 }
@@ -210,6 +223,52 @@ struct ContentView: View {
         }
         .scrollIndicators(.visible)
         .frame(height: Self.sdRowHeight * CGFloat(min(printer.sdFiles.count, Self.sdVisibleRows)) + 2)
+        .onDeleteCommand {
+            let targets = printer.sdFiles.filter { selection == .sdFile($0.id) || sdMulti.contains($0.id) }
+            if !targets.isEmpty { confirmSDDelete(targets) }
+        }
+        .fileImporter(isPresented: $showSDImporter,
+                      allowedContentTypes: [UTType(filenameExtension: "gcode") ?? .data, .data]) { result in
+            guard case .success(let url) = result, let item = queue.add(url, source: "Finder") else { return }
+            confirmQueueUploadOnly(item)
+        }
+    }
+
+    /// Click selects one file; ⌘-click adds or removes; ⇧-click adds the range.
+    private func tapSDFile(_ file: SDFile) {
+        let flags = NSEvent.modifierFlags
+        if flags.contains(.command) {
+            if case .sdFile(let current) = selection, current != file.id { sdMulti.insert(current) }
+            if sdMulti.contains(file.id) { sdMulti.remove(file.id) } else { sdMulti.insert(file.id) }
+            selection = .sdFile(file.id)
+        } else if flags.contains(.shift), case .sdFile(let current) = selection,
+                  let a = printer.sdFiles.firstIndex(where: { $0.id == current }),
+                  let b = printer.sdFiles.firstIndex(where: { $0.id == file.id }) {
+            for f in printer.sdFiles[min(a, b)...max(a, b)] { sdMulti.insert(f.id) }
+            selection = .sdFile(file.id)
+        } else {
+            sdMulti = []
+            selection = .sdFile(file.id)
+        }
+    }
+
+    /// The files a right-click acts on: all selected ones if the clicked file is among them.
+    private func sdTargets(for file: SDFile) -> [SDFile] {
+        let picked = printer.sdFiles.filter { selection == .sdFile($0.id) || sdMulti.contains($0.id) }
+        return picked.contains(file) ? picked : [file]
+    }
+
+    private func confirmSDDelete(_ files: [SDFile]) {
+        guard printer.canManageSDFiles else { return }
+        let names = files.prefix(5).map(\.displayName).joined(separator: ", ") + (files.count > 5 ? " and \(files.count - 5) more" : "")
+        pending = .init(
+            title: files.count == 1 ? "Delete \(files[0].displayName) from the SD card?" : "Delete \(files.count) files from the SD card?",
+            message: "\(files.count == 1 ? "" : names + ". ")This removes \(files.count == 1 ? "it" : "them") from the printer's card for good. It can't be undone.",
+            button: "Delete", destructive: true) {
+                printer.deleteSDFiles(files)
+                sdMulti = []
+                if case .sdFile(let id) = selection, files.contains(where: { $0.id == id }) { selection = nil }
+            }
     }
 
     // MARK: Now printing
