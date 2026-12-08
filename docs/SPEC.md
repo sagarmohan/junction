@@ -168,10 +168,17 @@ time and the 3D view still work.
   (JSON-RPC 2.0, newline-delimited, no dependencies). Tools: `add_to_queue` (`path` or
   `gcode`, optional `name` and `note`; checks it looks like G-code, 500 MB limit),
   `list_queue`, `remove_from_queue` (`id`). It writes only to the queue's inbox and never
-  touches the printer. Set up once:
-  `claude mcp add junction /Applications/Junction.app/Contents/MacOS/junction-mcp`
-  (Claude Code), or add the same path as a `command` under `mcpServers` in Claude
-  Desktop's `claude_desktop_config.json`.
+  touches the printer.
+- **Connect to Claude** (Junction menu, Queue window): three steps. (1) Runs
+  `junction-mcp` with `initialize` and `tools/list` to check it answers. (2) Claude Desktop
+  (bundle id `com.anthropic.claudefordesktop`): adds `mcpServers.junction.command` to
+  `~/Library/Application Support/Claude/claude_desktop_config.json`, keeping other keys and
+  a `.junction-backup` copy; refuses to touch a file that isn't valid JSON; offers to
+  restart Claude if it's running. (3) Claude Code: finds `claude` in `~/.local/bin`,
+  `~/.claude/local`, `/opt/homebrew/bin` or `/usr/local/bin` and runs
+  `claude mcp add --scope user junction <path>` (removing an older entry first); without
+  the CLI it offers the command to copy. Status is read from those config files and
+  `~/.claude.json`.
 
 ## 7. Stored settings (UserDefaults)
 
@@ -204,6 +211,7 @@ the app checks it every 2 s).
 | `HostJob.swift` | Line sender (numbers, checksums, resend, ok flow) and G-code preparation |
 | `PrinterQueue.swift` | Upload/stream/copy-to-card actions, SD byte mapping, 8.3 names |
 | `QueueView.swift` | Print Queue window, job banner, 3D preview |
+| `ClaudeSetupView.swift` | Connect to Claude setup, connection status |
 | `JunctionMCP/main.swift` | `junction-mcp`, the MCP server for Claude |
 
 ## 9. Build and release

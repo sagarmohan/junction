@@ -10,6 +10,7 @@ struct QueueView: View {
     @State private var confirm: PendingAction?
     @State private var errorText: String?
     @State private var cards: [URL] = []
+    @Environment(\.openWindow) private var openWindow
 
     struct PendingAction: Identifiable {
         let id = UUID()
@@ -39,6 +40,8 @@ struct QueueView: View {
                 Button { if let id = queue.selection { queue.remove(id) } } label: { Label("Remove", systemImage: "trash") }
                     .disabled(queue.selection == nil)
                     .help("Remove the selected print from the queue")
+                Button { openWindow(id: "claude-setup") } label: { Label("Connect to Claude", systemImage: "sparkles") }
+                    .help("Let Claude add G-code to this queue")
             }
         }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [UTType(filenameExtension: "gcode") ?? .data, .data],
@@ -76,6 +79,8 @@ struct QueueView: View {
                     Text("The queue is empty").font(.headline)
                     Text("Drop .gcode files here, press +, or ask Claude to add one.")
                         .font(.callout).multilineTextAlignment(.center)
+                    ClaudeConnectionStatus().font(.caption)
+                    Button("Connect to Claude…") { openWindow(id: "claude-setup") }
                 }
                 .foregroundStyle(.secondary)
                 .padding()
