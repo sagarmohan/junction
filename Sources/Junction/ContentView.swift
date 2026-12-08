@@ -98,6 +98,8 @@ struct ContentView: View {
                     .contextMenu {
                         Button("Print…") { confirmQueuePrint(item) }
                             .disabled(!printer.canPrintFromQueue)
+                        Button("Upload to SD Only…") { confirmQueueUploadOnly(item) }
+                            .disabled(!printer.canPrintFromQueue)
                         Button("Show in Queue") { showInQueue(item.id) }
                         Divider()
                         Button("Remove from Queue", role: .destructive) { queue.remove(item.id) }
@@ -246,6 +248,11 @@ struct ContentView: View {
                     Button { printSelection() } label: { Label("Print", systemImage: "play.fill") }
                         .buttonStyle(.borderedProminent)
                         .disabled(!canPrintSelection)
+                    if case .queued(let id) = selection, let item = queue.item(id) {
+                        Button { confirmQueueUploadOnly(item) } label: { Label("Upload to SD Only", systemImage: "sdcard") }
+                            .disabled(!canPrintSelection)
+                            .help("Copy it to the printer's SD card without starting it")
+                    }
                     if selection == nil {
                         Text("Select a file below").font(.caption).foregroundStyle(.secondary)
                     }
@@ -328,6 +335,20 @@ struct ContentView: View {
             button: "Upload and print") {
                 do {
                     try printer.startQueuePrint(item, method: .uploadAndPrint)
+                } catch {
+                    errorText = error.localizedDescription
+                }
+            }
+    }
+
+    private func confirmQueueUploadOnly(_ item: QueueItem) {
+        let time = item.bytes > 0 ? " Copying \(ByteCountFormatter.string(fromByteCount: Int64(item.bytes), countStyle: .file)) takes roughly \(duration(Double(item.bytes) * 0.7 / 3000))." : ""
+        pending = .init(
+            title: "Upload \(item.name) to the SD card?",
+            message: "Junction writes the file to the printer's SD card without starting it. Nothing heats or moves.\(time)",
+            button: "Upload") {
+                do {
+                    try printer.startQueuePrint(item, method: .uploadOnly)
                 } catch {
                     errorText = error.localizedDescription
                 }

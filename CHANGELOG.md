@@ -27,7 +27,8 @@ the release workflow copies that section into the GitHub Release notes.
 ### Changed
 - **Upload to SD only** is now a button next to Upload to SD and print in the Queue
   window (it was under More), and the print confirmation offers it too, so you can put a
-  file on the card without starting it.
+  file on the card without starting it. The sidebar has it too: right-click an Up next
+  item, or select one and press Upload to SD Only in the Now printing card.
 - **Connect to Claude, step 3** is now "Claude Code (optional)" and says plainly that
   it's only for Claude in Terminal. When Claude Code isn't installed the step shows as
   skipped instead of offering a command.
