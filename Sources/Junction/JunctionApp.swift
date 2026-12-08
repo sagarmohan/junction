@@ -38,6 +38,7 @@ struct JunctionApp: App {
         .commands {
             CommandGroup(replacing: .help) {
                 GuideMenuButton()
+                WhatsNewMenuButton()
             }
             CommandGroup(replacing: .appInfo) {
                 AboutMenuButton()

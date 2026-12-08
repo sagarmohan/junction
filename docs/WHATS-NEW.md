@@ -1,0 +1,32 @@
+# What's New
+
+One section per build, newest first. Junction shows the sections newer than the build you
+last opened, once, the first time a new build launches. Help › What's New in Junction
+shows them again.
+
+## Build 75
+
+- **Manage the SD card.** Right-click a file in the sidebar's SD card list to delete it.
+  ⌘-click or ⇧-click to pick several and delete them together. Junction always asks
+  first, and won't delete anything while a print or upload is running.
+- **Upload from the Mac.** The **+** in the SD card header copies a G-code file to the
+  printer's card without starting it.
+- **File dates.** The SD card list shows when each file was put on the card, where it's
+  known: files Junction uploads, or every file if the printer reports dates.
+- **What's New.** This window. It appears once after each new build, and Help › What's New
+  in Junction brings it back.
+
+## Build 73
+
+- **Toolbar names.** Every toolbar button shows its name beside its icon.
+- **User Guide.** The full guide is in About › User guide and the Help menu.
+- **The story** in About now explains why Junction exists.
+- **Future features** lists only what isn't built yet.
+
+## Build 67
+
+- **Power check.** If a heater is told to heat but doesn't warm up, Junction says the
+  printer's power looks off, turns the heaters off and stops the print that was waiting.
+- **Upload to SD only** has its own button in the Queue window and the sidebar.
+- The print view stays Bambu green unless you pick a colour, or tick *From G-code*.
+- The launch screen reads "Simplifying 3D printing for the masses".

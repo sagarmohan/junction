@@ -20,6 +20,9 @@ struct SDFile: Identifiable, Hashable {
     let name: String        // 8.3 DOS name, used to select the file
     let size: Int?
     let longName: String?
+    /// From the card (`M20 T`, where the firmware supports it) or, for files Junction
+    /// uploaded, the time of the upload.
+    var date: Date?
 
     var id: String { name }
     var displayName: String { longName ?? name }
@@ -30,7 +33,47 @@ struct SDFile: Identifiable, Hashable {
         guard let first = parts.first else { return nil }
         name = String(first)
         size = parts.count > 1 ? Int(parts[1]) : nil
-        longName = parts.count > 2 ? parts[2...].joined(separator: " ") : nil
+        var rest = parts.dropFirst(2)
+        // Newer Marlin with M20 T puts the FAT timestamp (date << 16 | time) here as 0x….
+        if let t = rest.first, t.hasPrefix("0x"), let v = UInt32(t.dropFirst(2), radix: 16) {
+            date = SDFile.fatDate(v)
+            rest = rest.dropFirst()
+        }
+        longName = rest.isEmpty ? nil : rest.joined(separator: " ")
+    }
+
+    static func fatDate(_ v: UInt32) -> Date? {
+        let d = v >> 16, t = v & 0xFFFF
+        var c = DateComponents()
+        c.year = Int(d >> 9) + 1980
+        c.month = Int((d >> 5) & 0x0F)
+        c.day = Int(d & 0x1F)
+        c.hour = Int(t >> 11)
+        c.minute = Int((t >> 5) & 0x3F)
+        c.second = Int(t & 0x1F) * 2
+        guard (1...12).contains(c.month ?? 0), (1...31).contains(c.day ?? 0), c.year! > 1980 else { return nil }
+        return Calendar.current.date(from: c)
+    }
+
+    // MARK: Upload dates Junction remembers
+
+    private static let uploadDatesKey = "sdUploadDates"
+
+    static func rememberUpload(_ name: String, at date: Date = Date()) {
+        var all = UserDefaults.standard.dictionary(forKey: uploadDatesKey) as? [String: Double] ?? [:]
+        all[name.uppercased()] = date.timeIntervalSince1970
+        UserDefaults.standard.set(all, forKey: uploadDatesKey)
+    }
+
+    static func forgetUpload(_ name: String) {
+        var all = UserDefaults.standard.dictionary(forKey: uploadDatesKey) as? [String: Double] ?? [:]
+        all[name.uppercased()] = nil
+        UserDefaults.standard.set(all, forKey: uploadDatesKey)
+    }
+
+    static func rememberedUploadDate(_ name: String) -> Date? {
+        let all = UserDefaults.standard.dictionary(forKey: uploadDatesKey) as? [String: Double] ?? [:]
+        return all[name.uppercased()].map { Date(timeIntervalSince1970: $0) }
     }
 
     /// Files the Mac or Windows left on the card (.Trashes, ._ resource forks, Spotlight,
@@ -177,7 +220,8 @@ extension PrinterModel {
 
     func listSDFiles() {
         guard canControl else { return }
-        send("M20 L")
+        // T asks for timestamps; firmware without that feature ignores it.
+        send("M20 L T")
     }
 
     func mountSDCard() {
@@ -197,6 +241,7 @@ extension PrinterModel {
         for f in files {
             appendConsoleNote("Deleting \(f.displayName) from the SD card")
             send("M30 \(f.name)")
+            SDFile.forgetUpload(f.name)
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.listSDFiles() }
     }

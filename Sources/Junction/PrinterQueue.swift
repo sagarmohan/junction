@@ -121,6 +121,7 @@ extension PrinterModel {
             appendConsoleNote("USB print failed: \(reason)")
             onEvent?(.error("USB print stopped: \(reason)"))
         case (.upload(let sdName, let thenPrint), .done):
+            SDFile.rememberUpload(sdName)
             queue.update(job.itemID) {
                 $0.sdName = sdName
                 $0.sdBytes = job.prepared.sdBytes

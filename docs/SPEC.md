@@ -163,7 +163,9 @@ time and the 3D view still work.
   scroll area 5 rows tall, hiding system files (TRASHE~1, SPOTLI~1, FSEVEN~1, SYSTEM~1,
   `._` and dot files; ⌘/⇧-click multi-select; right-click Print… or Delete… (M30 per
   file after a confirmation, only when connected with no print or upload running, then
-  M20 L); + uploads a file from the Mac via the queue's Upload to SD only); Watching = tracked G-code; each section
+  M20 L T); + uploads a file from the Mac via the queue's Upload to SD only; dates from
+  the `0x…` FAT timestamp that `M20 T` adds on firmware that supports it, else the upload
+  time Junction stored in `sdUploadDates`); Watching = tracked G-code; each section
   collapses, state kept in `sidebar.*Expanded`) with a collapsible connection row at the bottom showing status. Toolbar:
   Open, Simulate (speed menu), Control, Slice, Queue, History, Console, each with icon and title. Detail: progress ring, stat
   tiles (layer, remaining, finishes at, elapsed, nozzle, bed, filament, pace; temperature
@@ -197,6 +199,11 @@ time and the 3D view still work.
   M140 S0. "Heating failed", "Printer halted" and "MINTEMP" lines set a similar warning.
   Cleared when a heater warms, on dismiss, or on disconnect. With no heater target the
   printer's power can't be detected.
+- **What's New:** `WhatsNew.swift`. `docs/WHATS-NEW.md` (bundled) has one `## Build N`
+  section per installed build, newest first. On launch, if `CFBundleVersion` is above
+  `whatsNew.lastSeenBuild` and there are newer sections, a sheet shows them (up to 6; only
+  the newest when nothing was recorded) instead of the launch screen, and the build is
+  recorded. Help › What's New in Junction shows it again.
 - **Launch screen:** an overlay on the main window once per launch with the icon, name,
   version and "Simplifying 3D printing for the masses"; fades after 2.2 s or on a click or
   key. `showLaunchScreen` (default on).

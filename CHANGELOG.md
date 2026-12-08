@@ -41,7 +41,11 @@ the release workflow copies that section into the GitHub Release notes.
 - **SD card file management.** Right-click a file on the printer's card to delete it, or
   ⌘-click and ⇧-click to pick several and delete them together (always with a
   confirmation, never during a print). The **+** in the SD card header uploads a G-code
-  file from the Mac to the card without starting it.
+  file from the Mac to the card without starting it. Files show the date they were put on
+  the card where it's known (files Junction uploaded, or all files on firmware that
+  reports dates).
+- **What's New** appears once after each new build with what changed since the build you
+  last opened; Help › What's New in Junction shows it again.
 - **Toolbar buttons show their names** next to their icons (Open, Simulate, Control,
   Slice, Queue, History, Console), in the main, Queue and History windows, so you don't
   have to hover to find out what they do.

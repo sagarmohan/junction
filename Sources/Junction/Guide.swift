@@ -115,6 +115,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("Print", "Right-click a file and choose Print, or select it and press Print in the Now printing card."),
                 .step("Delete", "Right-click a file and choose Delete. ⌘-click or ⇧-click to pick several first. Junction always asks, and nothing can be deleted while a print or upload is running."),
                 .step("Upload", "Press + in the SD card header to copy a G-code file from the Mac to the card without starting it."),
+                .text("Dates show when a file was put on the card, where Junction knows it: files it uploaded, or every file if the printer's firmware reports dates."),
                 .step("Tidy up", "When a print that Junction started or uploaded finishes, Junction deletes that file from the card. Stopped or failed prints are kept, and prints started from the printer's own screen are never deleted. Turn this off in Settings › Printer."),
             ]
         case .slicing:

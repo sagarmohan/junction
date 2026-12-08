@@ -400,7 +400,10 @@ final class PrinterModel {
             return
         }
         if collectingFiles != nil {
-            if let f = SDFile(listLine: line), !f.isSystemFile { collectingFiles?.append(f) }
+            if var f = SDFile(listLine: line), !f.isSystemFile {
+                if f.date == nil { f.date = SDFile.rememberedUploadDate(f.name) }
+                collectingFiles?.append(f)
+            }
             return
         }
         // Position (M114): "X:10.00 Y:20.00 Z:5.00 E:0.00 Count X:…"

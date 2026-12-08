@@ -65,6 +65,9 @@ dependencies, no bloat.
   2. `docs/USER-GUIDE.md` describes every user-visible change in the build (new or
      renamed buttons, menus, shortcuts, settings, behaviour) and nothing that's gone.
   3. `docs/SPEC.md` and the in-app tips (`Guide.swift`) match too.
+  4. `docs/WHATS-NEW.md` has a `## Build N` section at the top for the build being
+     installed (N = `git rev-list --count HEAD` of the installed commit, or close above
+     the last one), in plain words for Sagar. Junction shows it on first launch.
   Say in the hand-off message that this check was done.
 - macOS 14+, swift-tools-version 5.9 (Swift 5 language mode).
 - Always build after changes and fix all errors and warnings before handing back.

@@ -159,8 +159,10 @@ Managing the files yourself:
   added to Up next and copied to the card without starting.
 - **Print:** right-click a file and choose **Print…**.
 
-The printer doesn't report file dates and can't rename files over USB, so the list shows
-names and sizes only.
+Each file shows its size and, where it's known, the date it was put on the card. The
+printer's firmware may not report dates, so Junction remembers the date of every file it
+uploads; other files show just their size (hover over a file to see "date unknown").
+Files can't be renamed over USB.
 
 ## Simulate
 
@@ -317,6 +319,12 @@ Open Junction › Settings… (⌘,).
 The print view's colour is set in the 3D view itself: **Filament** draws the model in
 one colour (green by default, or pick your own, or tick **From G-code** to use the
 colour the slicer wrote), and **Line type** colours walls, infill and supports separately.
+
+## What's New
+
+The first time you open a new build of Junction, a **What's New** window lists what changed
+since the build you used last. Press **Continue** to carry on, or **All Release Notes…**
+for the full history in About. Help › **What's New in Junction** shows it again any time.
 
 ## Keyboard shortcuts
 

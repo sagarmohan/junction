@@ -15,6 +15,8 @@ struct ContentView: View {
     @State private var pending: ControlPanelView.PendingAction?
     @State private var errorText: String?
     @State private var showSplash = !LaunchScreenState.hasShown && UserDefaults.standard.object(forKey: "showLaunchScreen") as? Bool ?? true
+    /// The build last opened, when this launch is the first of a newer build.
+    @State private var whatsNewSince: Int?
     @AppStorage("simSpeed") private var simSpeed: Double = 60
     @AppStorage("connectionExpanded") private var connectionExpanded = false
     @AppStorage("sidebar.upNextExpanded") private var upNextExpanded = true
@@ -195,11 +197,10 @@ struct ContentView: View {
                         Image(systemName: "doc").foregroundStyle(isSelected ? Color.white : .secondary)
                         Text(file.displayName).lineLimit(1).truncationMode(.middle)
                         Spacer()
-                        if let size = file.size {
-                            Text(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
-                                .foregroundStyle(isSelected ? Color.white.opacity(0.8) : .secondary)
-                                .monospacedDigit()
-                        }
+                        Text(sdDetail(file))
+                            .foregroundStyle(isSelected ? Color.white.opacity(0.8) : .secondary)
+                            .monospacedDigit()
+                            .lineLimit(1)
                     }
                     .foregroundStyle(isSelected ? Color.white : .primary)
                     .padding(.horizontal, 8)
@@ -217,7 +218,7 @@ struct ContentView: View {
                         }
                         .disabled(!printer.canManageSDFiles)
                     }
-                    .help(file.displayName)
+                    .help(file.displayName + (file.date.map { " · " + $0.formatted(date: .abbreviated, time: .shortened) } ?? " · date unknown"))
                 }
             }
         }
@@ -232,6 +233,20 @@ struct ContentView: View {
             guard case .success(let url) = result, let item = queue.add(url, source: "Finder") else { return }
             confirmQueueUploadOnly(item)
         }
+    }
+
+    /// "Dec 3 · 2.1 MB": the date when known (this year without the year), then the size.
+    private func sdDetail(_ file: SDFile) -> String {
+        var bits: [String] = []
+        if let d = file.date {
+            let sameYear = Calendar.current.isDate(d, equalTo: Date(), toGranularity: .year)
+            bits.append(sameYear ? d.formatted(.dateTime.month(.abbreviated).day())
+                                 : d.formatted(.dateTime.month(.abbreviated).day().year()))
+        }
+        if let size = file.size {
+            bits.append(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
+        }
+        return bits.joined(separator: " · ")
     }
 
     /// Click selects one file; ⌘-click adds or removes; ⇧-click adds the range.
@@ -469,6 +484,24 @@ struct ContentView: View {
             .padding(.vertical, 10)
         }
         .background(.bar)
+        .sheet(isPresented: Binding(get: { whatsNewSince != nil }, set: { if !$0 { whatsNewSince = nil } })) {
+            WhatsNewSheet(since: whatsNewSince ?? 0) { whatsNewSince = nil }
+        }
+        .onAppear {
+            // First launch of a new build: What's New takes the place of the launch screen.
+            guard !LaunchScreenState.checkedWhatsNew else { return }
+            LaunchScreenState.checkedWhatsNew = true
+            if WhatsNew.shouldShowAtLaunch() {
+                let since = UserDefaults.standard.integer(forKey: WhatsNew.lastSeenKey)
+                WhatsNew.markSeen()
+                showSplash = false
+                LaunchScreenState.hasShown = true
+                whatsNewSince = since
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .junctionShowWhatsNew)) { _ in
+            whatsNewSince = WhatsNew.currentBuild - 1
+        }
         .overlay {
             if showSplash {
                 LaunchScreen { showSplash = false }

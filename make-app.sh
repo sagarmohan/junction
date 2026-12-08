@@ -26,7 +26,7 @@ cp Resources/AppIcon.icns Resources/MenuBarIconTemplate.png Resources/MenuBarIco
 # Documents shown in the About window
 # Base Ender 3 V2 slicing profile, used by the Slice window
 cp ender3v2_bltouch_dd_pla.ini "$APP/Contents/Resources/"
-cp CHANGELOG.md docs/USER-GUIDE.md docs/STORY.md docs/SPEC.md docs/ROADMAP.md "$APP/Contents/Resources/"
+cp CHANGELOG.md docs/WHATS-NEW.md docs/USER-GUIDE.md docs/STORY.md docs/SPEC.md docs/ROADMAP.md "$APP/Contents/Resources/"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
