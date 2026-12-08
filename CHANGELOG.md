@@ -31,6 +31,17 @@ the release workflow copies that section into the GitHub Release notes.
   It fades after a moment or with a click, and can be turned off in Settings › Appearance.
 
 ### Changed
+- **One Print Queue.** The sidebar's Up next and SD card sections, and the Queue window,
+  are now one **Print Queue** that checks the printer's card. It groups items as **Ready
+  on the card** (Print starts them at once, with no copying), **Waiting to go on the card**
+  (Put on card, Put on card and print, Upload all to card, Print over USB) and **Only on
+  the card** (files the queue doesn't know, to print or delete).
+- **Upload all to card** copies every waiting file, one after another, while the printer is
+  free. **Put the next file on the card when a print finishes** (on by default) copies the
+  next one while you clear the bed. The printer can't write to its card mid-print, so
+  uploads always wait for it to be free.
+- "Upload to SD only" is now **Put on card**, and printing a queued file that's already on
+  the card no longer copies it again.
 - **Upload to SD only** is now a button next to Upload to SD and print in the Queue
   window (it was under More), and the print confirmation offers it too, so you can put a
   file on the card without starting it. The sidebar has it too: right-click an Up next

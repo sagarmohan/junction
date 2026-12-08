@@ -583,6 +583,7 @@ final class PrinterModel {
             printerEvent(.finished)
         }
         deleteFinishedSDFileIfWanted()
+        if notify { uploadNextAfterPrintIfWanted() }
     }
 
     // MARK: - History

@@ -103,7 +103,7 @@ final class PrintHistory {
         return FileManager.default.fileExists(atPath: path)
     }
 
-    /// Puts the print back in Up next. It never starts a print by itself.
+    /// Puts the print back in the Print Queue. It never starts a print by itself.
     @discardableResult
     func reprint(_ record: PrintRecord) -> Bool {
         guard canReprint(record), let path = record.gcodePath else { return false }

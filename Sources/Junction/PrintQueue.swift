@@ -50,6 +50,12 @@ final class PrintQueue {
     /// Items whose file is being read for layers, time and the preview.
     private(set) var analyzing: Set<UUID> = []
     var lastError: String?
+    /// "Upload all to card" is working through the waiting items one by one.
+    var uploadingAll = false
+    /// After a print finishes, put the next waiting item on the card (Settings › Print queue).
+    var autoUploadNext: Bool = UserDefaults.standard.object(forKey: "autoUploadNext") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(autoUploadNext, forKey: "autoUploadNext") }
+    }
 
     /// The parsed file for the selected item, for the 3D preview.
     private(set) var preview: (id: UUID, file: GCodeFile)?
@@ -121,6 +127,18 @@ final class PrintQueue {
 
     func move(fromOffsets source: IndexSet, toOffset destination: Int) {
         items.move(fromOffsets: source, toOffset: destination)
+        save()
+    }
+
+    /// Reorders within one group of the queue (e.g. "Ready on the card"), leaving the other
+    /// items where they are: the group's slots in the full list are refilled in the new order.
+    func move(within group: [UUID], fromOffsets source: IndexSet, toOffset destination: Int) {
+        var reordered = group
+        reordered.move(fromOffsets: source, toOffset: destination)
+        let byID = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })
+        let members = Set(group)
+        var next = reordered.makeIterator()
+        items = items.map { members.contains($0.id) ? (next.next().flatMap { byID[$0] } ?? $0) : $0 }
         save()
     }
 

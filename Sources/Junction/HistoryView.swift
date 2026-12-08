@@ -49,7 +49,7 @@ struct HistoryView: View {
                 }
                 .labelStyle(.titleAndIcon)
                 .disabled(selected.map { !history.canReprint($0) } ?? true)
-                .help("Put this print back in Up next")
+                .help("Put this print back in the Print Queue")
                 Button { if let r = selected { reveal(r) } } label: {
                     Label("Show in Finder", systemImage: "folder")
                 }
@@ -128,7 +128,7 @@ struct HistoryView: View {
 
     private func reprint(_ r: PrintRecord) {
         notice = history.reprint(r)
-            ? "“\(r.name)” is back in Up next. Start it from the sidebar or the queue."
+            ? "“\(r.name)” is back in the Print Queue. Start it from the sidebar or the queue."
             : "Couldn't find the G-code for “\(r.name)” any more."
     }
 

@@ -293,7 +293,7 @@ enum MarketplaceHandoff {
     static let openForSlicing = Notification.Name("JunctionOpenModelForSlicing")
 
     static func actionTitle(for url: URL) -> String {
-        PrintQueue.gcodeExtensions.contains(url.pathExtension.lowercased()) ? "Add to Up Next" : "Open in Slice"
+        PrintQueue.gcodeExtensions.contains(url.pathExtension.lowercased()) ? "Add to Print Queue" : "Open in Slice"
     }
 
     /// Returns a short note for the user about where the file went.
@@ -308,7 +308,7 @@ enum MarketplaceHandoff {
                 Marketplace.shared.lastError = PrintQueue.shared.lastError
                 return nil
             }
-            return "Added \(name) to Up next."
+            return "Added \(name) to the Print Queue."
         }
         guard Marketplace.sliceExtensions.contains(ext) else { return nil }
         openWindow(id: "slice")

@@ -4,6 +4,18 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 76
+
+- **One Print Queue.** The sidebar's Up next and SD card sections are now a single
+  **Print Queue** that checks the printer's card. It shows what's **Ready on the card**
+  (Print starts it at once, no copying), what's **Waiting to go on the card**, and files
+  that are **Only on the card** so you can print or delete them.
+- **Put on card** (was Upload to SD only) and **Upload all to card**, which copies every
+  waiting file one after another while the printer is free.
+- **Next file on the card.** When a print finishes, Junction puts the next waiting file on
+  the card while you clear the bed. Turn it off in the Print Queue window or Settings.
+- Printing a queued file that's already on the card no longer copies it again.
+
 ## Build 75
 
 - **Manage the SD card.** Right-click a file in the sidebar's SD card list to delete it.

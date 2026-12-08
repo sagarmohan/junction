@@ -89,8 +89,9 @@ kept from idle-sleeping (`ProcessInfo` activity) until the job ends.
 
 | Method | Sequence |
 |---|---|
-| Upload to SD and print (default) | `M110 N0`, `M27 S0`, `M28 NAME.GCO`, file lines, `M29`, `M23 NAME.GCO`, `M24` |
-| Upload to SD only | Same without `M23`/`M24` |
+| Put on card and print (default) | `M110 N0`, `M27 S0`, `M28 NAME.GCO`, file lines, `M29`, `M23 NAME.GCO`, `M24` |
+| Put on card | Same without `M23`/`M24` |
+| Print from card (queue item already on the card) | `M23 NAME.GCO`, `M24` (no upload) |
 | Print over USB | `M110 N0`, `M27 S0`, file lines, `M400` |
 | Stop a USB print | Stop sending, `M410` (quick stop of queued moves), then `M104 S0`, `M140 S0`, `M107`, `G91`, `G1 Z10 F600`, `G90`, `M84` |
 | Cancel an upload | `M29`, `M30 NAME.GCO` (deletes the partial file) |
@@ -159,15 +160,15 @@ time and the 3D view still work.
   section per feature, written for the public. Updated with every build that changes
   something a user sees, and its "Last updated" line bumped.
 - **Main window layout:** native sidebar (Print: Now printing card with progress and
-  Pause/Resume/Stop or Print for the selection; Up next = queue; Marketplace; SD card = its own
-  scroll area 5 rows tall, hiding system files (TRASHE~1, SPOTLI~1, FSEVEN~1, SYSTEM~1,
-  `._` and dot files; ⌘/⇧-click multi-select; right-click Print… or Delete… (M30 per
-  file after a confirmation, only when connected with no print or upload running, then
-  M20 L T); + uploads a file from the Mac via the queue's Upload to SD only; dates from
+  Pause/Resume/Stop or Print for the selection; Print Queue (see below), whose "Only on
+  the card" group is its own scroll area 5 rows tall, hiding system files (TRASHE~1,
+  SPOTLI~1, FSEVEN~1, SYSTEM~1, `._` and dot files; ⌘/⇧-click multi-select; right-click
+  Print… or Delete…, Delete all… (M30 per file after a confirmation, only when connected
+  with no print or upload running, then M20 L T); + adds files to the queue; Marketplace; dates from
   the `0x…` FAT timestamp that `M20 T` adds on firmware that supports it, else the upload
   time Junction stored in `sdUploadDates`); Watching = tracked G-code; each section
   collapses, state kept in `sidebar.*Expanded`) with a collapsible connection row at the bottom showing status. Toolbar:
-  Open, Simulate (speed menu), Control, Slice, Queue, History, Console, each with icon and title. Detail: progress ring, stat
+  Open, Simulate (speed menu), Control, Slice, Print Queue, History, Console, each with icon and title. Detail: progress ring, stat
   tiles (layer, remaining, finishes at, elapsed, nozzle, bed, filament, pace; temperature
   tiles open a 15-minute chart) and the 3D print view. Start and Stop confirm first.
 - **Slicing:** see section 6a.
@@ -218,13 +219,24 @@ time and the 3D view still work.
   others confirm. Status polling is hidden by default; Auto-scroll, Copy and Clear.
 - **Report sheets:** Firmware info (M115), settings (M503) and bed mesh (M420 V) replies
   are collected until "ok" (5 s timeout) and shown in a sheet with Copy.
-- **Print Queue window** (Printer → Print Queue…, ⌘J, sidebar, menu bar): an ordered list
-  of prints. Drag to reorder, Delete or the trash button to remove, + or drop to add.
-  Each item shows layers, slicer time, filament, where it came from (Claude or Finder),
-  an optional note, and a 3D preview in the print view's colours. Rename by editing the
-  title. Buttons: **Upload to SD and print** (default) and **Upload to SD only**; the
-  first one's confirmation also offers Upload to SD only. Under More: Print over
-  USB, Copy to an SD card in the Mac and eject, Show in Dashboard, Show in Finder. A
+- **Print Queue** (sidebar section and window: Printer → Print Queue…, ⌘J, toolbar, menu
+  bar): one ordered list, kept in step with the printer's SD card, in three groups.
+  An item is *on the card* when it has an `sdName` (set by a Junction upload) and the
+  last `M20 L` list has that 8.3 name (and the same size when both are known).
+  **Ready on the card:** Print sends `M23`/`M24` at once. **Waiting to go on the
+  card:** Put on card (upload only), Put on card and print, **Upload all to card**
+  (uploads each waiting item in order, 2 s apart, stopping on a failure or cancel), Print
+  over USB. **Only on the card:** `sdFiles` not claimed by any item; Print, Delete, Delete
+  all. Drag reorders within a group (the group's slots in the full list are refilled).
+  **Put the next file on the card when a print finishes** (`autoUploadNext`, on by
+  default): 10 s after a print finishes (after the finished file's M30), the first waiting
+  item is uploaded. Uploads are refused while a print runs, because Marlin can't write to
+  the card while printing from it. After an upload the new file is added to `sdFiles` at
+  once, then M20 confirms. The card is read on connect, after uploads, prints and
+  deletes, and from the refresh button. Window: same groups with a 3D preview per item,
+  layers, slicer time, filament, source and note; rename by editing the title; a card-only
+  file shows its size and date with Print and Delete. Under More: Print over USB, Copy to
+  an SD card in the Mac and eject, Show in Dashboard, Show in Finder, Delete from the Card. A
   banner shows upload or print progress, speed and time left, with pause/resume (USB) and
   cancel. Printing needs the printer connected and idle; every print asks for
   confirmation.
@@ -256,7 +268,7 @@ time and the 3D view still work.
   file instead. Downloads go to `~/Library/Application Support/Junction/Marketplace/Downloads/`;
   zips are unpacked with `ditto` and searched for STL, 3MF, OBJ and G-code. A card offers
   **Open in Slice** (opens window `slice` and posts `JunctionOpenModelForSlicing` with
-  `url`, `name`, `source`) or, for G-code, **Add to Up Next** (the print queue). Sidebar:
+  `url`, `name`, `source`) or, for G-code, **Add to Print Queue**. Sidebar:
   sites, favourites (☆ in the toolbar) and the last 30 downloads. The address field takes a
   URL or a search on the current site. Sign-in pop-ups open in their own window. Google
   sign-in may refuse embedded browsers; email or Apple sign-in works.

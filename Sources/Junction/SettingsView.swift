@@ -51,6 +51,9 @@ struct SettingsView: View {
                         }
                     }
                 }
+                Toggle("Put the next file on the card when a print finishes", isOn: Binding(
+                    get: { PrintQueue.shared.autoUploadNext },
+                    set: { PrintQueue.shared.autoUploadNext = $0 }))
                 Toggle("Move finished prints to the done folder", isOn: $moveFinishedToDone)
                 LabeledContent("Done folder") {
                     HStack {
@@ -72,7 +75,7 @@ struct SettingsView: View {
             } header: {
                 Text("Print queue")
             } footer: {
-                Text("The queue folder keeps queued prints, including files Claude sends. When a queued print finishes, its G-code leaves Up next and moves to the done folder; Print History can put it back.")
+                Text("The queue folder keeps queued prints, including files Claude sends. When a queued print finishes, its G-code leaves the Print Queue and moves to the done folder; Print History can put it back.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Claude") {

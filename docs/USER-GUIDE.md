@@ -5,7 +5,7 @@ cable, shows what the printer is doing, keeps a queue of prints, and can send pr
 the printer. This guide covers everything in Junction 0.6. For short help on one topic,
 press ⌘? or any ? button in the app.
 
-_Last updated for version 0.6.0, build 75._
+_Last updated for version 0.6.0, build 76._
 
 ## Contents
 
@@ -85,35 +85,55 @@ percent and time left. Click it for layer, finish time and temperatures. Junctio
 sends a notification when a print finishes or stops, when the connection drops mid-print,
 and when the printer reports an error.
 
-## The print queue
+## The Print Queue
 
-**Up next** in the sidebar, and the Print Queue window (⌘J), hold prints waiting to go.
-The top item is next.
+The **Print Queue**, in the sidebar and as a window (⌘J), is one list that knows what's
+on the printer's SD card. It has three groups:
 
-- **Add prints** by dragging .gcode files onto the main window or the Queue window, by
-  pressing +, by slicing a model with Slice, by downloading G-code from the Marketplace,
-  or by asking Claude.
-- **Reorder** by dragging. **Rename** by editing the title. Add a note if you like.
+- **Ready on the card:** queued files already on the printer's card. **Print** starts one
+  straight away, with no copying.
+- **Waiting to go on the card:** queued files that aren't on the card yet. **Put on card**
+  copies one without printing; **Upload all to card** copies them all, one after another.
+  **Put on card and print** does both. Print over USB is in the right-click menu.
+- **Only on the card:** files on the card that aren't in the queue, for example ones you
+  copied another way. Print them, or delete them to tidy up.
+
+The top item in each group is next.
+
+- **Add prints** by pressing + or dragging .gcode files onto the main window or the Print
+  Queue window, by slicing a model with Slice, by downloading G-code from the
+  Marketplace, or by asking Claude.
+- **Reorder** by dragging within a group. **Rename** by editing the title. Add a note if
+  you like.
 - **Remove** with right-click › Remove, the trash button or the Delete key.
-- **Print** by selecting an item and pressing Print, or right-click it. Junction asks
-  which way to print (see Four ways to print) and confirms before anything starts.
+- **Print** by selecting an item and pressing Print, or right-click it. Junction confirms
+  before anything heats or moves.
 
-Each item shows its layers, the slicer's time, filament, where it came from and a 3D
-preview. The printer must be connected and idle to print.
+The printer can't write to its card while it's printing from it, so uploads wait until
+the printer is free. To keep work lined up, put files on the card between prints (Upload
+all to card), and leave **Put the next file on the card when a print finishes** on (in
+the Print Queue window and Settings › Print queue): when a print ends, Junction copies the
+next waiting file while you clear the bed.
 
-When a print from the queue finishes, it leaves Up next and its G-code moves to the done
-folder. Print History can put it back in the queue.
+Junction reads the card when it connects and after every upload, print and delete; the
+refresh button reads it again. Each item shows its layers, the slicer's time, filament,
+where it came from and a 3D preview. The printer must be connected and idle to print or
+upload.
+
+When a print from the queue finishes, it leaves the Print Queue, its file is deleted from
+the card and its G-code moves to the done folder. Print History can put it back in the
+queue.
 
 ## Four ways to print
 
 | Method | Best for | Mac needed during the print? |
 |---|---|---|
-| Upload to SD and print | Almost everything (the default) | No, once it has started |
-| Upload to SD only | Printing later from the printer | No |
+| Put on card and print | Almost everything (the default) | No, once it has started |
+| Put on card | Lining up prints for later | No |
 | Print over USB | Short prints and quick tests | Yes, awake and connected |
 | SD card in a Mac card reader | Very large files | No |
 
-### Upload to SD and print (recommended)
+### Put on card and print (recommended)
 
 Junction copies the file onto the printer's SD card over USB, then starts it from the
 card. The copy is slow, a few KB a second, so a large file can take several minutes; the
@@ -121,11 +141,11 @@ banner shows the speed and time left. Once the print starts it runs from the car
 carries on if the Mac sleeps, restarts or the cable comes out. Junction gives files on the
 card short names (for example `CABLECLI.GCO`) because the printer needs them.
 
-### Upload to SD only
+### Put on card
 
-The same copy, without starting the print. The file then appears in the sidebar's
-**SD card** list, where you can right-click it and choose Print, or start it from the
-printer's screen. The confirmation for Upload to SD and print also offers this option.
+The same copy, without starting the print. The file moves to **Ready on the card**, where
+Print starts it at once. **Upload all to card** does this for every waiting file. The
+confirmation for Put on card and print also offers this option.
 
 ### Print over USB (streaming)
 
@@ -133,7 +153,7 @@ Junction sends the G-code line by line as the printer works, with checksums and 
 resends, and keeps the Mac awake until it ends. It starts at once with no upload wait,
 but the Mac must stay on and connected for the whole print: a sleep, crash or loose cable
 stops it. Stopping a USB print turns the heaters off, lifts the nozzle and turns the
-motors off. Find it under **More** in the Queue window.
+motors off. Find it in the right-click menu, or under **More** in the Print Queue window.
 
 ### SD card in a Mac card reader
 
@@ -142,27 +162,23 @@ the Mac** under More. Junction copies the file at full speed and ejects the card
 card back in the printer and start the print from the printer's screen. Junction still
 follows it over USB and loads the right file by itself.
 
-### The SD card list
+### The SD card in the Print Queue
 
-The sidebar's SD card section lists the G-code on the printer's card (press the arrow to
-refresh). Hidden system files that a Mac or PC leaves on the card aren't shown. When a
-print that Junction started or uploaded finishes, Junction deletes that file from the
-card so it doesn't fill up. Stopped or failed prints are kept, and files you start from
-the printer's own screen are never deleted. Turn this off in Settings › Printer.
+There's no separate SD card list: the Print Queue shows the card. Hidden system files
+that a Mac or PC leaves on the card aren't shown. When a print that Junction started or
+uploaded finishes, Junction deletes that file from the card so it doesn't fill up.
+Stopped or failed prints are kept, and files you start from the printer's own screen are
+never deleted. Turn this off in Settings › Printer.
 
-Managing the files yourself:
-
-- **Delete:** right-click a file and choose **Delete…**. To delete several, ⌘-click or
-  ⇧-click to pick them, then right-click one of them. Junction asks before deleting, and
-  deleting can't be undone. You can't delete while a print or upload is running.
-- **Upload from the Mac:** press **+** in the SD card header and pick a .gcode file. It's
-  added to Up next and copied to the card without starting.
+- **Delete:** under Only on the card, right-click a file and choose **Delete…**, or use
+  **Delete all…**. To delete several, ⌘-click or ⇧-click to pick them, then right-click
+  one of them. Junction asks before deleting, and deleting can't be undone. You can't
+  delete while a print or upload is running.
 - **Print:** right-click a file and choose **Print…**.
 
 Each file shows its size and, where it's known, the date it was put on the card. The
 printer's firmware may not report dates, so Junction remembers the date of every file it
-uploads; other files show just their size (hover over a file to see "date unknown").
-Files can't be renamed over USB.
+uploads; other files show just their size. Files can't be renamed over USB.
 
 ## Simulate
 
@@ -206,7 +222,7 @@ extra step.
 3. Pick a preset: **Standard** (0.2 mm), **Fine** (0.12 mm), **Draft** (0.28 mm) or
    **Strong** (4 walls, 40% gyroid infill). Adjust layer height, walls, infill, supports,
    adhesion, temperatures and speed, and save your own presets.
-4. Press **Slice and add to queue**. The G-code lands in Up next, ready to print.
+4. Press **Slice and add to queue**. The G-code lands in the Print Queue, ready to put on the card.
 
 If slicing fails, Junction shows the slicer's own message; **Show slicer output** has the
 full log.
@@ -221,7 +237,7 @@ Download a model with the site's own button (including "Open in Bambu Studio" or
 PrusaSlicer" links). Junction keeps the file, unpacks zips, and shows a card:
 
 - **Open in Slice** for STL, 3MF and OBJ models,
-- **Add to Up Next** for G-code.
+- **Add to Print Queue** for G-code.
 
 Star a page with ☆ to keep it under Favorites. The sidebar also lists your last 30
 downloads. Settings › Marketplace can open downloaded models in Slice straight away.
@@ -248,7 +264,7 @@ The window shows three steps:
    and you can ignore it. Claude Desktop alone is enough.
 
 Once connected, try asking Claude: "Add ~/Downloads/cube.gcode to my Junction print
-queue." The file appears in Up next marked as coming from Claude, and you decide when to
+queue." The file appears in the Print Queue marked as coming from Claude, and you decide when to
 print it.
 
 ## Print History and the done folder
@@ -258,13 +274,13 @@ connected: when it started, how long it took against the slicer's estimate, how 
 filament it used, and whether it ran from the SD card or over USB. Search it, see totals,
 and select a print to:
 
-- **Print Again**, which puts its G-code back in Up next (it never starts by itself),
+- **Print Again**, which puts its G-code back in the Print Queue (it never starts by itself),
 - **Show in Finder**,
 - **Remove** it from History.
 
 A start time marked ≈ is estimated, because Junction connected after the print began.
 
-When a queue print finishes, its G-code moves to the **done folder** and leaves Up next.
+When a queue print finishes, its G-code moves to the **done folder** and leaves the Print Queue.
 Choose the folder, or turn this off, in Settings › Print queue.
 
 ## The power-off check

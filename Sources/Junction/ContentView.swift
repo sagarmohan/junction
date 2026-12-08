@@ -20,7 +20,6 @@ struct ContentView: View {
     @AppStorage("simSpeed") private var simSpeed: Double = 60
     @AppStorage("connectionExpanded") private var connectionExpanded = false
     @AppStorage("sidebar.upNextExpanded") private var upNextExpanded = true
-    @AppStorage("sidebar.sdExpanded") private var sdExpanded = true
     @AppStorage("sidebar.marketplaceExpanded") private var marketplaceExpanded = true
     @AppStorage("sidebar.watchingExpanded") private var watchingExpanded = true
 
@@ -87,69 +86,24 @@ struct ContentView: View {
             }
 
             Section(isExpanded: $upNextExpanded) {
-                ForEach(queue.items) { item in
-                    HStack(spacing: 8) {
-                        Image(systemName: item.source == "Claude" ? "sparkles" : "doc.text")
-                            .foregroundStyle(.tint)
-                        Text(item.name).lineLimit(1).truncationMode(.middle)
-                        Spacer()
-                        if queue.analyzing.contains(item.id) {
-                            ProgressView().controlSize(.mini)
-                        } else {
-                            Text(duration(item.estimatedSeconds)).foregroundStyle(.secondary).monospacedDigit()
-                        }
-                    }
-                    .tag(SidebarItem.queued(item.id))
-                    .contextMenu {
-                        Button("Print…") { confirmQueuePrint(item) }
-                            .disabled(!printer.canPrintFromQueue)
-                        Button("Upload to SD Only…") { confirmQueueUploadOnly(item) }
-                            .disabled(!printer.canPrintFromQueue)
-                        Button("Show in Queue") { showInQueue(item.id) }
-                        Divider()
-                        Button("Remove from Queue", role: .destructive) { queue.remove(item.id) }
-                    }
-                }
-                .onMove { queue.move(fromOffsets: $0, toOffset: $1) }
-                Button { showInQueue(nil) } label: {
-                    Label(queue.items.isEmpty ? "Open the queue…" : "Manage queue…", systemImage: "list.number")
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
-                .selectionDisabled()
+                printQueueRows
             } header: {
-                Text("Up next")
+                HStack {
+                    Text("Print Queue")
+                    Spacer()
+                    GuideButton(topic: .queue)
+                    Button { showSDImporter = true } label: { Image(systemName: "plus") }
+                        .buttonStyle(.plain)
+                        .help("Add G-code files to the Print Queue")
+                    Button { printer.listSDFiles() } label: { Image(systemName: "arrow.clockwise") }
+                        .buttonStyle(.plain)
+                        .disabled(!printer.canControl || printer.hostJob?.isActive == true)
+                        .help("Check what's on the printer's SD card (M20)")
+                }
             }
 
             Section("Marketplace", isExpanded: $marketplaceExpanded) {
                 MarketplaceSidebarRow()
-            }
-
-            Section(isExpanded: $sdExpanded) {
-                if printer.sdFiles.isEmpty {
-                    Text(printer.canControl ? "No files listed yet" : "Connect to see the card")
-                        .foregroundStyle(.secondary)
-                        .selectionDisabled()
-                }
-                if !printer.sdFiles.isEmpty {
-                    sdFileList
-                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                        .selectionDisabled()
-                }
-            } header: {
-                HStack {
-                    Text("SD card")
-                    Spacer()
-                    GuideButton(topic: .sdCard)
-                    Button { showSDImporter = true } label: { Image(systemName: "plus") }
-                        .buttonStyle(.plain)
-                        .disabled(!printer.canPrintFromQueue)
-                        .help("Upload a G-code file from this Mac to the SD card")
-                    Button { printer.listSDFiles() } label: { Image(systemName: "arrow.clockwise") }
-                        .buttonStyle(.plain)
-                        .disabled(!printer.canControl)
-                        .help("Refresh the file list (M20)")
-                }
             }
 
             Section("Watching", isExpanded: $watchingExpanded) {
@@ -184,14 +138,118 @@ struct ContentView: View {
         }
         .listStyle(.sidebar)
         .safeAreaInset(edge: .bottom, spacing: 0) { connectionPanel }
+        .fileImporter(isPresented: $showSDImporter,
+                      allowedContentTypes: [UTType(filenameExtension: "gcode") ?? .data, .data],
+                      allowsMultipleSelection: true) { result in
+            guard case .success(let urls) = result else { return }
+            let added = urls.compactMap { queue.add($0, source: "Finder") }
+            if let last = added.last { selection = .queued(last.id) }
+        }
     }
 
-    /// The SD card files in their own scroll area, so a full card doesn't push the
+    /// The Print Queue: items ready on the card, items waiting to go on it, and files that
+    /// are only on the card. One list, so the queue and the card can't drift apart unseen.
+    @ViewBuilder
+    private var printQueueRows: some View {
+        let ready = printer.queueReadyOnCard
+        let waiting = printer.queueWaiting
+        let cardOnly = printer.cardOnlyFiles
+        if ready.isEmpty && waiting.isEmpty && cardOnly.isEmpty {
+            Text(printer.canControl ? "Nothing queued. Add G-code with +, or ask Claude." : "Nothing queued. Connect to see the card.")
+                .font(.callout).foregroundStyle(.secondary)
+                .selectionDisabled()
+        }
+        if !ready.isEmpty {
+            queueGroupHeader("Ready on the card", count: ready.count) { EmptyView() }
+            ForEach(ready) { item in queueRow(item, onCard: true) }
+                .onMove { queue.move(within: ready.map(\.id), fromOffsets: $0, toOffset: $1) }
+        }
+        if !waiting.isEmpty {
+            queueGroupHeader("Waiting to go on the card", count: waiting.count) {
+                if queue.uploadingAll {
+                    Text("Uploading…").font(.caption2).foregroundStyle(.secondary)
+                } else {
+                    Button("Upload all") { printer.uploadAllToCard() }
+                        .buttonStyle(.link).font(.caption)
+                        .disabled(!printer.canPrintFromQueue)
+                        .help(printer.queueBlockReason ?? "Put every waiting file on the printer's card, one after another, without printing")
+                }
+            }
+            ForEach(waiting) { item in queueRow(item, onCard: false) }
+                .onMove { queue.move(within: waiting.map(\.id), fromOffsets: $0, toOffset: $1) }
+        }
+        if !cardOnly.isEmpty {
+            queueGroupHeader("Only on the card", count: cardOnly.count) {
+                Button("Delete all…") { confirmSDDelete(cardOnly) }
+                    .buttonStyle(.link).font(.caption)
+                    .disabled(!printer.canManageSDFiles)
+            }
+            sdFileList(cardOnly)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                .selectionDisabled()
+        }
+        Button { showInQueue(nil) } label: {
+            Label("Open Print Queue…", systemImage: "list.number")
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .selectionDisabled()
+    }
+
+    private func queueGroupHeader<Trailing: View>(_ title: String, count: Int, @ViewBuilder trailing: () -> Trailing) -> some View {
+        HStack {
+            Text(title.uppercased() + " · \(count)")
+                .font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+            Spacer()
+            trailing()
+        }
+        .padding(.top, 4)
+        .selectionDisabled()
+    }
+
+    private func queueRow(_ item: QueueItem, onCard: Bool) -> some View {
+        let uploading = printer.hostJob?.isActive == true && printer.hostJob?.itemID == item.id
+        return HStack(spacing: 8) {
+            Image(systemName: onCard ? "sdcard.fill" : "arrow.up.circle")
+                .foregroundStyle(onCard ? Color.green : Color.orange)
+                .help(onCard ? "On the printer's card as \(item.sdName ?? "")" : "Not on the card yet")
+            Text(item.name).lineLimit(1).truncationMode(.middle)
+            if item.source == "Claude" {
+                Image(systemName: "sparkles").font(.caption2).foregroundStyle(.orange).help("Added by Claude")
+            }
+            Spacer()
+            if uploading, let job = printer.hostJob {
+                Text("\(Int((job.fraction * 100).rounded(.down)))%").foregroundStyle(.secondary).monospacedDigit()
+            } else if queue.analyzing.contains(item.id) {
+                ProgressView().controlSize(.mini)
+            } else {
+                Text(duration(item.estimatedSeconds)).foregroundStyle(.secondary).monospacedDigit()
+            }
+        }
+        .tag(SidebarItem.queued(item.id))
+        .contextMenu {
+            if onCard {
+                Button("Print…") { confirmQueuePrint(item) }
+                    .disabled(!printer.canPrintFromQueue)
+            } else {
+                Button("Put on Card and Print…") { confirmQueuePrint(item) }
+                    .disabled(!printer.canPrintFromQueue)
+                Button("Put on Card…") { confirmQueueUploadOnly(item) }
+                    .disabled(!printer.canPrintFromQueue)
+            }
+            Button("Show in Print Queue") { showInQueue(item.id) }
+            Divider()
+            Button("Remove from Queue", role: .destructive) { queue.remove(item.id) }
+                .disabled(uploading)
+        }
+    }
+
+    /// Card-only files in their own scroll area, so a full card doesn't push the
     /// sections below out of sight.
-    private var sdFileList: some View {
+    private func sdFileList(_ files: [SDFile]) -> some View {
         ScrollView {
             LazyVStack(spacing: 0) {
-                ForEach(printer.sdFiles) { file in
+                ForEach(files) { file in
                     let isSelected = selection == .sdFile(file.id) || sdMulti.contains(file.id)
                     HStack(spacing: 8) {
                         Image(systemName: "doc").foregroundStyle(isSelected ? Color.white : .secondary)
@@ -223,15 +281,10 @@ struct ContentView: View {
             }
         }
         .scrollIndicators(.visible)
-        .frame(height: Self.sdRowHeight * CGFloat(min(printer.sdFiles.count, Self.sdVisibleRows)) + 2)
+        .frame(height: Self.sdRowHeight * CGFloat(min(files.count, Self.sdVisibleRows)) + 2)
         .onDeleteCommand {
-            let targets = printer.sdFiles.filter { selection == .sdFile($0.id) || sdMulti.contains($0.id) }
+            let targets = files.filter { selection == .sdFile($0.id) || sdMulti.contains($0.id) }
             if !targets.isEmpty { confirmSDDelete(targets) }
-        }
-        .fileImporter(isPresented: $showSDImporter,
-                      allowedContentTypes: [UTType(filenameExtension: "gcode") ?? .data, .data]) { result in
-            guard case .success(let url) = result, let item = queue.add(url, source: "Finder") else { return }
-            confirmQueueUploadOnly(item)
         }
     }
 
@@ -257,9 +310,9 @@ struct ContentView: View {
             if sdMulti.contains(file.id) { sdMulti.remove(file.id) } else { sdMulti.insert(file.id) }
             selection = .sdFile(file.id)
         } else if flags.contains(.shift), case .sdFile(let current) = selection,
-                  let a = printer.sdFiles.firstIndex(where: { $0.id == current }),
-                  let b = printer.sdFiles.firstIndex(where: { $0.id == file.id }) {
-            for f in printer.sdFiles[min(a, b)...max(a, b)] { sdMulti.insert(f.id) }
+                  let a = printer.cardOnlyFiles.firstIndex(where: { $0.id == current }),
+                  let b = printer.cardOnlyFiles.firstIndex(where: { $0.id == file.id }) {
+            for f in printer.cardOnlyFiles[min(a, b)...max(a, b)] { sdMulti.insert(f.id) }
             selection = .sdFile(file.id)
         } else {
             sdMulti = []
@@ -269,7 +322,7 @@ struct ContentView: View {
 
     /// The files a right-click acts on: all selected ones if the clicked file is among them.
     private func sdTargets(for file: SDFile) -> [SDFile] {
-        let picked = printer.sdFiles.filter { selection == .sdFile($0.id) || sdMulti.contains($0.id) }
+        let picked = printer.cardOnlyFiles.filter { selection == .sdFile($0.id) || sdMulti.contains($0.id) }
         return picked.contains(file) ? picked : [file]
     }
 
@@ -322,8 +375,8 @@ struct ContentView: View {
                     Button { printSelection() } label: { Label("Print", systemImage: "play.fill") }
                         .buttonStyle(.borderedProminent)
                         .disabled(!canPrintSelection)
-                    if case .queued(let id) = selection, let item = queue.item(id) {
-                        Button { confirmQueueUploadOnly(item) } label: { Label("Upload to SD Only", systemImage: "sdcard") }
+                    if case .queued(let id) = selection, let item = queue.item(id), printer.cardFile(for: item) == nil {
+                        Button { confirmQueueUploadOnly(item) } label: { Label("Put on Card", systemImage: "sdcard") }
                             .disabled(!canPrintSelection)
                             .help("Copy it to the printer's SD card without starting it")
                     }
@@ -363,10 +416,11 @@ struct ContentView: View {
         }
         if !printer.canControl { return "Connect below to print" }
         if case .queued(let id) = selection, let item = queue.item(id) {
-            return [item.layers.map { "\($0) layers" }, item.estimatedSeconds.map { duration($0) }]
+            return [printer.cardFile(for: item) != nil ? "On the card" : "Not on the card yet",
+                    item.layers.map { "\($0) layers" }, item.estimatedSeconds.map { duration($0) }]
                 .compactMap { $0 }.joined(separator: " · ")
         }
-        if case .sdFile = selection { return "On the SD card" }
+        if case .sdFile = selection { return "On the SD card, not in the queue" }
         return printer.queueBlockReason ?? "Idle"
     }
 
@@ -402,11 +456,24 @@ struct ContentView: View {
     }
 
     private func confirmQueuePrint(_ item: QueueItem) {
+        if let file = printer.cardFile(for: item) {
+            pending = .init(
+                title: "Print \(item.name)?",
+                message: "It's already on the printer's SD card as \(file.name), so it starts right away. The printer will heat up and move. Make sure the bed is clear.",
+                button: "Print") {
+                    do {
+                        try printer.printFromCard(item)
+                    } catch {
+                        errorText = error.localizedDescription
+                    }
+                }
+            return
+        }
         let time = item.bytes > 0 ? " Copying \(ByteCountFormatter.string(fromByteCount: Int64(item.bytes), countStyle: .file)) takes roughly \(duration(Double(item.bytes) * 0.7 / 3000))." : ""
         pending = .init(
             title: "Print \(item.name)?",
             message: "Junction writes the file to the printer's SD card, then starts it. The printer will heat up and move. Make sure the bed is clear.\(time)",
-            button: "Upload and print") {
+            button: "Put on card and print") {
                 do {
                     try printer.startQueuePrint(item, method: .uploadAndPrint)
                 } catch {
@@ -418,9 +485,9 @@ struct ContentView: View {
     private func confirmQueueUploadOnly(_ item: QueueItem) {
         let time = item.bytes > 0 ? " Copying \(ByteCountFormatter.string(fromByteCount: Int64(item.bytes), countStyle: .file)) takes roughly \(duration(Double(item.bytes) * 0.7 / 3000))." : ""
         pending = .init(
-            title: "Upload \(item.name) to the SD card?",
+            title: "Put \(item.name) on the SD card?",
             message: "Junction writes the file to the printer's SD card without starting it. Nothing heats or moves.\(time)",
-            button: "Upload") {
+            button: "Put on card") {
                 do {
                     try printer.startQueuePrint(item, method: .uploadOnly)
                 } catch {
@@ -558,7 +625,7 @@ struct ContentView: View {
             Button { openWindow(id: "slice") } label: { Label("Slice", systemImage: "square.stack.3d.up") }
                 .help("Slice an STL, 3MF or OBJ model and add it to the queue (⇧⌘S)")
                 .labelStyle(.titleAndIcon)
-            Button { openWindow(id: "queue") } label: { Label("Queue", systemImage: "list.number") }
+            Button { openWindow(id: "queue") } label: { Label("Print Queue", systemImage: "list.number") }
                 .help("Prints waiting to go (⌘J)")
                 .labelStyle(.titleAndIcon)
             Button { openWindow(id: "history") } label: { Label("History", systemImage: "clock.arrow.circlepath") }
