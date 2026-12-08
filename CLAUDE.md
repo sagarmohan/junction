@@ -46,6 +46,12 @@ dependencies, no bloat.
   (Claude can't push tags from the cloud; Sagar clicks it). `release.yml` builds
   the .dmg (`scripts/make-dmg.sh`) and publishes a GitHub Release. Always update CHANGELOG.md
   with user-visible changes.
+- Docs shown in the About window (bundled by `make-app.sh`): `CHANGELOG.md` (every
+  user-visible change), `docs/SPEC.md` (update with every feature change),
+  `docs/ROADMAP.md` (future features; move shipped items out), `docs/STORY.md` (the
+  story; refresh every 10 builds or with each major feature, and update its "Last
+  updated" line. Build number = `git rev-list --count HEAD`. Story last refreshed at
+  build 18, so next at build 28. Items marked [to confirm] await Sagar's own words).
 - macOS 14+, swift-tools-version 5.9 (Swift 5 language mode).
 - Always build after changes and fix all errors and warnings before handing back.
 

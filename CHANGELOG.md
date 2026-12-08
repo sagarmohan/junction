@@ -3,6 +3,15 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [0.2.5] - 2026-12-08
+
+### Added
+- **About Junction** (app menu and menu bar panel) now has four sections: release notes,
+  the story of how Junction came about, the full spec, and future features. They're read
+  from `CHANGELOG.md`, `docs/STORY.md`, `docs/SPEC.md` and `docs/ROADMAP.md`, which are
+  bundled into the app.
+- A build number: the git commit count, shown in About as "Version x.y.z (build n)".
+
 ## [0.2.4] - 2026-12-08
 
 ### Changed

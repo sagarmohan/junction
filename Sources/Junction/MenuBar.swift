@@ -60,6 +60,10 @@ struct MenuBarPanel: View {
                 openWindow(id: "main")
                 NSApp.activate(ignoringOtherApps: true)
             }
+            Button("About Junction") {
+                openWindow(id: "about")
+                NSApp.activate(ignoringOtherApps: true)
+            }
             Button("Quit Junction") { NSApp.terminate(nil) }
         }
         .buttonStyle(.borderless)

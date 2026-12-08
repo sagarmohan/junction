@@ -60,6 +60,8 @@ Don't connect for the first time in the middle of a print you care about.
 - `Sources/Junction/ToolpathScene.swift`: the 3D print view (SceneKit)
 - `Sources/Junction/MenuBar.swift`: menu bar status
 - `Sources/Junction/Notifier.swift`: notifications
+- `Sources/Junction/AboutView.swift`: About window (release notes, story, spec, future features)
+- `docs/`: `STORY.md`, `SPEC.md`, `ROADMAP.md`, shown in the About window
 - `ender3v2_bltouch_dd_pla.ini`: PrusaSlicer profile (BLTouch, direct drive, PLA), with
   remaining-time hints (`M73`) turned on so ETAs are exact for future slices
 

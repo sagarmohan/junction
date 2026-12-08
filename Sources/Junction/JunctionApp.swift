@@ -30,6 +30,14 @@ struct JunctionApp: App {
                 .frame(minWidth: 860, minHeight: 560)
         }
         .windowResizability(.contentMinSize)
+        .commands {
+            CommandGroup(replacing: .appInfo) { AboutMenuButton() }
+        }
+
+        Window("About Junction", id: "about") {
+            AboutView()
+        }
+        .windowResizability(.contentMinSize)
 
         MenuBarExtra {
             MenuBarPanel()

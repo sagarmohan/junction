@@ -9,6 +9,8 @@ INSTALL=1
 [[ "${1:-}" == "--no-install" ]] && INSTALL=0
 
 VERSION="${VERSION:-$(cat VERSION)}"
+# Build number: the number of commits, so every pushed change counts as a build.
+BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 
 swift build -c release
 BIN="$(swift build -c release --show-bin-path)/Junction"
@@ -18,6 +20,8 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Junction"
 cp Resources/AppIcon.icns Resources/MenuBarIconTemplate.png Resources/MenuBarIconTemplate@2x.png "$APP/Contents/Resources/"
+# Documents shown in the About window
+cp CHANGELOG.md docs/STORY.md docs/SPEC.md docs/ROADMAP.md "$APP/Contents/Resources/"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -31,7 +35,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleVersion</key><string>${BUILD}</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
 </dict>
