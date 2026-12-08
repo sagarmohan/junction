@@ -24,6 +24,8 @@ cp "$BIN" "$APP/Contents/MacOS/Junction"
 cp "$BIN_DIR/JunctionMCP" "$APP/Contents/MacOS/junction-mcp"
 cp Resources/AppIcon.icns Resources/MenuBarIconTemplate.png Resources/MenuBarIconTemplate@2x.png "$APP/Contents/Resources/"
 # Documents shown in the About window
+# Base Ender 3 V2 slicing profile, used by the Slice window
+cp ender3v2_bltouch_dd_pla.ini "$APP/Contents/Resources/"
 cp CHANGELOG.md docs/STORY.md docs/SPEC.md docs/ROADMAP.md "$APP/Contents/Resources/"
 
 cat > "$APP/Contents/Info.plist" <<PLIST

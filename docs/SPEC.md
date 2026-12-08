@@ -144,7 +144,8 @@ time and the 3D view still work.
   Open G-code, Simulate (speed menu), Control, Queue, Console. Detail: progress ring, stat
   tiles (layer, remaining, finishes at, elapsed, nozzle, bed, filament, pace; temperature
   tiles open a 15-minute chart) and the 3D print view. Start and Stop confirm first.
-- **Settings window (⌘,):** auto-connect, sliced-files folder, queue folder (Show in
+- **Slicing:** see section 6a.
+- **Settings window (⌘,):** slicer setup, auto-connect, sliced-files folder, queue folder (Show in
   Finder), Claude connection status and Set Up…, default simulation speed.
 - **Printer Control window:** motion, temperature and fan, extruder, live tuning,
   leveling and settings; see section 4.
@@ -180,11 +181,66 @@ time and the 3D view still work.
   `claude mcp add --scope user junction <path>` (removing an older entry first); without
   the CLI it offers the command to copy. Status is read from those config files and
   `~/.claude.json`.
+## 6a. Slicing
+
+Junction doesn't contain a slicer. It runs a slicer the user installed, PrusaSlicer
+(recommended) or OrcaSlicer, through its command line. Everything slicer-specific is behind
+the `SlicerEngine` protocol (`Slicing/SlicerEngine.swift`), so engines can be added or
+removed without touching the UI.
+
+**Licence.** PrusaSlicer and OrcaSlicer are AGPL-3.0. Junction only launches a separately
+installed copy as another program and reads the G-code it writes, so Junction's own
+licence isn't affected and Junction can be distributed without either slicer. Bundling a
+slicer inside Junction.app would mean distributing AGPL software alongside it (offering
+its source and keeping its licence), so don't bundle one.
+
+**Settings › Slicer** (three steps, like Connect to Claude):
+1. Choose PrusaSlicer or OrcaSlicer (`slicerKind` in UserDefaults).
+2. Install: finds the app by bundle id or in `/Applications` and `~/Applications`, or the
+   user picks one (`slicerApp.<kind>`). *Download and install* reads
+   `api.github.com/repos/<repo>/releases/latest` (`prusa3d/PrusaSlicer`,
+   `SoftFever/OrcaSlicer`), downloads the macOS .dmg (universal, else arm64/x86_64),
+   mounts it with `hdiutil`, checks the app with `codesign --verify`, and copies it with
+   `ditto` to `/Applications` (or `~/Applications`). An existing copy goes to the Trash.
+3. Test: slices a 20 mm cube with the Standard preset and checks it has more than 10 layers.
+
+**Base profile.** `ender3v2_bltouch_dd_pla.ini` (bundled in the app) holds everything the
+panel doesn't show. Junction writes the panel's values into it:
+
+| Panel | PrusaSlicer keys | OrcaSlicer keys |
+|---|---|---|
+| Layer height (0.12, 0.16, 0.20, 0.28) | `layer_height` | `layer_height` |
+| Walls | `perimeters` | `wall_loops` |
+| Infill %, pattern | `fill_density`, `fill_pattern` | `sparse_infill_density`, `sparse_infill_pattern` |
+| Supports: none, from bed, everywhere | `support_material`, `support_material_buildplate_only`, organic style | `enable_support`, `support_on_build_plate_only`, `tree(auto)` |
+| Adhesion: none, skirt, brim | `skirts`, `brim_width` (5 mm) | `skirt_loops`, `brim_type`, `brim_width` |
+| Nozzle, bed °C | `temperature`, `bed_temperature`, first layer keeps the profile's offset (+5 °C nozzle) | `nozzle_temperature(_initial_layer)`, `*_plate_temp(_initial_layer)` |
+| Speed: gentle 0.7×, normal, fast 1.25× | print speeds in mm/s scaled | wall, infill, top, support, gap, bridge speeds |
+
+PrusaSlicer also gets `remaining_times = 1` (M73 hints) and `binary_gcode = 0`. It runs as
+`PrusaSlicer --export-gcode --load junction.ini --output <name>.gcode model1.stl …`.
+OrcaSlicer gets three JSON profiles that inherit its Creality Ender-3 V2 system profiles,
+with the BLTouch start G-code translated from the PrusaSlicer profile, and runs as
+`OrcaSlicer --slice 0 --arrange 1 --load-settings "machine.json;process.json"
+--load-filaments filament.json --outputdir out --export-3mf junction.gcode.3mf models…`;
+Junction takes `plate_1.gcode` from the folder or from the 3MF.
+
+**Slice window** (`slice`): models (STL binary/ASCII, OBJ, 3MF via `unzip` and the
+`3D/3dmodel.model` mesh with build transforms) are drawn on the 210 × 220 mm printable area
+in the filament colour; a model that doesn't fit (210 × 220 × 250 mm) turns red and
+blocks slicing. Rotate in 90° steps about each axis, scale 50–200 %, reset, remove. Each
+model is written as a binary STL standing on the bed, and the slicer arranges them.
+Presets: Standard (the profile), Fine 0.12, Draft 0.28, Strong (4 walls, 40 % gyroid);
+saved presets go to `~/Library/Application Support/Junction/Slicing/presets.json`. Output
+G-code goes to `…/Slicing/Output/<name>.gcode`; *Slice and add to queue* adds it with
+source "Junction" and a note listing the settings. Changing a model or setting clears the
+last result. Other windows hand models over with `SliceSession.shared.open(url, name:,
+source:)` or by posting `JunctionOpenModelForSlicing` with `url`, `name` and `source`.
 
 ## 7. Stored settings (UserDefaults)
 
 `lastPort`, `lastFilePath`, `autoConnect`, `watchFolderPath`, `printViewColors`,
-`filamentColor` (hex).
+`filamentColor` (hex), `slicerKind`, `slicerApp.prusa`, `slicerApp.orca`.
 
 The queue lives in `~/Library/Application Support/Junction/Queue/`: `queue.json` (the
 ordered items; written only by the app), `Files/` (a copy of each item's G-code) and
@@ -213,6 +269,13 @@ the app checks it every 2 s).
 | `PrinterQueue.swift` | Upload/stream/copy-to-card actions, SD byte mapping, 8.3 names |
 | `QueueView.swift` | Print Queue window, job banner, 3D preview |
 | `ClaudeSetupView.swift` | Connect to Claude setup, connection status |
+| `Slicing/SlicerEngine.swift` | Engine protocol, slicer kinds, process runner, chosen slicer and test |
+| `Slicing/PrusaSlicerEngine.swift`, `OrcaSlicerEngine.swift` | The two engines |
+| `Slicing/SlicerInstaller.swift` | Download, verify and install a slicer from GitHub |
+| `Slicing/SliceSettings.swift` | Panel settings, presets, base profile |
+| `Slicing/Mesh.swift` | STL/OBJ/3MF loading, transforms, binary STL writing |
+| `Slicing/SliceSession.swift`, `SliceView.swift`, `BedScene.swift` | Slice window |
+| `Slicing/SlicerSetupView.swift` | Settings › Slicer |
 | `JunctionMCP/main.swift` | `junction-mcp`, the MCP server for Claude |
 
 ## 9. Build and release
@@ -226,4 +289,4 @@ the app checks it every 2 s).
 
 ## 10. Non-goals (for now)
 
-Network access (the MCP server is local stdio only), firmware changes, other printers.
+Network access beyond downloading a slicer from GitHub when asked (the MCP server is local stdio only), firmware changes, other printers.

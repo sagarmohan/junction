@@ -12,6 +12,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         PrinterModel.shared.startUp()
         // Start watching for files Claude sends, even before the Queue window is opened.
         _ = PrintQueue.shared
+        // Listen for models handed over for slicing (e.g. from the model library).
+        _ = SliceSession.shared
     }
 
     // Keep watching the print from the menu bar after the window is closed.
@@ -42,6 +44,7 @@ struct JunctionApp: App {
                 ControlMenuButton()
                 OpenConsoleButton(withShortcut: true)
                 QueueMenuButton()
+                SliceMenuButton()
             }
         }
 
@@ -61,6 +64,12 @@ struct JunctionApp: App {
             ClaudeSetupView()
         }
         .windowResizability(.contentSize)
+
+        Window("Slice", id: "slice") {
+            SliceView()
+                .frame(minWidth: 900, minHeight: 600)
+        }
+        .windowResizability(.contentMinSize)
 
         Window("Print Queue", id: "queue") {
             QueueView()

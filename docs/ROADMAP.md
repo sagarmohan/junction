@@ -6,8 +6,6 @@ What's planned, roughly in order. Shipped items move to the release notes.
 
 - **Model Library.** Browse and download models from MakerWorld and Printables inside
   Junction.
-- **Slicing.** Pick OrcaSlicer or PrusaSlicer in a guided setup, and Junction slices STLs
-  with it and adds the result to the queue.
 
 ## Proposed for 0.6.0
 
@@ -32,6 +30,9 @@ What's planned, roughly in order. Shipped items move to the release notes.
 - **Queue, round two.** Print the next item after the bed is cleared (with a
   confirmation), park the nozzle when a USB print is paused, and faster uploads where the
   firmware has binary file transfer.
+- **Slicing, round two.** Drag models around the bed, lay a model flat on a chosen face,
+  free rotation, per-model settings, and a filament picker that sets temperatures and
+  the print view's colour.
 - **Claude, round two.** Claude reads the queue's status and print history in the same
   chat.
 - **iPhone and Apple Watch apps.** Native companions showing progress, layer,

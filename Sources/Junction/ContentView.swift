@@ -385,6 +385,8 @@ struct ContentView: View {
             Button { openWindow(id: "control") } label: { Label("Control", systemImage: "slider.horizontal.3") }
                 .disabled(printer.connection != .connected)
                 .help("Home, move, heat, extrude, tune and level (⌘K)")
+            Button { openWindow(id: "slice") } label: { Label("Slice", systemImage: "square.stack.3d.up") }
+                .help("Slice an STL, 3MF or OBJ model and add it to the queue (⇧⌘S)")
             Button { openWindow(id: "queue") } label: { Label("Queue", systemImage: "list.number") }
                 .help("Prints waiting to go (⌘J)")
             Button { openWindow(id: "console") } label: { Label("Console", systemImage: "terminal") }
