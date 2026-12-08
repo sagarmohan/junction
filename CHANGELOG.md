@@ -22,6 +22,11 @@ the release workflow copies that section into the GitHub Release notes.
   (Help menu, ⌘?) explains each in full, including when to upload to the printer's card,
   when to stream over USB and when to use a card in the Mac. Hide or bring back tips in
   Settings › Appearance.
+- **User Guide.** A full guide to Junction for new users: connecting, the four ways to
+  print, the queue, Simulate, slicing, the Marketplace, Connecting Claude, History, the
+  power-off check, Settings, shortcuts and troubleshooting. Read it in About › User guide
+  or Help › Junction User Guide. The Junction Guide (⌘?) gained topics for the
+  Marketplace, Claude and the power check, and links to the full guide.
 - **Launch screen** with the icon and the tagline "Simplifying 3D printing for the masses".
   It fades after a moment or with a click, and can be turned off in Settings › Appearance.
 

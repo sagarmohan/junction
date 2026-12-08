@@ -51,7 +51,10 @@ dependencies, no bloat.
   with user-visible changes.
 - Docs shown in the About window (bundled by `make-app.sh`): `CHANGELOG.md` (every
   user-visible change), `docs/SPEC.md` (update with every feature change),
-  `docs/ROADMAP.md` (future features; move shipped items out), `docs/STORY.md` (why the
+  `docs/ROADMAP.md` (future features; move shipped items out), `docs/USER-GUIDE.md`
+  (the public user guide, one `##` section per feature; with every build, update the
+  sections for anything a user sees that changed, add a section for a new feature, and bump
+  its "Last updated" line; keep the ⌘? topics in `Guide.swift` in step), `docs/STORY.md` (why the
   app exists, for the public: first person in Sagar's voice, no personal details such as
   his Mac, home setup or accounts, no build-process history; refresh every 10 builds or
   with each major feature, and update its "Last updated" line. Build number = `git rev-list --count HEAD`. Story last refreshed at

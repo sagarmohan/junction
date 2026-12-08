@@ -2,9 +2,10 @@ import SwiftUI
 import AppKit
 
 /// Built-in guidance: short cards that explain a feature the first time you meet it, and a
-/// Guide window (Help → Junction Guide, or the ? buttons) that keeps every topic.
+/// Guide window (Help → Junction Guide, or the ? buttons) that keeps every topic. The full
+/// User Guide (docs/USER-GUIDE.md) is shown in About and Help → Junction User Guide.
 enum GuideTopic: String, CaseIterable, Identifiable {
-    case gettingStarted, printMethods, queue, simulate, history, sdCard, slicing
+    case gettingStarted, printMethods, queue, simulate, history, sdCard, slicing, marketplace, claude, power
 
     var id: String { rawValue }
 
@@ -17,6 +18,9 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .history: return "Print history and the done folder"
         case .sdCard: return "The SD card list"
         case .slicing: return "Slicing a model"
+        case .marketplace: return "The Model Marketplace"
+        case .claude: return "Connecting Claude"
+        case .power: return "Printer power looks off"
         }
     }
 
@@ -29,6 +33,9 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .history: return "clock.arrow.circlepath"
         case .sdCard: return "sdcard"
         case .slicing: return "square.stack.3d.up"
+        case .marketplace: return "bag"
+        case .claude: return "sparkles"
+        case .power: return "powerplug"
         }
     }
 
@@ -49,6 +56,12 @@ enum GuideTopic: String, CaseIterable, Identifiable {
             return "These are the files on the printer's card. Right-click one to print it. Files Junction printed are deleted from the card when they finish."
         case .slicing:
             return "Drop in an STL, 3MF or OBJ, pick a preset, and Slice turns it into G-code for the Ender and adds it to the queue."
+        case .marketplace:
+            return "Browse MakerWorld and Printables inside Junction. Downloaded models open in Slice, and G-code goes to Up next."
+        case .claude:
+            return "Connect Claude so it can add G-code to your queue. Claude can never start a print; only you can."
+        case .power:
+            return "If a heater doesn't warm within 40 seconds, the printer is probably on USB power only. Junction turns the heaters off and stops the job."
         }
     }
 
@@ -108,6 +121,29 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("Add models", "Open Slice (⇧⌘S) and drop in STL, 3MF or OBJ files, or press Open in Slice on a Marketplace download."),
                 .step("Settings", "Pick a preset (Standard, Fine, Draft, Strong) and adjust layer height, walls, infill, supports, adhesion, temperatures and speed. Save your own presets."),
                 .step("Slice", "Slice and add to queue puts the G-code in Up next, ready to print."),
+                .text("OrcaSlicer must be opened once before Junction can use it: in its setup choose Creality › Ender-3 V2, then quit it. PrusaSlicer needs no extra step."),
+            ]
+        case .marketplace:
+            return [
+                .text("The Marketplace (⇧⌘L) shows MakerWorld and Printables in Junction's own browser. Sign-ins are remembered. Junction never browses or downloads on its own; it keeps only the files you download."),
+                .step("Download", "Use the site's own download button, or its Open in Bambu Studio or PrusaSlicer link. Junction unpacks zips and finds the models."),
+                .step("Use it", "Open in Slice sends STL, 3MF and OBJ models to Slice. Add to Up Next puts G-code in the queue."),
+                .step("Keep track", "Star pages with ☆ to keep them under Favorites. The sidebar lists your last 30 downloads."),
+            ]
+        case .claude:
+            return [
+                .text("Claude can add G-code to the queue, list it and remove items. It can never start a print or control the printer. Open Junction › Connect to Claude…"),
+                .step("1. Junction's Claude tools", "Junction checks its built-in connector works. Nothing to do."),
+                .step("2. Claude Desktop", "Press Connect, then restart Claude when asked."),
+                .step("3. Claude Code (optional)", "Only for people who use Claude Code in Terminal. If it isn't installed, this step shows a dash and you can skip it."),
+                .text("Then try asking Claude: “Add ~/Downloads/cube.gcode to my Junction print queue.”"),
+            ]
+        case .power:
+            return [
+                .text("The printer's board can run on USB power alone with the power switch off. It still answers, but it can't heat."),
+                .step("What Junction does", "When a heater should be warming and hasn't risen within 40 seconds, Junction shows a red banner and a notification, turns the heaters off and stops the job. The print is recorded as failed in History."),
+                .step("What to do", "Turn the printer on and start again. The banner clears when a heater warms or when you dismiss it."),
+                .text("Junction can only notice this while a heater has a target, so it can't tell whether an idle printer is on."),
             ]
         }
     }
@@ -210,12 +246,21 @@ final class GuideWindow {
 /// Help → Junction Guide: every topic in one place.
 struct GuideView: View {
     @State private var state = GuideWindow.shared
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         @Bindable var state = state
         NavigationSplitView {
             List(GuideTopic.allCases, selection: $state.topic) { t in
                 Label(t.title, systemImage: t.systemImage).tag(t)
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button { AboutWindow.open(.userGuide, openWindow) } label: {
+                    Label("Full User Guide", systemImage: "book")
+                }
+                .buttonStyle(.link)
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 220)
         } detail: {
@@ -268,5 +313,6 @@ struct GuideMenuButton: View {
     var body: some View {
         Button("Junction Guide") { GuideWindow.open(.gettingStarted, openWindow) }
             .keyboardShortcut("?", modifiers: [.command])
+        Button("Junction User Guide") { AboutWindow.open(.userGuide, openWindow) }
     }
 }

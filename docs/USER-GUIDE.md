@@ -1,0 +1,333 @@
+# Junction User Guide
+
+Junction is a Mac app for the Creality Ender 3 V2. It connects over the printer's USB
+cable, shows what the printer is doing, keeps a queue of prints, and can send prints to
+the printer. This guide covers everything in Junction 0.6. For short help on one topic,
+press ⌘? or any ? button in the app.
+
+_Last updated for version 0.6.0, build 70._
+
+## Contents
+
+- Before you start
+- Connecting to the printer
+- Watching a print
+- The print queue
+- Four ways to print
+- Simulate
+- Slicing models
+- The Model Marketplace
+- Connecting Claude
+- Print History and the done folder
+- The power-off check
+- Printer Control and the Console
+- Settings
+- Keyboard shortcuts
+- Troubleshooting
+
+---
+
+## Before you start
+
+- **Mac:** macOS 14 Sonoma or later, Apple silicon or Intel.
+- **Printer:** a Creality Ender 3 V2 running Marlin firmware, connected with a USB cable.
+  Junction is set up for a BLTouch and a 220 × 220 mm bed.
+- **First launch:** builds aren't notarised yet, so macOS may block the first launch. Open
+  System Settings › Privacy & Security and press **Open Anyway** next to Junction.
+
+Junction never heats, moves or starts anything on its own. Every action that does asks
+you first, and movement is locked while a print is running.
+
+## Connecting to the printer
+
+1. Plug the printer into the Mac with its USB cable and turn the printer on.
+2. Open the connection row at the bottom of the sidebar.
+3. Pick the printer's port. It is named `usbserial-…`. Press the rescan arrow if the
+   list is empty.
+4. Press **Connect**. The row turns green and temperatures start to arrive.
+
+Connecting doesn't restart the printer, so it's safe to connect while a print is
+already running. Junction remembers the port, connects at launch, and reconnects by
+itself within a few seconds if the cable comes out. Turn that off in Settings › Printer.
+
+Only one app can use the port at a time. If Junction says "The port is in use by another
+app", quit the other app (for example a slicer or terminal that has the printer open).
+
+## Watching a print
+
+Start a print from the printer's own screen or from Junction, and the main window shows:
+
+- a progress ring with the percent done,
+- the current layer and total layers,
+- time left, the finish time, the start time and time elapsed,
+- filament used so far,
+- **Pace**, how fast the print is running against the slicer's estimate,
+- nozzle and bed temperatures, tinted from blue (cold) to red (hot). Click a temperature
+  tile for a 15-minute chart.
+- a 3D view of the print. Printed layers are solid, the rest a faint ghost, and a red dot
+  marks the nozzle. Drag to orbit, scroll to zoom, and use the layer slider to look
+  inside.
+
+For layers and times, Junction needs the same G-code file the printer is running. Prints
+sent from Junction load it automatically. For prints started from the printer's screen,
+open the file with **Open G-code** (or drop it on the window), or set a sliced-files
+folder in Settings and Junction finds the file whose size matches. If the sizes don't
+match, Junction says so and shows only the printer's own progress.
+
+The **Now printing** card in the sidebar has **Pause**, **Resume** and **Stop**. Stop
+always asks first.
+
+Closing the window keeps Junction running in the menu bar, where its icon shows the
+percent and time left. Click it for layer, finish time and temperatures. Junction also
+sends a notification when a print finishes or stops, when the connection drops mid-print,
+and when the printer reports an error.
+
+## The print queue
+
+**Up next** in the sidebar, and the Print Queue window (⌘J), hold prints waiting to go.
+The top item is next.
+
+- **Add prints** by dragging .gcode files onto the main window or the Queue window, by
+  pressing +, by slicing a model with Slice, by downloading G-code from the Marketplace,
+  or by asking Claude.
+- **Reorder** by dragging. **Rename** by editing the title. Add a note if you like.
+- **Remove** with right-click › Remove, the trash button or the Delete key.
+- **Print** by selecting an item and pressing Print, or right-click it. Junction asks
+  which way to print (see Four ways to print) and confirms before anything starts.
+
+Each item shows its layers, the slicer's time, filament, where it came from and a 3D
+preview. The printer must be connected and idle to print.
+
+When a print from the queue finishes, it leaves Up next and its G-code moves to the done
+folder. Print History can put it back in the queue.
+
+## Four ways to print
+
+| Method | Best for | Mac needed during the print? |
+|---|---|---|
+| Upload to SD and print | Almost everything (the default) | No, once it has started |
+| Upload to SD only | Printing later from the printer | No |
+| Print over USB | Short prints and quick tests | Yes, awake and connected |
+| SD card in a Mac card reader | Very large files | No |
+
+### Upload to SD and print (recommended)
+
+Junction copies the file onto the printer's SD card over USB, then starts it from the
+card. The copy is slow, a few KB a second, so a large file can take several minutes; the
+banner shows the speed and time left. Once the print starts it runs from the card, so it
+carries on if the Mac sleeps, restarts or the cable comes out. Junction gives files on the
+card short names (for example `CABLECLI.GCO`) because the printer needs them.
+
+### Upload to SD only
+
+The same copy, without starting the print. The file then appears in the sidebar's
+**SD card** list, where you can right-click it and choose Print, or start it from the
+printer's screen. The confirmation for Upload to SD and print also offers this option.
+
+### Print over USB (streaming)
+
+Junction sends the G-code line by line as the printer works, with checksums and automatic
+resends, and keeps the Mac awake until it ends. It starts at once with no upload wait,
+but the Mac must stay on and connected for the whole print: a sleep, crash or loose cable
+stops it. Stopping a USB print turns the heaters off, lifts the nozzle and turns the
+motors off. Find it under **More** in the Queue window.
+
+### SD card in a Mac card reader
+
+If the printer's SD card is in a card reader on the Mac, choose **Copy to an SD card in
+the Mac** under More. Junction copies the file at full speed and ejects the card. Put the
+card back in the printer and start the print from the printer's screen. Junction still
+follows it over USB and loads the right file by itself.
+
+### The SD card list
+
+The sidebar's SD card section lists the G-code on the printer's card (press the arrow to
+refresh). Hidden system files that a Mac or PC leaves on the card aren't shown. When a
+print that Junction started or uploaded finishes, Junction deletes that file from the
+card so it doesn't fill up. Stopped or failed prints are kept, and files you start from
+the printer's own screen are never deleted. Turn this off in Settings › Printer.
+
+## Simulate
+
+Simulate plays a G-code file back on screen at 60×, 300× or 1000× without a printer.
+Use it to check the layers, the time and the 3D view before you print.
+
+1. Load a file with Open G-code, by dropping it on the window, or by choosing a queue item.
+2. Press **Simulate** in the toolbar, or pick a speed from its menu.
+3. Press **Stop Simulation** whenever you like.
+
+Nothing is sent to the printer, temperatures are made up, and simulations aren't
+recorded in History. While a real print is running the button reads "Printer in use".
+If the printer is connected, Junction steps away from it during the simulation and
+reconnects afterwards. Set the default speed in Settings › Simulation.
+
+## Slicing models
+
+Junction doesn't include a slicer. It drives a free slicer that you install, through its
+command line, and adds the result to the queue.
+
+### Set up a slicer (once)
+
+Open Settings › Slicer and follow the three steps:
+
+1. **Choose** PrusaSlicer (recommended) or OrcaSlicer.
+2. **Install.** Junction finds an installed copy, or press **Download and install** to get
+   the latest release from the slicer's official GitHub page. It checks the app's
+   signature before copying it to Applications.
+3. **Test.** Junction slices a 20 mm cube to make sure everything works.
+
+**OrcaSlicer must be opened once first.** OrcaSlicer sets up its printer profiles the first
+time it runs. Press **Open OrcaSlicer**, choose Creality › Ender-3 V2 in its setup, then
+quit it and come back. Until then the test and slicing won't work. PrusaSlicer needs no
+extra step.
+
+### Slice a model
+
+1. Open **Slice** (⇧⌘S) and drop in STL, 3MF or OBJ files, or press **Open in Slice** on a
+   Marketplace download.
+2. Turn or scale the models if needed. A model that doesn't fit the bed turns red.
+3. Pick a preset: **Standard** (0.2 mm), **Fine** (0.12 mm), **Draft** (0.28 mm) or
+   **Strong** (4 walls, 40% gyroid infill). Adjust layer height, walls, infill, supports,
+   adhesion, temperatures and speed, and save your own presets.
+4. Press **Slice and add to queue**. The G-code lands in Up next, ready to print.
+
+If slicing fails, Junction shows the slicer's own message; **Show slicer output** has the
+full log.
+
+## The Model Marketplace
+
+The Marketplace (⇧⌘L, or Marketplace in the sidebar) opens MakerWorld and Printables
+inside Junction. Each site keeps its own page and history, and sign-ins are remembered.
+Type a web address, or words to search the current site, in the address field.
+
+Download a model with the site's own button (including "Open in Bambu Studio" or "Open in
+PrusaSlicer" links). Junction keeps the file, unpacks zips, and shows a card:
+
+- **Open in Slice** for STL, 3MF and OBJ models,
+- **Add to Up Next** for G-code.
+
+Star a page with ☆ to keep it under Favorites. The sidebar also lists your last 30
+downloads. Settings › Marketplace can open downloaded models in Slice straight away.
+
+Junction never browses or downloads on its own; it only keeps files you download. Respect
+each site's terms and each model's licence. Google sign-in may refuse to work inside an
+app; signing in with email or Apple works.
+
+## Connecting Claude
+
+Junction can let Claude, Anthropic's AI assistant, add G-code to your print queue. Claude
+can add files, list the queue and remove items. **Claude can never start a print or
+control the printer.** Only you can.
+
+Open **Junction › Connect to Claude…** (also in Settings › Claude and the Queue window).
+The window shows three steps:
+
+1. **Junction's Claude tools.** Junction checks its built-in connector works. Nothing to do.
+2. **Claude Desktop.** If the Claude app is installed, press **Connect**. Junction adds
+   itself to Claude's settings (keeping a backup of the old file), then offers to restart
+   Claude so it notices.
+3. **Claude Code (optional).** Only for people who use Claude Code, Anthropic's
+   command-line tool. If it's installed, press **Connect**; if not, this step shows a dash
+   and you can ignore it. Claude Desktop alone is enough.
+
+Once connected, try asking Claude: "Add ~/Downloads/cube.gcode to my Junction print
+queue." The file appears in Up next marked as coming from Claude, and you decide when to
+print it.
+
+## Print History and the done folder
+
+**History** (⌘Y) lists every print that finished, stopped or failed while Junction was
+connected: when it started, how long it took against the slicer's estimate, how much
+filament it used, and whether it ran from the SD card or over USB. Search it, see totals,
+and select a print to:
+
+- **Print Again**, which puts its G-code back in Up next (it never starts by itself),
+- **Show in Finder**,
+- **Remove** it from History.
+
+A start time marked ≈ is estimated, because Junction connected after the print began.
+
+When a queue print finishes, its G-code moves to the **done folder** and leaves Up next.
+Choose the folder, or turn this off, in Settings › Print queue.
+
+## The power-off check
+
+The Ender 3 V2's control board can run on USB power alone. With the printer's power switch
+off, it still answers Junction but can't heat. Junction watches for this: when a heater
+is asked to warm and hasn't risen within 40 seconds, Junction shows a red **Printer power
+looks off** banner and a notification, turns the heaters off, and stops the job (a USB
+print is cancelled, and an SD print waiting to heat is aborted). The print is recorded as
+failed in History.
+
+Turn the printer on and start again. The banner clears once a heater warms, when you
+dismiss it, or when you disconnect. Junction also warns when the printer itself reports
+"Heating failed", "Printer halted" or "MINTEMP".
+
+Junction can only spot this while a heater has a target, so it can't tell whether an
+idle printer is switched on.
+
+## Printer Control and the Console
+
+**Control** (⌘K) is for hands-on jobs:
+
+- **Motion:** home, jog the axes, turn the motors off.
+- **Temperature and fan:** set nozzle (up to 260 °C) and bed (up to 100 °C), fan speed.
+- **Extruder:** extrude and retract (the nozzle must be at least 180 °C).
+- **Filament change** and **live tuning** of speed, flow and Z offset during a print.
+- **SD printing:** list, start, pause, resume and stop SD prints.
+- **Leveling:** home and probe the bed with the BLTouch, show the bed mesh, save settings.
+
+Movement, extruding, leveling and starting prints are locked while a job is active.
+Risky actions ask for confirmation.
+
+The **Console** (⇧⌘K) shows everything sent to and received from the printer. You can type
+commands at the `>` prompt; read-only ones go straight away, anything else asks first.
+Firmware info, settings and bed mesh reports open in a sheet with a Copy button.
+
+## Settings
+
+Open Junction › Settings… (⌘,).
+
+| Section | What it does |
+|---|---|
+| Printer | Connect at launch and reconnect automatically. Delete files from the SD card after they print. |
+| Matching G-code | The sliced-files folder Junction searches for the file the printer is running. |
+| Print queue | Show the queue folder. Move finished prints to the done folder, and choose that folder. |
+| Claude | Connection status and **Set Up…** for Connect to Claude. |
+| Slicer | Choose, install and test PrusaSlicer or OrcaSlicer. |
+| Marketplace | Open downloaded models in Slice straight away. |
+| Appearance | Show the launch screen. Show tips, and **Show All Tips Again**. |
+| Simulation | Default Simulate speed: 60×, 300× or 1000×. |
+
+The print view's colour is set in the 3D view itself: **Filament** draws the model in
+one colour (green by default, or pick your own, or tick **From G-code** to use the
+colour the slicer wrote), and **Line type** colours walls, infill and supports separately.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| ⌘J | Print Queue |
+| ⌘K | Printer Control |
+| ⇧⌘K | Console |
+| ⌘Y | Print History |
+| ⇧⌘S | Slice |
+| ⇧⌘L | Model Marketplace |
+| ⌘, | Settings |
+| ⌘? | Junction Guide (short help) |
+
+## Troubleshooting
+
+- **No printer in the port list.** Check the cable carries data (some charge-only cables
+  don't), try another USB port, and press rescan.
+- **"The port is in use by another app".** Quit any slicer or terminal that has the
+  printer open.
+- **Layers and time are blank.** Load the same G-code the printer is running, or set a
+  sliced-files folder in Settings.
+- **"Printer power looks off".** Turn the printer's power switch on; USB alone can't heat.
+- **The upload is slow.** That's the printer's USB speed. For big files, use an SD card
+  in a Mac card reader.
+- **OrcaSlicer test fails.** Open OrcaSlicer once, add Creality › Ender-3 V2, quit it,
+  then test again.
+- **Claude doesn't see Junction.** Restart the Claude app after connecting, and press
+  **Check again** in Connect to Claude.

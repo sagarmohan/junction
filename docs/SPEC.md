@@ -152,7 +152,12 @@ time and the 3D view still work.
   temperatures. Closing the window keeps Junction running there.
 - **Notifications:** print finished, stopped early, connection lost mid-print, printer
   error. The same alert isn't repeated within a minute. Not sent for simulations.
-- **About window:** release notes, the story, this spec and future features.
+- **About window:** release notes, the User Guide, the story, this spec and future
+  features. `AboutWindow.open(_:_:)` opens it at a section.
+- **User Guide:** `docs/USER-GUIDE.md`, bundled and shown in About › User guide and by
+  Help → Junction User Guide (and "Full User Guide" in the Guide window). One `##`
+  section per feature, written for the public. Updated with every build that changes
+  something a user sees, and its "Last updated" line bumped.
 - **Main window layout:** native sidebar (Print: Now printing card with progress and
   Pause/Resume/Stop or Print for the selection; Up next = queue; Marketplace; SD card = its own
   scroll area 5 rows tall, hiding system files (TRASHE~1, SPOTLI~1, FSEVEN~1, SYSTEM~1,
@@ -175,7 +180,8 @@ time and the 3D view still work.
   (`doneFolderPath`, default `~/Library/Application Support/Junction/Done/`) as
   `<name>.gcode` and the item leaves the queue (`moveFinishedToDone`, default on).
 - **Guidance:** `Guide.swift`. Topics: getting started, which way to print, managing the
-  queue, Simulate, history and the done folder, the SD card list, slicing. `TipCard`
+  queue, Simulate, history and the done folder, the SD card list, slicing, the
+  Marketplace, connecting Claude, printer power. `TipCard`
   shows a topic's summary inline until dismissed (`tip.dismissed.<topic>`; all hidden by
   `tips.allHidden`); `GuideButton` (?) and Help → Junction Guide (⌘?) open the Guide
   window (`guide`) at a topic. Tips appear on the dashboard (getting started, or Simulate
@@ -368,7 +374,7 @@ the app checks it every 2 s).
   The version comes from `VERSION`; the build number is the git commit count.
 - GitHub Actions builds every push on macOS. "Run workflow" on the Release action builds
   `Junction-x.y.z.dmg` and publishes a GitHub Release with that version's changelog.
-- `CHANGELOG.md`, `docs/STORY.md`, `docs/SPEC.md` and `docs/ROADMAP.md` are bundled into
+- `CHANGELOG.md`, `docs/USER-GUIDE.md`, `docs/STORY.md`, `docs/SPEC.md` and `docs/ROADMAP.md` are bundled into
   the app and shown in About.
 
 ## 10. Non-goals (for now)

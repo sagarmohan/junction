@@ -1,11 +1,12 @@
 import SwiftUI
 import AppKit
 
-/// The About window: release notes, the story, the spec and future features, read from
+/// The About window: release notes, the user guide, the story, the spec and future features, read from
 /// Markdown files bundled into the app.
 struct AboutView: View {
     enum Section: String, CaseIterable, Identifiable {
         case releaseNotes = "Release notes"
+        case userGuide = "User guide"
         case story = "The story"
         case spec = "Spec"
         case future = "Future features"
@@ -15,6 +16,7 @@ struct AboutView: View {
         var resource: String {
             switch self {
             case .releaseNotes: return "CHANGELOG"
+            case .userGuide: return "USER-GUIDE"
             case .story: return "STORY"
             case .spec: return "SPEC"
             case .future: return "ROADMAP"
@@ -22,15 +24,17 @@ struct AboutView: View {
         }
     }
 
-    @State private var section: Section = .releaseNotes
+    @State private var state = AboutWindow.shared
 
     var body: some View {
-        VStack(spacing: 0) {
+        @Bindable var state = state
+        let section = state.section
+        return VStack(spacing: 0) {
             header
                 .padding(.horizontal, 24)
                 .padding(.top, 20)
                 .padding(.bottom, 14)
-            Picker("Section", selection: $section) {
+            Picker("Section", selection: $state.section) {
                 ForEach(Section.allCases) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
@@ -78,15 +82,26 @@ struct AboutView: View {
     }
 }
 
+/// Which About section is showing, so the Help menu can open About at the User Guide.
+@MainActor
+@Observable
+final class AboutWindow {
+    static let shared = AboutWindow()
+    var section: AboutView.Section = .releaseNotes
+
+    static func open(_ section: AboutView.Section, _ openWindow: OpenWindowAction) {
+        shared.section = section
+        openWindow(id: "about")
+        NSApp.activate(ignoringOtherApps: true)
+    }
+}
+
 /// Opens the About window from the app menu.
 struct AboutMenuButton: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("About Junction") {
-            openWindow(id: "about")
-            NSApp.activate(ignoringOtherApps: true)
-        }
+        Button("About Junction") { AboutWindow.open(.releaseNotes, openWindow) }
     }
 }
 
