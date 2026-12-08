@@ -4,10 +4,10 @@ What's planned, roughly in order. Shipped items move to the release notes.
 
 ## In progress for 0.5.0
 
-- **Model Library.** Browse and download models from MakerWorld and Printables inside
+- **Model Marketplace.** Find and download models from MakerWorld and Printables inside
   Junction.
 
-## Proposed for 0.6.0
+## Planned for 0.6.0
 
 - **Print history.** Every print kept with its file, start and finish times, how long it
   took against the slicer's estimate, filament used and how it ended (finished, stopped,
