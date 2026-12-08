@@ -59,6 +59,7 @@ struct SettingsView: View {
                     }
                 }
             }
+            SlicerSetupSection()
             Section("Simulation") {
                 Picker("Default speed", selection: $simSpeed) {
                     Text("60×").tag(60.0)
