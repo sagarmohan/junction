@@ -77,6 +77,10 @@ dependencies, no bloat.
 - PrusaSlicer profile: `ender3v2_bltouch_dd_pla.ini` (PLA 210/205 °C, bed 60 °C, 0.2 mm
   layers, retraction 0.8 mm @ 35 mm/s with 0.2 mm Z-hop, start G-code heats the bed, then
   `G28`, `G29` with the nozzle at 150 °C). `remaining_times = 1` so files carry `M73` hints.
+- Built-in slicing (0.5.0, `Sources/Junction/Slicing/`): Junction drives a separately
+  installed PrusaSlicer (default) or OrcaSlicer through its CLI, behind `SlicerEngine`.
+  Never bundle a slicer in Junction.app (both are AGPL-3.0); Settings › Slicer downloads
+  the official release for the user instead. See docs/SPEC.md §6a.
 - Test file: 3DBenchy, 240 layers, about 1h51m, 13.06 g. Its G-code has no `M73` lines
   (sliced before that setting was on).
 

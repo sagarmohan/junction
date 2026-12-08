@@ -5,6 +5,20 @@ the release workflow copies that section into the GitHub Release notes.
 
 ## [0.5.0] - 2026-12-08
 
+### Added
+- **Slicing** (toolbar Slice button, Printer → Slice a Model…, ⇧⌘S). Drop in an STL, 3MF
+  or OBJ and it appears on the Ender 3 V2's bed. Rotate it in quarter turns, scale it,
+  or remove it, and add more models. A short settings panel covers layer height, walls,
+  infill and pattern, supports, skirt or brim, nozzle and bed temperatures and speed.
+  Presets (Standard, Fine, Draft, Strong) can be changed and saved under your own names.
+  **Slice and add to queue** puts the G-code straight into the Print Queue. Layers preview
+  shows the sliced result, with the time, filament and layer count. "More settings in
+  PrusaSlicer…" opens the models in the slicer itself.
+- **Settings › Slicer:** pick PrusaSlicer (recommended) or OrcaSlicer, let Junction
+  download the official release from GitHub and install it (or point it at one you
+  already have), then slice a test cube. Junction doesn't include a slicer; it runs the
+  one you install.
+
 ### Changed
 - **Redesigned main window** in the standard macOS style:
   - A native sidebar with **Print** at the top: a *Now printing* card (progress, layer,
