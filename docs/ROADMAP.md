@@ -7,6 +7,9 @@ What's planned, roughly in order. Shipped items move to the release notes.
 - **Print view follows the filament.** Read the slicer's filament colour from the G-code
   (`; filament_colour = #RRGGBB`) so the model shows in the real colour of the spool,
   then per-filament profiles.
+- **Scan the spool's barcode.** Scan the barcode or QR code on a filament spool (with
+  the Mac's camera or an iPhone via Continuity Camera) to look up its brand, material and
+  colour, so Junction knows what's loaded and colours the print view to match.
 - **House Agent events.** Optional MQTT messages for print started, progress, finished
   and failed, so the rest of the house can react.
 - **Faster big files.** Parse G-code and build the 3D view in the background, so large
