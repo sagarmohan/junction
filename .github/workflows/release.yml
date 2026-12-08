@@ -3,6 +3,7 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch: # "Run workflow" button: releases the version in the VERSION file
 
 permissions:
   contents: write
@@ -13,14 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check tag matches VERSION
+      - name: Work out version
         run: |
-          TAG="${GITHUB_REF_NAME#v}"
-          if [[ "$TAG" != "$(cat VERSION)" ]]; then
-            echo "Tag $GITHUB_REF_NAME doesn't match VERSION file ($(cat VERSION))" >&2
+          VERSION="$(cat VERSION)"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "${GITHUB_REF_NAME#v}" != "$VERSION" ]]; then
+            echo "Tag $GITHUB_REF_NAME doesn't match VERSION file ($VERSION)" >&2
             exit 1
           fi
-          echo "VERSION=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TAG=v$VERSION" >> "$GITHUB_ENV"
 
       - name: Build app
         run: ./make-app.sh --no-install
@@ -48,5 +50,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "build/Junction-${VERSION}.dmg" \
-            --title "Junction ${VERSION}" --notes-file notes.md
+          DMG="build/Junction-${VERSION}.dmg"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$DMG" --clobber
+            gh release edit "$TAG" --title "Junction ${VERSION}" --notes-file notes.md
+          else
+            gh release create "$TAG" "$DMG" --target "$GITHUB_SHA" \
+              --title "Junction ${VERSION}" --notes-file notes.md
+          fi

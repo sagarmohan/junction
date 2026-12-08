@@ -26,7 +26,7 @@ git pull                 # get the latest changes
 ## Releases
 
 Release notes live in `CHANGELOG.md`. To cut a release: bump `VERSION`, add a
-`## [x.y.z]` section to the changelog, commit, then tag and push `vx.y.z`. GitHub Actions
+`## [x.y.z]` section to the changelog, commit, then in GitHub go to Actions → Release → **Run workflow** (or push a `vx.y.z` tag). GitHub Actions
 builds `Junction-x.y.z.dmg` and publishes a GitHub Release with that changelog section.
 The app is ad-hoc signed, not notarized, so the first launch needs System Settings →
 Privacy & Security → Open Anyway.

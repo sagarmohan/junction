@@ -12,7 +12,7 @@ the release workflow copies that section into the GitHub Release notes.
 
 ### Added
 - Private GitHub repo with a macOS build check on every push.
-- Release workflow: tagging `vX.Y.Z` builds a `Junction-X.Y.Z.dmg` installer and
+- Release workflow: running it from the Actions tab (or tagging `vX.Y.Z`) builds a `Junction-X.Y.Z.dmg` installer and
   publishes a GitHub Release with these notes.
 
 ## [0.1.0] - 2026-12-08
