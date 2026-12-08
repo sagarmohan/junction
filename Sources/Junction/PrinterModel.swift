@@ -73,6 +73,8 @@ final class PrinterModel {
     var position: (x: Double, y: Double, z: Double)?
     var homedAxes: Set<String> = []
     var babystepTotal: Double = 0
+    /// The printer's reply to M115: FIRMWARE_NAME line and Cap: lines.
+    var firmwareReport: [String] = []
     @ObservationIgnored private var collectingFiles: [SDFile]?
 
     // Printing from the queue (see PrinterQueue.swift)
@@ -345,6 +347,13 @@ final class PrinterModel {
             appendConsole(line)
         }
 
+        // Firmware info (M115)
+        if line.hasPrefix("FIRMWARE_NAME:") {
+            firmwareReport = [line]
+        } else if line.hasPrefix("Cap:"), !firmwareReport.isEmpty {
+            firmwareReport.append(line)
+        }
+
         // SD card file list (M20)
         if line.hasPrefix("Begin file list") { collectingFiles = []; return }
         if line.hasPrefix("End file list") {
@@ -501,7 +510,7 @@ final class PrinterModel {
 
     private func appendConsole(_ line: String) {
         consoleLines.append(line)
-        if consoleLines.count > 300 { consoleLines.removeFirst(consoleLines.count - 300) }
+        if consoleLines.count > 1000 { consoleLines.removeFirst(consoleLines.count - 1000) }
     }
 
     // MARK: - G-code file

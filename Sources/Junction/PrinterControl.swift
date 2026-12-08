@@ -207,6 +207,7 @@ extension PrinterModel {
 
     func firmwareInfo() {
         guard canControl else { return }
+        firmwareReport = []
         send("M115")
     }
 

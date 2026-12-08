@@ -15,6 +15,7 @@ struct ControlPanelView: View {
     @State private var speedPercent = 100
     @State private var flowPercent = 100
     @State private var pending: PendingAction?
+    @State private var showFirmware = false
 
     struct PendingAction: Identifiable {
         let id = UUID()
@@ -48,6 +49,7 @@ struct ControlPanelView: View {
         }
         .frame(minWidth: 860, minHeight: 640)
         .disabled(!printer.canControl)
+        .sheet(isPresented: $showFirmware) { FirmwareSheet() }
         .confirmationDialog(pending?.title ?? "",
                             isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
                             presenting: pending) { p in
@@ -303,7 +305,10 @@ struct ControlPanelView: View {
                         button: "Save settings", destructive: true) { printer.saveSettings() }
                 }
                 .disabled(!printer.canMove)
-                Button("Firmware info") { printer.firmwareInfo() }
+                Button("Firmware info") {
+                    printer.firmwareInfo()
+                    showFirmware = true
+                }
                 Button("Show settings") { printer.reportSettings() }
             }
         }
@@ -338,5 +343,39 @@ struct ControlMenuButton: View {
         } else {
             button
         }
+    }
+}
+
+/// The printer's M115 reply, ready to copy.
+struct FirmwareSheet: View {
+    @Environment(PrinterModel.self) private var printer
+    @Environment(\.dismiss) private var dismiss
+
+    private var text: String { printer.firmwareReport.joined(separator: "\n") }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Firmware info").font(.title3.weight(.semibold))
+            ScrollView {
+                Text(printer.firmwareReport.isEmpty ? "Waiting for the printer…" : text)
+                    .font(.system(size: 11, design: .monospaced))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+            }
+            .frame(minHeight: 240)
+            .padding(8)
+            .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 6))
+            HStack {
+                Spacer()
+                Button("Copy") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(text, forType: .string)
+                }
+                .disabled(printer.firmwareReport.isEmpty)
+                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(20)
+        .frame(width: 560, height: 380)
     }
 }
