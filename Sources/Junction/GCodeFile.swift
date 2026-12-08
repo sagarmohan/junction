@@ -232,6 +232,9 @@ struct Toolpath {
     private(set) var minX = Float.greatestFiniteMagnitude, maxX = -Float.greatestFiniteMagnitude
     private(set) var minY = Float.greatestFiniteMagnitude, maxY = -Float.greatestFiniteMagnitude
     private(set) var maxZ: Float = 0
+    // Bounds of everything, including the purge line before the first layer.
+    private var allMinX = Float.greatestFiniteMagnitude, allMaxX = -Float.greatestFiniteMagnitude
+    private var allMinY = Float.greatestFiniteMagnitude, allMaxY = -Float.greatestFiniteMagnitude
 
     var segmentCount: Int { byteOffsets.count }
     var isEmpty: Bool { byteOffsets.isEmpty }
@@ -240,6 +243,9 @@ struct Toolpath {
         while layerStarts.count <= layer { layerStarts.append(byteOffsets.count) }
         points.append(contentsOf: [Float(a.0), Float(a.1), Float(a.2), Float(b.0), Float(b.1), Float(b.2)])
         byteOffsets.append(byte)
+        allMinX = min(allMinX, Float(a.0), Float(b.0)); allMaxX = max(allMaxX, Float(a.0), Float(b.0))
+        allMinY = min(allMinY, Float(a.1), Float(b.1)); allMaxY = max(allMaxY, Float(a.1), Float(b.1))
+        guard layer >= 1 else { return } // min/max X/Y/Z frame the model, not the purge line
         minX = min(minX, Float(a.0), Float(b.0)); maxX = max(maxX, Float(a.0), Float(b.0))
         minY = min(minY, Float(a.1), Float(b.1)); maxY = max(maxY, Float(a.1), Float(b.1))
         maxZ = max(maxZ, Float(b.2))
@@ -247,7 +253,12 @@ struct Toolpath {
 
     mutating func finish(layerCount: Int) {
         while layerStarts.count <= layerCount + 1 { layerStarts.append(byteOffsets.count) }
-        if isEmpty { minX = 0; maxX = 0; minY = 0; maxY = 0 }
+        if isEmpty {
+            minX = 0; maxX = 0; minY = 0; maxY = 0
+        } else if minX > maxX {
+            // No layer markers: frame everything.
+            minX = allMinX; maxX = allMaxX; minY = allMinY; maxY = allMaxY
+        }
     }
 
     func segments(inLayer layer: Int) -> Range<Int> {

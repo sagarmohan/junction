@@ -96,6 +96,7 @@ final class PrinterModel {
     @ObservationIgnored private var reconnectTimer: Timer?
     @ObservationIgnored private var watchStart: (date: Date, byte: Int)?
     @ObservationIgnored private var didStartUp = false
+    @ObservationIgnored private var resumeAfterSimulation = false
 
     private init() {
         refreshPorts()
@@ -152,6 +153,8 @@ final class PrinterModel {
         guard let mm = filamentUsedMM, let perMM = file?.filamentGramsPerMM else { return nil }
         return mm * perMM
     }
+
+    var isPrintingOnPrinter: Bool { connection == .connected && isPrinting }
 
     var isConnectedOrTrying: Bool {
         switch connection {
@@ -214,6 +217,7 @@ final class PrinterModel {
 
     /// User-initiated disconnect: also stops any automatic reconnect.
     func disconnect() {
+        resumeAfterSimulation = false
         stopReconnecting()
         stopSimulation()
         closePort()
@@ -381,7 +385,7 @@ final class PrinterModel {
         if byte >= total && !finished { markFinished() }
     }
 
-    private func markFinished() {
+    private func markFinished(notify: Bool = true) {
         guard !finished else { return }
         finished = true
         isPrinting = false
@@ -394,7 +398,7 @@ final class PrinterModel {
         } else {
             totalPrintSeconds = nil
         }
-        printerEvent(.finished)
+        if notify { printerEvent(.finished) }
     }
 
     // MARK: - Events (notifications hook in here)
@@ -477,7 +481,11 @@ final class PrinterModel {
     /// Plays the loaded file back at `speed`× real time using the slicer's own timing.
     func startSimulation(speed: Double = 60) {
         guard let file, let total = file.estimatedTotalSeconds, total > 0 else { return }
+        guard !(connection == .connected && isPrinting) else { return } // never while a real print runs
+        let wasConnected = connection == .connected
         disconnect()
+        // Reconnect to the printer when the simulation ends.
+        resumeAfterSimulation = wasConnected
         connection = .simulating
         sdTotal = file.totalBytes
         sdByte = 0
@@ -503,20 +511,49 @@ final class PrinterModel {
                 self.tempHistory.append(TempSample(time: Date(), nozzle: self.nozzleTemp!, bed: self.bedTemp!))
                 if self.tempHistory.count > 450 { self.tempHistory.removeFirst() }
                 if byte >= file.totalBytes {
-                    self.stopSimulation()
+                    self.simTimer?.invalidate()
+                    self.simTimer = nil
+                    self.connection = .disconnected
                     // Report the slicer's time, not the sped-up wall time.
                     self.watchStart = nil
-                    self.markFinished()
-                    self.connection = .disconnected
+                    self.markFinished(notify: false)
+                    if self.resumeAfterSimulation {
+                        // Leave the finished state on screen briefly, then go back to the printer.
+                        Task { @MainActor [weak self] in
+                            try? await Task.sleep(for: .seconds(10))
+                            guard let self, self.resumeAfterSimulation, self.connection == .disconnected else { return }
+                            self.resumeAfterSimulation = false
+                            self.clearJobState()
+                            self.connect()
+                        }
+                    }
                 }
             }
         }
     }
 
     func stopSimulation() {
+        let wasRunning = simTimer != nil
         simTimer?.invalidate()
         simTimer = nil
         if connection == .simulating { connection = .disconnected }
+        if wasRunning && resumeAfterSimulation {
+            resumeAfterSimulation = false
+            clearJobState()
+            connect()
+        }
+    }
+
+    /// Forgets the simulated job so the real printer's reports start from a clean slate.
+    private func clearJobState() {
+        sdByte = nil
+        sdTotal = nil
+        isPrinting = false
+        finished = false
+        finishedAt = nil
+        totalPrintSeconds = nil
+        watchStart = nil
+        tempHistory.removeAll()
     }
 
     /// Binary search over byte offsets for the point where the slicer's elapsed time reaches `slicerElapsed`.

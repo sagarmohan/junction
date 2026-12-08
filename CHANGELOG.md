@@ -3,6 +3,22 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [0.2.1] - 2026-12-08
+
+### Fixed
+- **Simulate print works while connected.** It was greyed out whenever the printer was
+  connected. Now it's only unavailable during a real print: the simulation pauses the
+  printer connection and reconnects when it ends or you stop it.
+- 3D view frames the model instead of the model plus the purge line, so it fills more of
+  the view.
+- Layer slider no longer draws a tick for every layer.
+
+### Changed
+- 3D view shades layers from dark (bottom) to light (top), with a subtle alternation, so
+  the shape reads better.
+- Stat tiles stretch to fill the window width.
+- Simulations don't post a "Print finished" notification.
+
 ## [0.2.0] - 2026-12-08
 
 ### Added

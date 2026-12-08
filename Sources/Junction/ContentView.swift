@@ -114,7 +114,14 @@ struct ContentView: View {
                         Button("Stop simulation") { printer.stopSimulation() }
                     } else {
                         Button("Simulate print") { printer.startSimulation(speed: simSpeed) }
-                            .disabled(printer.file?.estimatedTotalSeconds == nil || printer.isConnectedOrTrying)
+                            .disabled(printer.file?.estimatedTotalSeconds == nil || printer.isPrintingOnPrinter)
+                        if printer.isPrintingOnPrinter {
+                            Text("Not available while the printer is printing.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        } else if printer.connection == .connected {
+                            Text("Pauses the printer connection and reconnects when the simulation ends.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                     }
                 }
                 .padding(4)
@@ -334,7 +341,7 @@ struct StatTile: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
-        .frame(minWidth: 150, alignment: .leading)
+        .frame(minWidth: 150, maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
     }

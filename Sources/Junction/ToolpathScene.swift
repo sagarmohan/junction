@@ -27,6 +27,8 @@ final class ToolpathScene {
     }
 
     private let printedMaterial = ToolpathScene.material(.systemOrange, alpha: 1)
+    /// Printed colour per layer: darker at the bottom, alternating slightly so layers read as 3D.
+    private var layerMaterials: [SCNMaterial] = []
     private let remainingMaterial = ToolpathScene.material(.secondaryLabelColor, alpha: 0.18)
 
     init() {
@@ -60,10 +62,17 @@ final class ToolpathScene {
         center = ((path.minX + path.maxX) / 2, (path.minY + path.maxY) / 2)
 
         content.addChildNode(bedNode())
-        for layer in 0...max(layerCount, 0) {
+        let count = max(layerCount, 0)
+        layerMaterials = (0...count).map { layer in
+            let t = count > 0 ? CGFloat(layer) / CGFloat(count) : 1
+            let brightness = 0.55 + 0.4 * t + (layer % 2 == 0 ? 0.05 : -0.05)
+            let color = NSColor(hue: 0.075, saturation: 0.85, brightness: min(brightness, 1), alpha: 1)
+            return ToolpathScene.material(color, alpha: 1)
+        }
+        for layer in 0...count {
             let node = SCNNode()
             node.geometry = geometry(for: path.segments(inLayer: layer))
-            node.geometry?.materials = [printedMaterial]
+            node.geometry?.materials = [layerMaterials[layer]]
             content.addChildNode(node)
             layerNodes.append(node)
         }
@@ -74,9 +83,9 @@ final class ToolpathScene {
         let spanX = CGFloat(toolpath.maxX - toolpath.minX)
         let spanY = CGFloat(toolpath.maxY - toolpath.minY)
         let height = CGFloat(toolpath.maxZ)
-        let span = max(spanX, spanY, height, 60)
+        let span = max(spanX, spanY, height, 40)
         target = SCNVector3(0, height / 2, 0)
-        cameraNode.position = SCNVector3(0, height / 2 + span * 1.0, span * 1.9)
+        cameraNode.position = SCNVector3(0, height / 2 + span * 0.9, span * 1.6)
         cameraNode.look(at: target)
     }
 
@@ -95,12 +104,12 @@ final class ToolpathScene {
             guard layer <= maxLayer else { node.isHidden = true; continue }
             guard let currentLayer else {
                 node.isHidden = false
-                node.geometry?.materials = [printedMaterial]
+                node.geometry?.materials = [layerMaterials[layer]]
                 continue
             }
             if layer < currentLayer {
                 node.isHidden = false
-                node.geometry?.materials = [printedMaterial]
+                node.geometry?.materials = [layerMaterials[layer]]
             } else if layer > currentLayer {
                 node.isHidden = hideRemaining
                 node.geometry?.materials = [remainingMaterial]
@@ -114,7 +123,7 @@ final class ToolpathScene {
                 let range = toolpath.segments(inLayer: currentLayer)
                 let cut = min(max(printed, range.lowerBound), range.upperBound)
                 splitPrinted.geometry = geometry(for: range.lowerBound..<cut)
-                splitPrinted.geometry?.materials = [printedMaterial]
+                splitPrinted.geometry?.materials = [layerMaterials.indices.contains(currentLayer) ? layerMaterials[currentLayer] : printedMaterial]
                 splitRemaining.geometry = geometry(for: cut..<range.upperBound)
                 splitRemaining.geometry?.materials = [remainingMaterial]
             }
@@ -241,8 +250,8 @@ struct PrintPreviewCard: View {
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                     HStack(spacing: 12) {
                         Text("Layers").font(.caption).foregroundStyle(.secondary)
-                        Slider(value: $maxLayer, in: 0...Double(max(file.layerCount, 1)), step: 1)
-                        Text("\(Int(maxLayer)) / \(file.layerCount)")
+                        Slider(value: $maxLayer, in: 0...Double(max(file.layerCount, 1)))
+                        Text("\(Int(maxLayer.rounded())) / \(file.layerCount)")
                             .monospacedDigit().font(.callout)
                             .frame(width: 80, alignment: .trailing)
                         Toggle("Hide remaining", isOn: $hideRemaining)
@@ -282,7 +291,7 @@ struct PrintPreviewCard: View {
 
     private func refresh() {
         controller.update(byte: printer.fileMatchesPrint ? printer.sdByte : nil,
-                          maxLayer: Int(maxLayer),
+                          maxLayer: Int(maxLayer.rounded()),
                           hideRemaining: hideRemaining)
     }
 }
