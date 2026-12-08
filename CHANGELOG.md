@@ -25,6 +25,10 @@ the release workflow copies that section into the GitHub Release notes.
   It fades after a moment or with a click, and can be turned off in Settings › Appearance.
 
 ### Changed
+- **Junction keeps the printer's port to itself** while connected. Another app that tries
+  to open it gets "port busy" instead of quietly sharing the connection, which could
+  scramble a print Junction is sending. If another app already has the port, Junction
+  says so plainly.
 - **Temperature tiles warm up with the heat:** a cool blue wash at room temperature turns
   amber, orange and then red as the nozzle or bed reaches printing temperature. The
   temperature chart has the same scale behind it.

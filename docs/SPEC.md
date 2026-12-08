@@ -33,6 +33,10 @@ when Sagar presses a button and confirms.
 
 ## 4. Printer communication
 
+The port is opened `O_RDWR | O_NOCTTY | O_NONBLOCK`, then claimed with `ioctl(TIOCEXCL)`
+so no other process can open it while Junction is connected; an open that fails with
+`EBUSY` shows "The port is in use by another app…".
+
 **Commands Junction sends** (all read-only, safe at any time):
 
 | Command | When | Purpose |
