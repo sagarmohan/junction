@@ -459,13 +459,14 @@ struct ContentView: View {
                                      value: (printer.finished ? printer.finishedAt : printer.finishTime)
                                         .map { $0.formatted(date: .omitted, time: .shortened) } ?? "—",
                                      systemImage: "flag.checkered")
-                            StatTile(title: printer.finished ? "Total time" : "Elapsed",
-                                     value: duration(printer.finished ? printer.totalPrintSeconds : printer.elapsedSeconds),
-                                     systemImage: "clock")
+                            StatTile(title: "Started at",
+                                     value: printer.startedAt.map { $0.formatted(date: .omitted, time: .shortened) } ?? "—",
+                                     systemImage: "clock",
+                                     detail: startedDetail)
                         }
                         GridRow {
-                            TemperatureTile(name: "Nozzle", current: printer.nozzleTemp, target: printer.nozzleTarget, color: .orange)
-                            TemperatureTile(name: "Bed", current: printer.bedTemp, target: printer.bedTarget, color: .blue)
+                            TemperatureTile(name: "Nozzle", current: printer.nozzleTemp, target: printer.nozzleTarget, hot: HeatColor.nozzleHot)
+                            TemperatureTile(name: "Bed", current: printer.bedTemp, target: printer.bedTarget, hot: HeatColor.bedHot)
                             StatTile(title: "Filament used", value: filamentUsedText, systemImage: "scribble.variable")
                             StatTile(title: "Pace vs. slicer", value: paceText, systemImage: "speedometer")
                         }
@@ -506,6 +507,14 @@ struct ContentView: View {
         return text
     }
 
+    /// "1h 12m ago" while printing, "took 1h 51m" when done; "about" when the start was worked out.
+    private var startedDetail: String? {
+        let secs = printer.finished ? printer.totalPrintSeconds : printer.elapsedSeconds
+        guard let secs else { return nil }
+        let approx = printer.measuredStart == nil ? "about " : ""
+        return printer.finished ? "took \(approx)\(duration(secs))" : "\(approx)\(duration(secs)) ago"
+    }
+
     private var paceText: String {
         // Pace needs a matching file and some real progress to compare against.
         guard printer.connection == .connected, printer.isPrinting, printer.snapshot != nil else { return "—" }
@@ -521,8 +530,11 @@ struct TemperatureTile: View {
     let name: String
     let current: Double?
     let target: Double?
-    let color: Color
+    /// The temperature that counts as fully hot for this heater (red).
+    let hot: Double
     @State private var showChart = false
+
+    private var heat: Double { HeatColor.fraction(current, hot: hot) }
 
     var body: some View {
         Button { showChart.toggle() } label: {
@@ -532,7 +544,8 @@ struct TemperatureTile: View {
                     .foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(current.map { String(format: "%.1f°", $0) } ?? "—")
-                        .font(.title3.weight(.semibold)).monospacedDigit().foregroundStyle(color)
+                        .font(.title3.weight(.semibold)).monospacedDigit()
+                        .foregroundStyle(current == nil ? Color.secondary : HeatColor.color(heat))
                     if let target, target > 0 {
                         Text(String(format: "/ %.0f°", target)).font(.callout).foregroundStyle(.secondary).monospacedDigit()
                     }
@@ -543,6 +556,10 @@ struct TemperatureTile: View {
             .frame(minWidth: 130, maxWidth: .infinity, alignment: .leading)
             .padding(12)
             .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+            .background(HeatColor.tileGradient(current == nil ? nil : heat), in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(HeatColor.color(heat).opacity(current == nil ? 0 : 0.35), lineWidth: 1))
+            .animation(.easeInOut(duration: 0.8), value: heat)
             .contentShape(RoundedRectangle(cornerRadius: 10))
         }
         .buttonStyle(.plain)
@@ -557,6 +574,11 @@ struct TemperatureTile: View {
                         .foregroundStyle(.blue)
                 }
                 .chartYScale(domain: 0...260)
+                .chartPlotStyle { plot in
+                    plot.background(
+                        LinearGradient(stops: HeatColor.stops.map { .init(color: $0.color.opacity(0.18), location: $0.at) },
+                                       startPoint: .bottom, endPoint: .top))
+                }
                 .frame(width: 420, height: 180)
                 HStack(spacing: 14) {
                     Label("Nozzle", systemImage: "circle.fill").foregroundStyle(.orange)
@@ -605,6 +627,7 @@ struct StatTile: View {
     let title: String
     let value: String
     let systemImage: String
+    var detail: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -616,6 +639,9 @@ struct StatTile: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+            if let detail {
+                Text(detail).font(.caption).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+            }
         }
         .frame(minWidth: 130, maxWidth: .infinity, alignment: .leading)
         .padding(12)
@@ -623,3 +649,48 @@ struct StatTile: View {
     }
 }
 
+
+
+/// Colours that warm with temperature: cool blue near room temperature, through amber
+/// and orange, to red when the heater is fully hot.
+enum HeatColor {
+    static let ambient = 25.0
+    static let nozzleHot = 220.0
+    static let bedHot = 65.0
+
+    static let stops: [(at: Double, color: Color)] = [
+        (0.0, Color(red: 0.27, green: 0.55, blue: 0.96)),
+        (0.3, Color(red: 0.40, green: 0.62, blue: 0.90)),
+        (0.55, Color(red: 1.00, green: 0.66, blue: 0.18)),
+        (0.8, Color(red: 1.00, green: 0.45, blue: 0.10)),
+        (1.0, Color(red: 0.93, green: 0.18, blue: 0.14)),
+    ]
+
+    static func fraction(_ temp: Double?, hot: Double) -> Double {
+        guard let temp else { return 0 }
+        return min(1, max(0, (temp - ambient) / (hot - ambient)))
+    }
+
+    static func color(_ f: Double) -> Color {
+        guard let upper = stops.firstIndex(where: { $0.at >= f }), upper > 0 else { return stops[0].color }
+        let a = stops[upper - 1], b = stops[upper]
+        let t = (f - a.at) / (b.at - a.at)
+        return mix(a.color, b.color, t)
+    }
+
+    /// A soft diagonal wash in the heat colour; plain when there's no reading.
+    static func tileGradient(_ f: Double?) -> LinearGradient {
+        guard let f else { return LinearGradient(colors: [.clear], startPoint: .top, endPoint: .bottom) }
+        let c = color(f)
+        return LinearGradient(colors: [c.opacity(0.10 + 0.30 * f), c.opacity(0.04 + 0.10 * f)],
+                              startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+
+    private static func mix(_ a: Color, _ b: Color, _ t: Double) -> Color {
+        let ca = NSColor(a).usingColorSpace(.sRGB) ?? .gray
+        let cb = NSColor(b).usingColorSpace(.sRGB) ?? .gray
+        return Color(red: ca.redComponent + (cb.redComponent - ca.redComponent) * t,
+                     green: ca.greenComponent + (cb.greenComponent - ca.greenComponent) * t,
+                     blue: ca.blueComponent + (cb.blueComponent - ca.blueComponent) * t)
+    }
+}

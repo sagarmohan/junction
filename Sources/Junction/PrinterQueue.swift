@@ -92,6 +92,7 @@ extension PrinterModel {
             self.queueJobEnded(job, phase: phase, url: url)
         }
         hostJob = job
+        currentQueueItemID = item.id
         appendConsoleNote(mode == .stream
             ? "Printing \(item.name) over USB (\(prepared.commands.count.formatted()) lines)"
             : "Uploading \(item.name) to the SD card as \(PrintQueue.sdName(of: mode) ?? "")")
@@ -110,10 +111,12 @@ extension PrinterModel {
             // which this firmware has), then heaters and fan off, lift clear, motors off.
             writeRaw("M410")
             for c in ["M104 S0", "M140 S0", "M107", "G91", "G1 Z10 F600", "G90", "M84"] { send(c) }
+            recordHistory(.stopped)
             clearJobState()
             appendConsoleNote("USB print stopped")
             onEvent?(.stopped)
         case (.stream, .failed(let reason)):
+            recordHistory(.failed, note: reason)
             isPrinting = false
             appendConsoleNote("USB print failed: \(reason)")
             onEvent?(.error("USB print stopped: \(reason)"))
@@ -169,12 +172,14 @@ extension PrinterModel {
         if let item = queue.itemUploaded(sdBytes: total) {
             let url = queue.url(of: item)
             guard let prepared = try? PreparedGCode.load(url: url), prepared.sdBytes == total else { return false }
+            currentQueueItemID = item.id
             sdMap = SDByteMap(sdTotal: total, prepared: prepared)
             loadFile(url)
             fileWasAutoMatched = file != nil
             return file != nil
         }
         if let item = queue.item(bytes: total) {
+            currentQueueItemID = item.id
             loadFile(queue.url(of: item))
             fileWasAutoMatched = file != nil
             return file != nil

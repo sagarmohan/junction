@@ -188,6 +188,7 @@ extension PrinterModel {
     func startPrint(_ file: SDFile) {
         guard canMove else { return }
         clearJobState()
+        currentQueueItemID = nil
         junctionSDJob = file.size.map { (file.name, $0) }
         send("M23 \(file.name)")
         send("M24")
@@ -228,6 +229,7 @@ extension PrinterModel {
         guard canControl, jobActive else { return }
         send("M524")
         junctionSDJob = nil
+        recordHistory(.stopped)
         clearJobState()
     }
 

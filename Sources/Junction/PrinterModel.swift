@@ -66,6 +66,11 @@ final class PrinterModel {
     /// The SD card file Junction itself started (from the sidebar or an upload), so it can
     /// be deleted from the card once it finishes. `bytes` must match the printer's job size.
     var junctionSDJob: (name: String, bytes: Int)?
+    /// When the current print started, if Junction saw it start (otherwise estimated).
+    var measuredStart: Date?
+    /// The queue item being printed, so it can move to the done folder when it finishes.
+    var currentQueueItemID: UUID?
+    @ObservationIgnored private var historyLogged = false
     /// How long the finished print took (measured if we watched it from the start, else estimated).
     var totalPrintSeconds: Double?
     var lastPrinterLine = ""
@@ -171,6 +176,13 @@ final class PrinterModel {
     var elapsedSeconds: Double? {
         guard let file, let total = file.estimatedTotalSeconds, let rem = snapshot?.slicerRemainingSeconds else { return nil }
         return max(0, total - rem) * speedFactor
+    }
+
+    /// When the print started: seen by Junction, or worked back from the elapsed time.
+    var startedAt: Date? {
+        if let measuredStart { return measuredStart }
+        if finished, let end = finishedAt, let total = totalPrintSeconds { return end.addingTimeInterval(-total) }
+        return elapsedSeconds.map { Date().addingTimeInterval(-$0) }
     }
 
     var finishTime: Date? {
@@ -416,7 +428,11 @@ final class PrinterModel {
             if hostJob?.isActive == true { return } // streaming, not an SD print
             if isPrinting {
                 isPrinting = false
-                if !finished { junctionSDJob = nil; printerEvent(.stopped) }
+                if !finished {
+                    junctionSDJob = nil
+                    recordHistory(.stopped)
+                    printerEvent(.stopped)
+                }
             }
         } else if line.contains("Done printing file") {
             if let t = sdTotal { sdByte = t }
@@ -465,8 +481,13 @@ final class PrinterModel {
             finishedAt = nil
             totalPrintSeconds = nil
             watchStart = nil
+            measuredStart = nil
+            historyLogged = false
         }
-        if watchStart == nil { watchStart = (Date(), byte) }
+        if watchStart == nil {
+            watchStart = (Date(), byte)
+            if total > 0, Double(byte) / Double(total) < 0.02 { measuredStart = Date() }
+        }
         sdByte = byte
         sdTotal = total
         if file?.totalBytes != total { autoMatchFile() }
@@ -488,8 +509,48 @@ final class PrinterModel {
         } else {
             totalPrintSeconds = nil
         }
-        if notify { printerEvent(.finished) }
+        if notify {
+            recordHistory(.finished)
+            printerEvent(.finished)
+        }
         deleteFinishedSDFileIfWanted()
+    }
+
+    // MARK: - History
+
+    /// Adds the print that just ended to the history (once per print, never for a
+    /// simulation). A finished queue print also moves to the done folder.
+    func recordHistory(_ outcome: PrintRecord.Outcome, note: String? = nil) {
+        guard !historyLogged, connection != .simulating, let total = sdTotal, total > 0 else { return }
+        historyLogged = true
+        let now = Date()
+        let matched = file != nil && fileMatchesPrint ? file : nil
+        let queueItem = currentQueueItemID.flatMap { id in PrintQueue.shared.items.first { $0.id == id } }
+        let name = matched?.name.replacingOccurrences(of: ".gcode", with: "")
+            ?? queueItem?.name ?? junctionSDJob?.name ?? "Print from the SD card"
+        var record = PrintRecord(
+            id: UUID(), name: name,
+            startedAt: startedAt ?? now, endedAt: now, startMeasured: measuredStart != nil,
+            outcome: outcome,
+            method: hostJob?.mode == .stream ? "USB" : "SD card",
+            progress: outcome == .finished ? 1 : (progress ?? 0),
+            layersDone: matched != nil ? snapshot.map { max($0.layer, 0) } : nil,
+            layers: matched?.layerCount,
+            estimatedSeconds: matched?.estimatedTotalSeconds,
+            filamentG: matched != nil ? filamentUsedG : nil,
+            filamentMM: matched != nil ? filamentUsedMM : nil,
+            gcodePath: matched?.url.path ?? queueItem.map { PrintQueue.shared.url(of: $0).path },
+            note: note)
+        if outcome == .finished, let item = queueItem,
+           UserDefaults.standard.object(forKey: "moveFinishedToDone") as? Bool ?? true,
+           let moved = PrintHistory.moveToDone(item) {
+            record.gcodePath = moved.path
+            if file?.url == PrintQueue.shared.url(of: item) {
+                UserDefaults.standard.set(moved.path, forKey: Keys.lastFile)
+            }
+        }
+        currentQueueItemID = nil
+        PrintHistory.shared.add(record)
     }
 
     // MARK: - Events (notifications hook in here)
@@ -640,6 +701,8 @@ final class PrinterModel {
 
     /// Forgets the simulated job so the real printer's reports start from a clean slate.
     func clearJobState() {
+        measuredStart = nil
+        historyLogged = false
         sdByte = nil
         sdTotal = nil
         isPrinting = false
