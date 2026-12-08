@@ -2,32 +2,63 @@
 
 What's planned, roughly in order. Shipped items move to the release notes.
 
-## Next
+## In progress for 0.5.0
 
+- **Model Marketplace.** Browse and download models from MakerWorld and Printables inside
+  Junction.
+- **Slicing.** Pick OrcaSlicer or PrusaSlicer in a guided setup, and Junction slices STLs
+  with it and adds the result to the queue.
+
+## Proposed for 0.6.0
+
+- **Print history.** Every print kept with its file, start and finish times, how long it
+  took against the slicer's estimate, filament used and how it ended (finished, stopped,
+  failed). Reprint from history in one click.
 - **Print view follows the filament.** Read the slicer's filament colour from the G-code
-  (`; filament_colour = #RRGGBB`) so the model shows in the real colour of the spool,
-  then per-filament profiles.
-- **Scan the spool's barcode.** Scan the barcode or QR code on a filament spool (with
-  the Mac's camera or an iPhone via Continuity Camera) to look up its brand, material and
-  colour, so Junction knows what's loaded and colours the print view to match.
-- **House Agent events.** Optional MQTT messages for print started, progress, finished
-  and failed, so the rest of the house can react.
+  (`; filament_colour = #RRGGBB`) so the model shows in the real colour of the spool.
+- **Watch from your phone.** A small page served on the home network (and optional push
+  notifications) showing progress, layer, temperatures and time left, read-only.
 - **Marketplace extras.** Show a model's print profile and licence on the download card,
   and remember which marketplace model each queued print came from.
 - **Faster big files.** Parse G-code and build the 3D view in the background, so large
   files open as quickly as the Benchy (about 4–5 s today).
 
-## v0.4 and later
+## Software, later
 
-- **Queue, round two.** Print the next item automatically after the bed is cleared
-  (with a confirmation), park the nozzle when a USB print is paused, and faster uploads
-  where the firmware has binary file transfer.
-- **Claude, round two.** Let Claude slice an STL with the PrusaSlicer profile and queue the
-  result, and read the queue's status in the same chat.
-- **Safety watchdog.** A small separate process with authority to cut power through a
-  smart plug if temperatures run away or the printer stops responding.
-- **Camera snapshots.** Pictures of the print from UniFi Protect via Scrypted, in the app
-  and in notifications.
-- **Calibration loops.** Guided e-steps, flow, temperature and retraction tests.
+- **Filament inventory.** Spools with brand, material, colour, weight left and cost.
+  Each print subtracts what it used. Pairs with spool scanning.
+- **Scan the spool's barcode.** Scan the barcode or QR code on a spool (Mac camera or an
+  iPhone via Continuity Camera) to look up brand, material and colour, so Junction knows
+  what's loaded and colours the print view to match.
 - **Per-filament profiles.** Temperatures, colours and costs per spool.
+- **Calibration wizards.** Guided PID tuning, e-steps, flow, first layer, temperature and
+  retraction tests. Each step that heats or moves asks first.
+- **Queue, round two.** Print the next item after the bed is cleared (with a
+  confirmation), park the nozzle when a USB print is paused, and faster uploads where the
+  firmware has binary file transfer.
+- **Claude, round two.** Claude reads the queue's status and print history in the same
+  chat.
+- **House Agent events.** Optional MQTT messages for print started, progress, finished
+  and failed, so the rest of the house can react.
 - **Signed and notarised builds**, so the first launch doesn't need "Open Anyway".
+
+## Needs new hardware
+
+- **Camera and timelapse.** Snapshots from UniFi Protect via Scrypted (or a USB webcam),
+  in the app and in notifications, and a timelapse of each print saved with its history.
+- **AI failure detection.** Watch the camera for spaghetti and detached prints, then
+  notify and offer to pause. Needs the camera first.
+- **Filament runout sensor.** Pause and notify when filament runs out. The printer's
+  firmware has runout support turned off, so this needs a sensor and a firmware flash.
+- **Safety watchdog with a smart plug.** A small separate process that can cut power if
+  temperatures run away or the printer stops responding, and that pauses safely after a
+  power cut.
+
+## Not planned
+
+- **Multi-colour (AMS-style) printing.** The Ender 3 V2 has one extruder; it would need
+  a hardware add-on that isn't worth it on this printer.
+- **Lidar first-layer scanning.** Needs hardware the Ender doesn't have; the BLTouch mesh
+  covers bed levelling.
+- **Bambu-class speeds.** Limited by the Ender's frame, motion system and firmware
+  (no input shaping in this Marlin build), not by Junction.
