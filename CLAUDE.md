@@ -1,0 +1,90 @@
+# Junction (formerly End Game)
+
+A lightweight native macOS companion app for Sagar's Creality Ender 3 V2. It shows live
+print progress, layer, time remaining, finish time, filament use and temperatures, and
+will grow into a full host for the printer. Keep it small: SwiftUI, no third-party
+dependencies, no bloat.
+
+## Hardware and environment
+
+- **Printer:** Creality Ender 3 V2, BLTouch, direct-drive hotend, Marlin firmware (exact
+  build and board version 4.2.2 vs 4.2.7 not yet confirmed; check before any firmware work).
+- **Connection:** USB (CH340) at 115200 baud, shows up as `/dev/cu.usbserial-1320`.
+  Confirmed: opening the port does **not** reset the board (STM32), so connecting
+  mid-print is safe.
+- **Host Mac:** "mohanmacbook", a MacBook Air M2 that is Sagar's always-on home server
+  (clamshell; runs Scrypted, a Time Machine server, and the House Agent MQTT collector).
+  Don't change system settings, power settings or services on this Mac. It has a history
+  of kernel panics (Oct 21–23), so nothing critical should depend on it staying up mid-print.
+- **Other printer:** Bambu Lab P1S (not part of this project).
+- **Current workflow:** prints are started from the printer's SD card. End Game watches
+  them over USB.
+
+## How v0.1 works
+
+- `SerialPort.swift`: POSIX termios serial, raw 8N1, line-based reads on a private queue.
+- `PrinterModel.swift` (`@Observable`, `@MainActor`): on connect it sends `M155 S2`
+  (temperature auto-report) and `M27 S3` (SD progress auto-report), and polls
+  `M105`/`M27` as a fallback. It parses `T:`/`B:` temperatures and
+  `SD printing byte X/Y`. It also has a simulate mode that plays a file back at 60–1000×.
+- `GCodeFile.swift`: parses the same .gcode that's on the SD card into per-line tables
+  (byte offset → layer, cumulative filament, slicer remaining time), so Marlin's byte
+  position maps exactly to progress. It uses `M73 R` hints when present. Otherwise it uses
+  a distance-over-feedrate motion-time model scaled to the slicer's total estimate. It
+  warns when the loaded file's size doesn't match the SD job's.
+- ETA: the slicer's remaining time × a pace factor (wall time vs. slicer time since
+  watching began, after more than 120 s of slicer time).
+- `ContentView.swift`: sidebar (port, job, simulate, console) and main area (progress
+  ring, stat tiles, temperature chart, placeholder for the 3D view).
+
+## Build
+
+- `swift build`, or `./make-app.sh` to build `build/Junction.app` (ad-hoc signed) and install it in
+  `/Applications`. `--no-install` skips the install. Code lives on the Mac in `~/Developer/Junction`.
+- CI: GitHub Actions builds on a macOS runner (`.github/workflows/build.yml`).
+- macOS 14+, swift-tools-version 5.9 (Swift 5 language mode).
+- Always build after changes and fix all errors and warnings before handing back.
+
+## Printer safety rules (for Claude)
+
+- **Safe any time, including mid-print:** `M105`, `M27`, `M27 S<n>`, `M155 S<n>`, `M115`, `M503`.
+- **Ask Sagar first** before anything that heats, moves, extrudes, homes, probes, starts
+  or stops a print, or changes settings (`G28`, `G29`, `M104`, `M140`, `M109`, `M190`,
+  `M303`, `G1`, `M24`, `M25`, `M500`, `M502`, `M851`, …). Never send these while a print
+  is running unless he asks.
+- Never flash firmware or write the printer's stored settings (EEPROM) without explicit approval.
+- A long-running process must own the serial port during host-driven prints. Never
+  reopen the port mid-print.
+
+## Slicing
+
+- PrusaSlicer profile: `ender3v2_bltouch_dd_pla.ini` (PLA 210/205 °C, bed 60 °C, 0.2 mm
+  layers, retraction 0.8 mm @ 35 mm/s with 0.2 mm Z-hop, start G-code heats the bed, then
+  `G28`, `G29` with the nozzle at 150 °C). `remaining_times = 1` so files carry `M73` hints.
+- Test file: 3DBenchy, 240 layers, about 1h51m, 13.06 g. Its G-code has no `M73` lines
+  (sliced before that setting was on).
+
+## Roadmap
+
+- **v0.2 (next):**
+  - 3D G-code view in SceneKit: extrusion segments by layer; printed layers solid,
+    remaining layers faint, current layer split at the current byte; nozzle marker;
+    orbit and zoom; layer slider; toggle to hide remaining layers.
+  - Auto-match the file: watch a folder of sliced files and pick the one whose size
+    equals the SD job's total bytes.
+  - Remember the last port and file between launches.
+  - Fix: "Pace vs. slicer" must show "—" when no file is loaded (it currently shows
+    "On estimate").
+  - A clear finished state with total time; automatic reconnect after unplug or
+    power-cycle; an app icon.
+- **v0.3:** menu bar icon (percent and time left), finish and failure notifications,
+  optional MQTT events to House Agent.
+- **v0.4+:** print over USB from the app (line numbers and checksums, resend handling,
+  `ok` flow control); a separate safety watchdog with power-cut authority (smart plug);
+  camera snapshots (UniFi Protect via Scrypted); calibration loops; per-filament profiles.
+
+## Design principles
+
+- Small and native. Prefer Apple frameworks (SwiftUI, Charts, SceneKit) over dependencies.
+- Keep the safety logic simple and separate from the clever parts.
+- Iterate in small, working versions.
