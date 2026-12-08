@@ -156,6 +156,14 @@ struct ContentView: View {
                 }
                 .help("The G-code Junction compares against the printer's progress")
                 .selectionDisabled()
+                if let loading = printer.loadingFileName {
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.small)
+                        Text("Reading \(loading)…").font(.caption).foregroundStyle(.secondary)
+                            .lineLimit(1).truncationMode(.middle)
+                    }
+                    .selectionDisabled()
+                }
                 if let err = printer.fileError {
                     Text(err).font(.caption).foregroundStyle(.red).selectionDisabled()
                 }

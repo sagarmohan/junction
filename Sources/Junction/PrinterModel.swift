@@ -97,6 +97,9 @@ final class PrinterModel {
     // Loaded G-code
     var file: GCodeFile?
     var fileError: String?
+    /// The file being read in the background, for a "Loading…" note.
+    var loadingFileName: String?
+    @ObservationIgnored private var loadingURL: URL?
     /// Folder of sliced files; the one whose size matches the SD job is loaded automatically.
     var watchFolder: URL? = UserDefaults.standard.string(forKey: Keys.watchFolder).map { URL(fileURLWithPath: $0, isDirectory: true) } {
         didSet {
@@ -612,22 +615,38 @@ final class PrinterModel {
         }
         // Several files of exactly the same size is unlikely; prefer the newest.
         guard let best = matches.max(by: { $0.1 < $1.1 }) else { return }
-        loadFile(best.0)
-        fileWasAutoMatched = true
+        loadFile(best.0) { [weak self] ok in self?.fileWasAutoMatched = ok }
     }
 
-    func loadFile(_ url: URL) {
+    /// Reads a G-code file in the background so the window stays responsive, then shows
+    /// it. `completion` gets whether it loaded. A file read recently comes from the cache.
+    func loadFile(_ url: URL, completion: ((Bool) -> Void)? = nil) {
+        if loadingURL == url { return }
+        loadingURL = url
+        loadingFileName = url.lastPathComponent
         let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        do {
-            file = try GCodeFile.load(url: url)
-            fileError = nil
-            fileWasAutoMatched = false
-            UserDefaults.standard.set(url.path, forKey: Keys.lastFile)
-            firstObservation = nil
-            speedFactor = 1
-        } catch {
-            fileError = error.localizedDescription
+        Task.detached(priority: .userInitiated) {
+            let result = Result { try GCodeFile.load(url: url) }
+            if scoped { url.stopAccessingSecurityScopedResource() }
+            await MainActor.run {
+                let model = PrinterModel.shared
+                guard model.loadingURL == url else { return } // a newer file was asked for
+                model.loadingURL = nil
+                model.loadingFileName = nil
+                switch result {
+                case .success(let parsed):
+                    model.file = parsed
+                    model.fileError = nil
+                    model.fileWasAutoMatched = false
+                    UserDefaults.standard.set(url.path, forKey: Keys.lastFile)
+                    model.firstObservation = nil
+                    model.speedFactor = 1
+                    completion?(true)
+                case .failure(let error):
+                    model.fileError = error.localizedDescription
+                    completion?(false)
+                }
+            }
         }
     }
 

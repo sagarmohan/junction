@@ -174,15 +174,13 @@ extension PrinterModel {
             guard let prepared = try? PreparedGCode.load(url: url), prepared.sdBytes == total else { return false }
             currentQueueItemID = item.id
             sdMap = SDByteMap(sdTotal: total, prepared: prepared)
-            loadFile(url)
-            fileWasAutoMatched = file != nil
-            return file != nil
+            loadFile(url) { [weak self] ok in self?.fileWasAutoMatched = ok }
+            return true
         }
         if let item = queue.item(bytes: total) {
             currentQueueItemID = item.id
-            loadFile(queue.url(of: item))
-            fileWasAutoMatched = file != nil
-            return file != nil
+            loadFile(queue.url(of: item)) { [weak self] ok in self?.fileWasAutoMatched = ok }
+            return true
         }
         return false
     }

@@ -248,26 +248,28 @@ final class ToolpathScene {
             let hw = toolpath.widths[i] / 2, hh = toolpath.heights[i] / 2
             let c = highlight ?? color(ofSegment: i, z: az)
 
-            for (ex, ey, ez) in [(ax, ay, az), (bx, by, bz)] {
-                let mz = ez - hh                        // the nozzle sits on top of the bead
-                // (printer x, y, z, normal x, y, z) for top, right, bottom, left
-                let ring: [(Float, Float, Float, Float, Float, Float)] = [
-                    (ex, ey, mz + hh, 0, 0, 1),
-                    (ex + sx * hw, ey + sy * hw, mz, sx, sy, 0),
-                    (ex, ey, mz - hh, 0, 0, -1),
-                    (ex - sx * hw, ey - sy * hw, mz, -sx, -sy, 0),
-                ]
-                for v in ring {
-                    // Printer → scene: x right, z up, y back.
-                    positions.append(contentsOf: [v.0 - cx, v.2, -(v.1 - cy)])
-                    normals.append(contentsOf: [v.3, v.5, -v.4])
-                    colors.append(contentsOf: [c.r, c.g, c.b])
-                }
+            // Two rings of four vertices (top, right, bottom, left), appended directly:
+            // no temporary arrays, which made big files slow to draw.
+            @inline(__always) func vertex(_ x: Float, _ y: Float, _ z: Float, _ nx: Float, _ ny: Float, _ nz: Float) {
+                // Printer → scene: x right, z up, y back.
+                positions.append(x - cx); positions.append(z); positions.append(-(y - cy))
+                normals.append(nx); normals.append(nz); normals.append(-ny)
+                colors.append(c.r); colors.append(c.g); colors.append(c.b)
             }
+            @inline(__always) func ring(_ ex: Float, _ ey: Float, _ ez: Float) {
+                let mz = ez - hh                        // the nozzle sits on top of the bead
+                vertex(ex, ey, mz + hh, 0, 0, 1)
+                vertex(ex + sx * hw, ey + sy * hw, mz, sx, sy, 0)
+                vertex(ex, ey, mz - hh, 0, 0, -1)
+                vertex(ex - sx * hw, ey - sy * hw, mz, -sx, -sy, 0)
+            }
+            ring(ax, ay, az)
+            ring(bx, by, bz)
             for j: UInt32 in 0..<4 {
                 let j2 = (j + 1) % 4
                 let a0 = k + j, a1 = k + j2, b0 = k + 4 + j, b1 = k + 4 + j2
-                indices.append(contentsOf: [a0, b0, b1, a0, b1, a1])
+                indices.append(a0); indices.append(b0); indices.append(b1)
+                indices.append(a0); indices.append(b1); indices.append(a1)
             }
             k += 8
         }
@@ -445,8 +447,13 @@ struct PrintPreviewCard: View {
                 .onChange(of: followGCode) { load(file) }
             } else {
                 VStack(spacing: 6) {
-                    Image(systemName: "cube.transparent").font(.largeTitle)
-                    Text(printer.file == nil ? "Load a .gcode file to see it in 3D" : "No extrusion moves found in this file")
+                    if printer.loadingFileName != nil {
+                        ProgressView().controlSize(.large)
+                    } else {
+                        Image(systemName: "cube.transparent").font(.largeTitle)
+                    }
+                    Text(printer.loadingFileName.map { "Reading \($0)…" }
+                         ?? (printer.file == nil ? "Load a .gcode file to see it in 3D" : "No extrusion moves found in this file"))
                         .font(.callout)
                 }
                 .foregroundStyle(.secondary)
