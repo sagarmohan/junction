@@ -3,7 +3,7 @@
 _Last updated: build 18, version 0.2.5 (8 December 2026). Refreshed every 10 builds or
 with each major feature._
 
-> **Draft.** Lines marked _[to confirm]_ are Claude's best guesses. Sagar will replace
+> **Draft.** The line marked _[to confirm]_ is Claude's best guess. Sagar will replace
 > them with the real story.
 
 ## The problem
@@ -34,16 +34,17 @@ up.
 ## Junction (v0.1.1 onwards)
 
 The project moved to Claude Code in December 2026 and was renamed **Junction**.
-_[to confirm: the meaning of the name; the working theory is cell junctions, the
-structures that connect neighbouring cells, here connecting the Mac and the printer]_
+The name comes from cell biology: cell junctions are the structures that connect
+neighbouring cells and let them pass signals between them, which is what the app does
+for the Mac and the printer.
 It got a private GitHub repository, a build check on a Mac runner for every change, a
 one-command build that installs into /Applications, a .dmg installer and release notes
 for every release.
 
 Version 0.2 filled in what a day of real use asked for: a 3D view of the print,
 automatically finding the right G-code file, a menu bar status, notifications for
-finished and failed prints, reconnecting by itself, and an icon (an orange junction
-mark on graphite). The print view went through several colour schemes before
+finished and failed prints, reconnecting by itself, and an icon: arrows diverging from a single stem, in an orange
+gradient on graphite. The print view went through several colour schemes before
 settling on the filament's own colour, starting with Bambu green.
 
 ## Where it's going
