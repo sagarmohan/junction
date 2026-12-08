@@ -69,7 +69,9 @@ final class MarketplaceBrowser: NSObject {
     func goHome() { load(site.home) }
     func goBack() { webView.goBack() }
     func goForward() { webView.goForward() }
-    func reload() { isLoading ? webView.stopLoading() : webView.reload() }
+    func reload() {
+        if isLoading { webView.stopLoading() } else { webView.reload() }
+    }
 
     func openInBrowser() {
         NSWorkspace.shared.open(url ?? site.home)

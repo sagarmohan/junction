@@ -78,8 +78,9 @@ final class Marketplace {
 
     static let downloadsDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("Junction/Marketplace/Downloads", isDirectory: true)
-    static let sliceExtensions: Set<String> = ["stl", "3mf", "obj"]
-    static let modelExtensions: Set<String> = sliceExtensions.union(PrintQueue.gcodeExtensions)
+    nonisolated static let sliceExtensions: Set<String> = ["stl", "3mf", "obj"]
+    /// Slicer models plus G-code (the same extensions as `PrintQueue.gcodeExtensions`).
+    nonisolated static let modelExtensions: Set<String> = ["stl", "3mf", "obj", "gcode", "gco", "g"]
     static let maxRecent = 30
 
     var site: MarketplaceSite = .makerWorld
@@ -184,7 +185,7 @@ final class Marketplace {
     func downloadFinished(_ name: String, at url: URL, site: MarketplaceSite, page: URL?) {
         if let i = inProgress.firstIndex(of: name) { inProgress.remove(at: i) }
         Task {
-            let (path, models) = await Self.unpack(url)
+            let (path, models) = await Task.detached { Self.unpack(url) }.value
             guard !models.isEmpty else {
                 lastError = "\(url.lastPathComponent) has no STL, 3MF, OBJ or G-code files in it. It's in the Marketplace downloads folder."
                 return
@@ -223,7 +224,7 @@ final class Marketplace {
 
     /// A zip is unpacked next to itself (with the system's `ditto`) and searched for model
     /// files. Anything else is returned as is when it's a model file.
-    nonisolated static func unpack(_ url: URL) async -> (URL, [URL]) {
+    nonisolated static func unpack(_ url: URL) -> (URL, [URL]) {
         let ext = url.pathExtension.lowercased()
         if modelExtensions.contains(ext) { return (url, [url]) }
         guard ext == "zip" else { return (url, []) }
