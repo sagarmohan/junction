@@ -13,6 +13,7 @@ enum ConnectionState: Equatable {
     case connecting
     case connected
     case simulating
+    case reconnecting(String)
     case failed(String)
 
     var label: String {
@@ -21,18 +22,34 @@ enum ConnectionState: Equatable {
         case .connecting: return "Connecting…"
         case .connected: return "Connected"
         case .simulating: return "Simulating"
+        case .reconnecting(let msg): return "\(msg). Reconnecting…"
         case .failed(let msg): return msg
         }
     }
 }
 
+private enum Keys {
+    static let lastPort = "lastPort"
+    static let lastFile = "lastFilePath"
+    static let autoConnect = "autoConnect"
+}
+
 @MainActor
 @Observable
 final class PrinterModel {
+    static let shared = PrinterModel()
+
     // Connection
     var ports: [String] = []
     var selectedPort: String?
     var connection: ConnectionState = .disconnected
+    /// Connect at launch to the last port, and reconnect after an unplug or power-cycle.
+    var autoConnect: Bool = UserDefaults.standard.object(forKey: Keys.autoConnect) as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(autoConnect, forKey: Keys.autoConnect)
+            if !autoConnect { stopReconnecting() }
+        }
+    }
 
     // Live printer state
     var nozzleTemp: Double?
@@ -44,6 +61,9 @@ final class PrinterModel {
     var sdTotal: Int?
     var isPrinting = false
     var finished = false
+    var finishedAt: Date?
+    /// How long the finished print took (measured if we watched it from the start, else estimated).
+    var totalPrintSeconds: Double?
     var lastPrinterLine = ""
     var consoleLines: [String] = []
 
@@ -60,9 +80,27 @@ final class PrinterModel {
     @ObservationIgnored private var simTimer: Timer?
     @ObservationIgnored private var lastTempUpdate = Date.distantPast
     @ObservationIgnored private var lastSDUpdate = Date.distantPast
+    @ObservationIgnored private var lastLineAt = Date.distantPast
+    @ObservationIgnored private var reconnectTimer: Timer?
+    @ObservationIgnored private var watchStart: (date: Date, byte: Int)?
+    @ObservationIgnored private var didStartUp = false
 
-    init() {
+    private init() {
         refreshPorts()
+    }
+
+    /// Called once at launch: reloads the last G-code file and reconnects to the last port.
+    func startUp() {
+        guard !didStartUp else { return }
+        didStartUp = true
+        if let path = UserDefaults.standard.string(forKey: Keys.lastFile),
+           FileManager.default.fileExists(atPath: path) {
+            loadFile(URL(fileURLWithPath: path))
+        }
+        if autoConnect, let last = UserDefaults.standard.string(forKey: Keys.lastPort), ports.contains(last) {
+            selectedPort = last
+            connect()
+        }
     }
 
     // MARK: - Derived values
@@ -103,18 +141,27 @@ final class PrinterModel {
         return mm * perMM
     }
 
+    var isConnectedOrTrying: Bool {
+        switch connection {
+        case .connected, .connecting, .reconnecting: return true
+        default: return false
+        }
+    }
+
     // MARK: - Connection
 
     func refreshPorts() {
         ports = SerialPort.availablePorts()
         if selectedPort == nil || !(ports.contains(selectedPort ?? "")) {
-            selectedPort = ports.first
+            let last = UserDefaults.standard.string(forKey: Keys.lastPort)
+            selectedPort = ports.first { $0 == last } ?? ports.first
         }
     }
 
     func connect() {
         guard let path = selectedPort else { return }
-        disconnect()
+        stopReconnecting()
+        closePort()
         connection = .connecting
         let p = SerialPort(path: path)
         p.onLine = { [weak self] line in
@@ -131,28 +178,41 @@ final class PrinterModel {
         }
         port = p
         connection = .connected
+        lastLineAt = Date()
+        UserDefaults.standard.set(path, forKey: Keys.lastPort)
         // Give the board a moment in case opening the port reset it, then ask
         // Marlin to report temperatures every 2 s and SD progress every 3 s.
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(2))
             guard let self, self.connection == .connected else { return }
-            self.send("M155 S2")
-            self.send("M27 S3")
-            self.send("M105")
-            self.send("M27")
+            self.requestAutoReports()
         }
         pollTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.pollIfQuiet() }
         }
     }
 
+    /// Asks Marlin to report temperatures every 2 s and SD progress every 3 s (read-only, safe mid-print).
+    private func requestAutoReports() {
+        send("M155 S2")
+        send("M27 S3")
+        send("M105")
+        send("M27")
+    }
+
+    /// User-initiated disconnect: also stops any automatic reconnect.
     func disconnect() {
+        stopReconnecting()
         stopSimulation()
+        closePort()
+        if connection != .disconnected { connection = .disconnected }
+    }
+
+    private func closePort() {
         pollTimer?.invalidate()
         pollTimer = nil
         port?.close()
         port = nil
-        if connection != .disconnected { connection = .disconnected }
     }
 
     func send(_ command: String) {
@@ -164,21 +224,78 @@ final class PrinterModel {
         pollTimer?.invalidate()
         pollTimer = nil
         port = nil
-        connection = .failed(reason)
+        if isPrinting && !finished {
+            printerEvent(.connectionLost(reason))
+        }
+        if autoConnect {
+            connection = .reconnecting(reason)
+            startReconnecting()
+        } else {
+            connection = .failed(reason)
+        }
+    }
+
+    // MARK: - Automatic reconnect
+
+    private func startReconnecting() {
+        reconnectTimer?.invalidate()
+        reconnectTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.tryReconnect() }
+        }
+    }
+
+    private func stopReconnecting() {
+        reconnectTimer?.invalidate()
+        reconnectTimer = nil
+    }
+
+    private func tryReconnect() {
+        guard case .reconnecting = connection else { stopReconnecting(); return }
+        ports = SerialPort.availablePorts()
+        let last = UserDefaults.standard.string(forKey: Keys.lastPort)
+        // Same port as before, or the only printer-like port if the name changed.
+        guard let path = ports.first(where: { $0 == last }) ?? (ports.count == 1 ? ports[0] : nil) else { return }
+        selectedPort = path
+        connect()
+        if connection != .connected {
+            // Port is there but not ready yet; keep trying.
+            if case .failed(let msg) = connection { connection = .reconnecting(msg) }
+            startReconnecting()
+        }
     }
 
     /// Fallback for firmware without auto-reporting.
     private func pollIfQuiet() {
         guard connection == .connected else { return }
-        if Date().timeIntervalSince(lastTempUpdate) > 6 { port?.send("M105") }
-        if Date().timeIntervalSince(lastSDUpdate) > 8 { port?.send("M27") }
+        let now = Date()
+        if now.timeIntervalSince(lastLineAt) > 20 {
+            // Board may have rebooted (power-cycle with USB still powered): re-arm auto-reports.
+            lastLineAt = now
+            requestAutoReports()
+            return
+        }
+        if now.timeIntervalSince(lastTempUpdate) > 6 { port?.send("M105") }
+        if now.timeIntervalSince(lastSDUpdate) > 8 { port?.send("M27") }
     }
 
     // MARK: - Marlin output parsing
 
     private func handle(line: String) {
         lastPrinterLine = line
+        lastLineAt = Date()
         appendConsole(line)
+
+        if line == "start" {
+            // Marlin just booted (reset or power-cycle): auto-report settings were lost.
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(2))
+                guard let self, self.connection == .connected else { return }
+                self.requestAutoReports()
+            }
+        }
+        if line.hasPrefix("Error:") || line.hasPrefix("!!") {
+            printerEvent(.error(line))
+        }
 
         if line.contains("T:") {
             parseTemperatures(line)
@@ -191,11 +308,13 @@ final class PrinterModel {
             }
         } else if line.contains("Not SD printing") {
             lastSDUpdate = Date()
-            if isPrinting { isPrinting = false }
+            if isPrinting {
+                isPrinting = false
+                if !finished { printerEvent(.stopped) }
+            }
         } else if line.contains("Done printing file") {
-            finished = true
-            isPrinting = false
             if let t = sdTotal { sdByte = t }
+            markFinished()
         }
     }
 
@@ -232,17 +351,53 @@ final class PrinterModel {
 
     private func updateSD(byte: Int, total: Int) {
         lastSDUpdate = Date()
-        if sdTotal != total {
+        if sdTotal != total || (finished && byte < total) {
             // New or different print: reset timing
             firstObservation = nil
             speedFactor = 1
             finished = false
+            finishedAt = nil
+            totalPrintSeconds = nil
+            watchStart = nil
         }
+        if watchStart == nil { watchStart = (Date(), byte) }
         sdByte = byte
         sdTotal = total
         isPrinting = byte < total
         updateSpeedFactor()
+        if byte >= total && !finished { markFinished() }
     }
+
+    private func markFinished() {
+        guard !finished else { return }
+        finished = true
+        isPrinting = false
+        finishedAt = Date()
+        if let start = watchStart, let total = sdTotal, total > 0, Double(start.byte) / Double(total) < 0.02 {
+            // Watched (nearly) from the start: measured time.
+            totalPrintSeconds = Date().timeIntervalSince(start.date)
+        } else if fileMatchesPrint, let est = file?.estimatedTotalSeconds {
+            totalPrintSeconds = est * speedFactor
+        } else {
+            totalPrintSeconds = nil
+        }
+        printerEvent(.finished)
+    }
+
+    // MARK: - Events (notifications hook in here)
+
+    enum PrinterEvent {
+        case finished
+        case stopped
+        case connectionLost(String)
+        case error(String)
+    }
+
+    private func printerEvent(_ event: PrinterEvent) {
+        onEvent?(event)
+    }
+
+    @ObservationIgnored var onEvent: ((PrinterEvent) -> Void)?
 
     /// Compares wall-clock time with the slicer's estimate since we started
     /// watching, so the ETA reflects how fast this printer actually runs.
@@ -273,6 +428,7 @@ final class PrinterModel {
         do {
             file = try GCodeFile.load(url: url)
             fileError = nil
+            UserDefaults.standard.set(url.path, forKey: Keys.lastFile)
             firstObservation = nil
             speedFactor = 1
         } catch {
@@ -290,6 +446,9 @@ final class PrinterModel {
         sdTotal = file.totalBytes
         sdByte = 0
         finished = false
+        finishedAt = nil
+        totalPrintSeconds = nil
+        watchStart = (Date(), 0)
         isPrinting = true
         firstObservation = nil
         speedFactor = 1
@@ -308,9 +467,10 @@ final class PrinterModel {
                 self.tempHistory.append(TempSample(time: Date(), nozzle: self.nozzleTemp!, bed: self.bedTemp!))
                 if self.tempHistory.count > 450 { self.tempHistory.removeFirst() }
                 if byte >= file.totalBytes {
-                    self.finished = true
-                    self.isPrinting = false
                     self.stopSimulation()
+                    // Report the slicer's time, not the sped-up wall time.
+                    self.watchStart = nil
+                    self.markFinished()
                     self.connection = .disconnected
                 }
             }

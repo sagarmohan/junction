@@ -52,7 +52,7 @@ struct ContentView: View {
                         Circle().fill(statusColor).frame(width: 8, height: 8)
                         Text(printer.connection.label).font(.callout).lineLimit(2)
                         Spacer()
-                        if printer.connection == .connected || printer.connection == .connecting {
+                        if printer.isConnectedOrTrying {
                             Button("Disconnect") { printer.disconnect() }
                         } else {
                             Button("Connect") { printer.connect() }
@@ -60,6 +60,9 @@ struct ContentView: View {
                                 .keyboardShortcut(.defaultAction)
                         }
                     }
+                    Toggle("Connect and reconnect automatically", isOn: $printer.autoConnect)
+                        .font(.caption)
+                        .toggleStyle(.checkbox)
                 }
                 .padding(4)
             } label: { Label("Printer", systemImage: "cable.connector") }
@@ -95,7 +98,7 @@ struct ContentView: View {
                         Button("Stop simulation") { printer.stopSimulation() }
                     } else {
                         Button("Simulate print") { printer.startSimulation(speed: simSpeed) }
-                            .disabled(printer.file?.estimatedTotalSeconds == nil || printer.connection == .connected)
+                            .disabled(printer.file?.estimatedTotalSeconds == nil || printer.isConnectedOrTrying)
                     }
                 }
                 .padding(4)
@@ -122,6 +125,11 @@ struct ContentView: View {
     private var main: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                if printer.finished {
+                    Label(finishedBanner, systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                        .font(.title3.weight(.semibold))
+                }
                 if !printer.fileMatchesPrint, let f = printer.file, let total = printer.sdTotal {
                     Label("The loaded file (\(f.totalBytes.formatted()) bytes) doesn't match the print on the SD card (\(total.formatted()) bytes). Load the same .gcode you copied to the card.",
                           systemImage: "exclamationmark.triangle.fill")
@@ -136,11 +144,15 @@ struct ContentView: View {
                     Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 14) {
                         GridRow {
                             StatTile(title: "Layer", value: layerText, systemImage: "square.stack.3d.up")
-                            StatTile(title: "Remaining", value: duration(printer.remainingSeconds), systemImage: "hourglass")
+                            StatTile(title: "Remaining", value: printer.finished ? "Done" : duration(printer.remainingSeconds), systemImage: "hourglass")
                         }
                         GridRow {
-                            StatTile(title: "Elapsed", value: duration(printer.elapsedSeconds), systemImage: "clock")
-                            StatTile(title: "Finishes at", value: printer.finishTime.map { $0.formatted(date: .omitted, time: .shortened) } ?? "—",
+                            StatTile(title: printer.finished ? "Total time" : "Elapsed",
+                                     value: duration(printer.finished ? printer.totalPrintSeconds : printer.elapsedSeconds),
+                                     systemImage: "clock")
+                            StatTile(title: printer.finished ? "Finished at" : "Finishes at",
+                                     value: (printer.finished ? printer.finishedAt : printer.finishTime)
+                                        .map { $0.formatted(date: .omitted, time: .shortened) } ?? "—",
                                      systemImage: "flag.checkered")
                         }
                         GridRow {
@@ -196,6 +208,7 @@ struct ContentView: View {
         case .connected: return .green
         case .connecting: return .yellow
         case .simulating: return .purple
+        case .reconnecting: return .orange
         case .failed: return .red
         case .disconnected: return .gray
         }
@@ -221,8 +234,16 @@ struct ContentView: View {
         return String(format: "%.2f / %.2f m", mm / 1000, file.totalFilamentMM / 1000)
     }
 
+    private var finishedBanner: String {
+        var text = "Print finished"
+        if let at = printer.finishedAt { text += " at \(at.formatted(date: .omitted, time: .shortened))" }
+        if let total = printer.totalPrintSeconds { text += " · took \(duration(total))" }
+        return text
+    }
+
     private var paceText: String {
-        guard printer.connection == .connected, printer.isPrinting else { return "—" }
+        // Pace needs a matching file and some real progress to compare against.
+        guard printer.connection == .connected, printer.isPrinting, printer.snapshot != nil else { return "—" }
         let f = printer.speedFactor
         if abs(f - 1) < 0.02 { return "On estimate" }
         return String(format: "%.0f%% %@", abs(f - 1) * 100, f > 1 ? "slower" : "faster")
