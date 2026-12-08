@@ -71,6 +71,13 @@ final class PrinterModel {
     /// The queue item being printed, so it can move to the done folder when it finishes.
     var currentQueueItemID: UUID?
     @ObservationIgnored private var historyLogged = false
+    /// Set when a heater was asked to heat but didn't warm up: the printer's mains power is
+    /// probably off and the board is running on USB power alone.
+    var powerWarning: String?
+    @ObservationIgnored private var heaterWatch: [String: (start: Date, startTemp: Double)] = [:]
+    /// How long a heater gets to warm up by `heaterMinRise` before Junction says power looks off.
+    static let heaterGrace: TimeInterval = 40
+    static let heaterMinRise = 2.0
     /// How long the finished print took (measured if we watched it from the start, else estimated).
     var totalPrintSeconds: Double?
     var lastPrinterLine = ""
@@ -270,6 +277,8 @@ final class PrinterModel {
     }
 
     private func closePort() {
+        heaterWatch = [:]
+        powerWarning = nil
         pollTimer?.invalidate()
         pollTimer = nil
         port?.close()
@@ -416,6 +425,9 @@ final class PrinterModel {
         if line.hasPrefix("Error:") || line.hasPrefix("!!") {
             printerEvent(.error(line))
         }
+        if line.contains("Heating failed") || line.contains("Printer halted") || line.contains("MINTEMP") {
+            powerWarning = "The printer stopped itself because a heater didn't warm up. Check that the printer's power switch is on, then switch it off and on again (or press its reset button) before printing."
+        }
 
         if line.contains("T:") {
             parseTemperatures(line)
@@ -453,10 +465,61 @@ final class PrinterModel {
             bedTarget = target
         }
         lastTempUpdate = Date()
+        checkHeaters()
         if let n = nozzleTemp, let b = bedTemp {
             tempHistory.append(TempSample(time: Date(), nozzle: n, bed: b))
             if tempHistory.count > 450 { tempHistory.removeFirst(tempHistory.count - 450) } // ~15 min at 2 s
         }
+    }
+
+    // MARK: - Power check
+
+    /// With the printer switched off, the board still runs on the USB cable's 5 V, so it
+    /// answers normally but its heaters can't warm. When a heater is set well above its
+    /// temperature and hasn't risen `heaterMinRise` °C within `heaterGrace` seconds, Junction
+    /// says the power looks off, turns the heaters off (so nothing heats unexpectedly when
+    /// power comes back) and stops any print that was waiting to heat.
+    private func checkHeaters(now: Date = Date()) {
+        let heaters: [(key: String, name: String, cur: Double?, target: Double?)] = [
+            ("nozzle", "nozzle", nozzleTemp, nozzleTarget), ("bed", "bed", bedTemp, bedTarget),
+        ]
+        for h in heaters {
+            guard let cur = h.cur, let target = h.target, target > 40, target > cur + 8 else {
+                heaterWatch[h.key] = nil
+                continue
+            }
+            guard let watch = heaterWatch[h.key] else {
+                heaterWatch[h.key] = (now, cur)
+                continue
+            }
+            if cur - watch.startTemp >= Self.heaterMinRise {
+                // Warming up as it should; check the next stretch from here.
+                heaterWatch[h.key] = (now, cur)
+                powerWarning = nil
+            } else if now.timeIntervalSince(watch.start) > Self.heaterGrace, powerWarning == nil {
+                heaterWatch = [:]
+                powerLooksOff(heater: h.name, target: target, cur: cur)
+            }
+        }
+    }
+
+    private func powerLooksOff(heater: String, target: Double, cur: Double) {
+        let wasPrinting = jobActive || hostJob?.isActive == true
+        powerWarning = "The printer's power looks off. The \(heater) was set to \(Int(target))° but is still at \(Int(cur))° after \(Int(Self.heaterGrace)) seconds, so the board is probably running on USB power only. Junction turned the heaters off\(wasPrinting ? " and stopped the print" : ""). Switch the printer on and try again."
+        appendConsoleNote("Power check: the \(heater) didn't warm up (target \(Int(target))°, still \(Int(cur))°)")
+        if hostJob?.isActive == true {
+            recordHistory(.failed, note: "The printer's power looked off")
+            if hostJob?.mode == .stream { cancelQueueJob() }
+        } else if jobActive {
+            recordHistory(.failed, note: "The printer's power looked off")
+            junctionSDJob = nil
+            send("M108")   // break out of a heat-and-wait (handled at once by the emergency parser)
+            send("M524")
+            clearJobState()
+        }
+        send("M104 S0")
+        send("M140 S0")
+        printerEvent(.error("Printer power looks off: the \(heater) isn't warming up."))
     }
 
     /// Parses "T:205.1 /205.0" → (205.1, 205.0)
