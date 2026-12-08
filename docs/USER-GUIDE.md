@@ -5,7 +5,7 @@ cable, shows what the printer is doing, keeps a queue of prints, and can send pr
 the printer. This guide covers everything in Junction 0.6. For short help on one topic,
 press ⌘? or any ? button in the app.
 
-_Last updated for version 0.6.0, build 70._
+_Last updated for version 0.6.0, build 73._
 
 ## Contents
 
@@ -70,9 +70,12 @@ Start a print from the printer's own screen or from Junction, and the main windo
 
 For layers and times, Junction needs the same G-code file the printer is running. Prints
 sent from Junction load it automatically. For prints started from the printer's screen,
-open the file with **Open G-code** (or drop it on the window), or set a sliced-files
+open the file with **Open** in the toolbar (or drop it on the window), or set a sliced-files
 folder in Settings and Junction finds the file whose size matches. If the sizes don't
 match, Junction says so and shows only the printer's own progress.
+
+The toolbar along the top of the main window has **Open** (load a G-code file),
+**Simulate**, **Control**, **Slice**, **Queue**, **History** and **Console**.
 
 The **Now printing** card in the sidebar has **Pause**, **Resume** and **Stop**. Stop
 always asks first.
@@ -152,7 +155,7 @@ the printer's own screen are never deleted. Turn this off in Settings › Printe
 Simulate plays a G-code file back on screen at 60×, 300× or 1000× without a printer.
 Use it to check the layers, the time and the 3D view before you print.
 
-1. Load a file with Open G-code, by dropping it on the window, or by choosing a queue item.
+1. Load a file with **Open** in the toolbar, by dropping it on the window, or by choosing a queue item.
 2. Press **Simulate** in the toolbar, or pick a speed from its menu.
 3. Press **Stop Simulation** whenever you like.
 
