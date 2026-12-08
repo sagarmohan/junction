@@ -16,8 +16,6 @@ What's planned, roughly in order. Shipped items move to the release notes.
   failed). Reprint from history in one click.
 - **Print view follows the filament.** Read the slicer's filament colour from the G-code
   (`; filament_colour = #RRGGBB`) so the model shows in the real colour of the spool.
-- **Watch from your phone.** A small page served on the home network (and optional push
-  notifications) showing progress, layer, temperatures and time left, read-only.
 - **Faster big files.** Parse G-code and build the 3D view in the background, so large
   files open as quickly as the Benchy (about 4–5 s today).
 
@@ -36,6 +34,8 @@ What's planned, roughly in order. Shipped items move to the release notes.
   firmware has binary file transfer.
 - **Claude, round two.** Claude reads the queue's status and print history in the same
   chat.
+- **iPhone and Apple Watch apps.** Native companions showing progress, layer,
+  temperatures and time left, with notifications and a watch complication.
 - **House Agent events.** Optional MQTT messages for print started, progress, finished
   and failed, so the rest of the house can react.
 - **Signed and notarised builds**, so the first launch doesn't need "Open Anyway".
