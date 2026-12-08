@@ -9,6 +9,12 @@ struct PrintJobPanel: View {
 
     var body: some View {
         GroupBox {
+            VStack(alignment: .leading, spacing: 10) {
+            if let job = printer.hostJob {
+                HostJobBanner(job: job)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
+            QueueSummaryRow()
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     List(printer.sdFiles, selection: $selectedFile) { file in
@@ -69,6 +75,7 @@ struct PrintJobPanel: View {
                     .disabled(!printer.canControl || !printer.jobActive)
                 }
                 .frame(width: 170)
+            }
             }
             .padding(6)
         } label: {

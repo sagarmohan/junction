@@ -413,6 +413,33 @@ struct QueuePreview: View {
     }
 }
 
+/// "Up next" in the main window's Print panel, with a link to the queue.
+struct QueueSummaryRow: View {
+    @State private var queue = PrintQueue.shared
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "list.number").foregroundStyle(.secondary)
+            if let next = queue.items.first {
+                Text("Up next: ").foregroundStyle(.secondary) + Text(next.name).fontWeight(.medium)
+                if queue.items.count > 1 {
+                    Text("· \(queue.items.count) in the queue").foregroundStyle(.secondary)
+                }
+            } else {
+                Text("The print queue is empty").foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button("Print Queue…") {
+                openWindow(id: "queue")
+                NSApp.activate(ignoringOtherApps: true)
+            }
+        }
+        .font(.callout)
+        .lineLimit(1)
+    }
+}
+
 /// "Print Queue…" in the Printer menu.
 struct QueueMenuButton: View {
     @Environment(\.openWindow) private var openWindow
