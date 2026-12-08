@@ -5,7 +5,7 @@ import Foundation
 //
 // It speaks MCP over stdio: newline-delimited JSON-RPC 2.0, one message per line.
 // It only reads and writes files in Junction's queue folder. It never opens the serial
-// port and cannot start, stop or change a print: Sagar presses Print in Junction.
+// port and cannot start, stop or change a print: the user presses Print in Junction.
 //
 // Hand-off with the app (see PrintQueue.swift; keep the two in step):
 //   ~/Library/Application Support/Junction/Queue/queue.json   the queue (written only by the app)
@@ -57,19 +57,23 @@ let tools: [[String: Any]] = [
         "name": "add_to_queue",
         "title": "Add G-code to Junction's print queue",
         "description": """
-            Adds a sliced G-code file to the print queue in Junction, the Mac app that runs \
-            Sagar's Creality Ender 3 V2 (Marlin, 220 x 220 mm bed). Give either `path` (an \
-            absolute path to a .gcode file on this Mac) or `gcode` (the file's full text). \
-            The file must already be sliced for the Ender 3 V2. This only queues the file: \
-            Sagar reviews it in Junction's Queue window (with a 3D preview) and starts the \
-            print. Junction must be running to pick it up; if it isn't, the file \
-            waits until it opens.
+            Adds sliced G-code to the print queue in Junction, the Mac app that runs the \
+            user's Creality Ender 3 V2 (Marlin, 220 x 220 mm bed). \
+            If you generated or wrote the G-code yourself, pass it as `gcode` (the full text) \
+            and do NOT save it to a file first: Junction stores it in its own queue folder, \
+            so no copies are left in the user's folders. Use `path` only for a .gcode file \
+            that already exists on this Mac (for example one the user sliced); Junction \
+            copies it and leaves the original alone. \
+            The G-code must already be sliced for the Ender 3 V2. This only queues it: the \
+            user reviews it in Junction's Print Queue (with a 3D preview) and starts the \
+            print. Junction must be running to pick it up; if it isn't, the file waits \
+            until it opens.
             """,
         "inputSchema": [
             "type": "object",
             "properties": [
-                "path": ["type": "string", "description": "Absolute path to a .gcode/.gco/.g file on this Mac. ~ is allowed."],
-                "gcode": ["type": "string", "description": "The full G-code text, if there is no file on disk."],
+                "gcode": ["type": "string", "description": "The full G-code text. Preferred for G-code you created: don't write it to disk first."],
+                "path": ["type": "string", "description": "Only for an existing .gcode/.gco/.g file on this Mac, e.g. one the user sliced. Absolute path; ~ is allowed. Junction copies it."],
                 "name": ["type": "string", "description": "Name to show in the queue, e.g. \"Cable clip x4\". Defaults to the file name."],
                 "note": ["type": "string", "description": "Optional note shown with the item, e.g. what it is for or which filament to load."],
             ],
@@ -161,7 +165,7 @@ func addToQueue(_ args: [String: Any]) throws -> String {
     return """
         Sent "\(name)" (\(ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))) to Junction's print queue. \
         It will be number \(waiting + pendingInbox().count) in the queue once Junction picks it up (within a few seconds while Junction is open). \
-        Sagar starts the print from Junction's Queue window.
+        The user starts the print from Junction's Print Queue.
         """
 }
 
@@ -252,7 +256,7 @@ func handle(_ message: [String: Any]) {
             "protocolVersion": requested,
             "capabilities": ["tools": ["listChanged": false]],
             "serverInfo": ["name": serverName, "title": "Junction", "version": serverVersion],
-            "instructions": "Use add_to_queue to send sliced G-code for Sagar's Ender 3 V2 to Junction's print queue. Junction never starts a print on its own; Sagar presses Print.",
+            "instructions": "Use add_to_queue to send sliced G-code for the user's Ender 3 V2 to Junction's print queue. Send G-code you made as the `gcode` text rather than saving a file first. Junction never starts a print on its own; the user presses Print.",
         ])
     case "ping":
         respond(id, result: [:])

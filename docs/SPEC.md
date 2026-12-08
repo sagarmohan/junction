@@ -246,8 +246,11 @@ time and the 3D view still work.
 - **Claude integration (MCP):** `junction-mcp`, bundled in the app, is a stdio MCP server
   (JSON-RPC 2.0, newline-delimited, no dependencies). Tools: `add_to_queue` (`path` or
   `gcode`, optional `name` and `note`; checks it looks like G-code, 500 MB limit),
-  `list_queue`, `remove_from_queue` (`id`). It writes only to the queue's inbox and never
-  touches the printer.
+  `list_queue`, `remove_from_queue` (`id`). The tool description tells Claude to send G-code
+  it made as `gcode` text and not to save it to disk first; `path` is for a file the user
+  already has, which is copied and left where it is. It writes only to the queue's inbox
+  (`Junction/Queue/Inbox`); the app moves files to `Queue/Files` and, after a print, to the
+  Done folder. It never touches the printer.
 - **Connect to Claude** (Junction menu, Queue window): three steps. (1) Runs
   `junction-mcp` with `initialize` and `tools/list` to check it answers. (2) Claude Desktop
   (bundle id `com.anthropic.claudefordesktop`): adds `mcpServers.junction.command` to

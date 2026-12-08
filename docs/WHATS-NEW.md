@@ -4,7 +4,7 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
-## Build 76
+## Build 77
 
 - **One Print Queue.** The sidebar's Up next and SD card sections are now a single
   **Print Queue** that checks the printer's card. It shows what's **Ready on the card**
@@ -15,6 +15,9 @@ shows them again.
 - **Next file on the card.** When a print finishes, Junction puts the next waiting file on
   the card while you clear the bed. Turn it off in the Print Queue window or Settings.
 - Printing a queued file that's already on the card no longer copies it again.
+- **Claude's files stay in Junction.** Claude now sends the G-code it makes straight to
+  Junction instead of saving a copy in your folders first. Files you point it at are
+  copied, and your original is left alone.
 
 ## Build 75
 

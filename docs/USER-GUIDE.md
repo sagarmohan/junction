@@ -5,7 +5,7 @@ cable, shows what the printer is doing, keeps a queue of prints, and can send pr
 the printer. This guide covers everything in Junction 0.6. For short help on one topic,
 press ⌘? or any ? button in the app.
 
-_Last updated for version 0.6.0, build 76._
+_Last updated for version 0.6.0, build 77._
 
 ## Contents
 
@@ -266,6 +266,23 @@ The window shows three steps:
 Once connected, try asking Claude: "Add ~/Downloads/cube.gcode to my Junction print
 queue." The file appears in the Print Queue marked as coming from Claude, and you decide when to
 print it.
+
+### Where Claude's files go
+
+Junction keeps everything in its own folder, `~/Library/Application Support/Junction/`,
+not in your folders:
+
+1. When Claude makes G-code (for example "make me a 20 mm test cube"), it hands the text
+   straight to Junction, which saves it in **Queue/Inbox**. Claude is asked not to save a
+   copy anywhere else.
+2. If you point Claude at a file you already have, Junction **copies** it into the Inbox
+   and leaves your original where it is.
+3. Within a couple of seconds Junction moves it into **Queue/Files** and it appears in the
+   Print Queue, marked as coming from Claude.
+4. When the print finishes, the file is deleted from the printer's card and the G-code
+   moves to the **Done** folder (Settings › Print queue). Print History can put it back.
+
+Settings › Print queue shows these folders and opens them in Finder.
 
 ## Print History and the done folder
 
