@@ -236,11 +236,18 @@ panel doesn't show. Junction writes the panel's values into it:
 
 PrusaSlicer also gets `remaining_times = 1` (M73 hints) and `binary_gcode = 0`. It runs as
 `PrusaSlicer --export-gcode --load junction.ini --output <name>.gcode model1.stl …`.
-OrcaSlicer gets three JSON profiles that inherit its Creality Ender-3 V2 system profiles,
+OrcaSlicer gets three JSON profiles that inherit its system profiles (`Creality Ender-3 V2
+0.4 nozzle`, `0.20mm Standard @Creality Ender3V2`, `Generic PLA @Creality`),
 with the BLTouch start G-code translated from the PrusaSlicer profile, and runs as
-`OrcaSlicer --slice 0 --arrange 1 --load-settings "machine.json;process.json"
+`OrcaSlicer --datadir … --slice 0 --arrange 1 --load-settings "machine.json;process.json"
 --load-filaments filament.json --outputdir out --export-3mf junction.gcode.3mf models…`;
-Junction takes `plate_1.gcode` from the folder or from the 3MF.
+Junction takes `plate_1.gcode` from the folder or from the 3MF. Orca resolves `inherits`
+in `<datadir>/system`, which the Orca app fills on its first launch, so Junction passes
+`--datadir ~/Library/Application Support/OrcaSlicer` and, before slicing, checks that
+`system/` exists and has the Creality profiles; if not, Settings › Slicer asks the user to
+open OrcaSlicer once and pick Creality › Ender-3 V2. Error messages show the slicer's most
+specific output line (not Orca's generic "run found error, exit"); the full output is
+under "Show slicer output" in the Slice window.
 
 **Slice window** (`slice`): models (STL binary/ASCII, OBJ, 3MF via `unzip` and the
 `3D/3dmodel.model` mesh with build transforms) are drawn on the 210 × 220 mm printable area

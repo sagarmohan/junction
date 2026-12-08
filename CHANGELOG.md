@@ -3,6 +3,15 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [Unreleased]
+
+### Fixed
+- **OrcaSlicer slicing** failed with "run found error, exit". Orca only sets up its
+  printer profiles the first time its app is opened, so Settings › Slicer now says when
+  that's still needed, with Open OrcaSlicer and Check again buttons. Junction also points
+  Orca at its data folder and uses the right PLA profile for the Ender 3 V2.
+- Slicer errors now show the slicer's own explanation instead of a generic last line.
+
 ## [0.5.0] - 2026-12-08
 
 ### Added

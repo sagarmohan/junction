@@ -124,6 +124,25 @@ enum SlicerPaths {
     }
 }
 
+/// Turns a slicer's console output into an error message worth showing.
+enum SlicerOutput {
+    /// Generic last lines that say nothing about the cause.
+    static let generic = ["run found error, exit"]
+
+    static func message(from output: String, slicer: String, status: Int32) -> String {
+        let lines = output.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && !generic.contains($0.lowercased()) }
+        let keywords = ["error", "can not", "cannot", "can't", "failed", "invalid", "not found", "outside", "empty"]
+        let hit = lines.last { line in keywords.contains { line.localizedCaseInsensitiveContains($0) } } ?? lines.last
+        guard var text = hit else { return "\(slicer) stopped with code \(status) and gave no reason." }
+        // "operator(): can not resolve …" → "can not resolve …"
+        if let r = text.range(of: "^[A-Za-z_:<>()~]+\\(\\): ", options: .regularExpression) { text.removeSubrange(r) }
+        if text.count > 300 { text = String(text.prefix(300)) + "…" }
+        return "\(slicer): \(text)"
+    }
+}
+
 /// Runs a command off the main thread and returns its exit status and combined output.
 enum ProcessRunner {
     static func run(_ executable: URL, _ args: [String], timeout: TimeInterval = 600) async -> (status: Int32, output: String) {
@@ -183,6 +202,18 @@ final class SlicerIntegration {
     var engine: SlicerEngine? { appURL.map { kind.engine(app: $0) } }
     var isReady: Bool { engine != nil }
 
+    /// For OrcaSlicer: whether its own printer profiles are set up (it needs one launch first).
+    private(set) var orcaProfiles: OrcaSlicerEngine.ProfileStatus = .ready
+
+    /// The installed slicer still needs something done in its own app before it can slice.
+    var needsFirstLaunch: Bool { kind == .orca && isReady && orcaProfiles != .ready }
+
+    /// Opens the slicer app, e.g. so Orca can run its first-launch setup.
+    func openSlicerApp() {
+        guard let appURL else { return }
+        NSWorkspace.shared.openApplication(at: appURL, configuration: NSWorkspace.OpenConfiguration())
+    }
+
     /// "PrusaSlicer 2.9.7", or just the name when the version is unknown.
     var label: String { [kind.name, version].compactMap { $0 }.joined(separator: " ") }
 
@@ -205,6 +236,7 @@ final class SlicerIntegration {
     }
 
     private func refreshVersion() {
+        orcaProfiles = kind == .orca ? OrcaSlicerEngine.profileStatus() : .ready
         version = nil
         guard let engine else { return }
         Task { self.version = await engine.version() }
