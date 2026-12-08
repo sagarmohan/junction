@@ -14,6 +14,13 @@ enum PrintViewColors: String, CaseIterable, Identifiable {
 
     /// Bambu Lab green, #00AE42.
     static let defaultFilamentHex = "#00AE42"
+
+    /// The colour to draw a file in: the slicer's filament colour when the file has one and
+    /// following it is on, otherwise the colour picked by hand (Bambu green by default).
+    static func filamentRGB(for file: GCodeFile?, manualHex: String, followGCode: Bool) -> RGB {
+        if followGCode, let hex = file?.filamentColorHex, let rgb = ColorMath.rgb(hex: hex) { return rgb }
+        return ColorMath.rgb(hex: manualHex) ?? (0, 0.68, 0.26)
+    }
 }
 
 typealias RGB = (r: Float, g: Float, b: Float)
@@ -358,8 +365,13 @@ struct PrintPreviewCard: View {
     @State private var resetCount = 0
     @AppStorage("printViewColors") private var colors: PrintViewColors = .filament
     @AppStorage("filamentColor") private var filamentHex = PrintViewColors.defaultFilamentHex
+    @AppStorage("filamentFromGCode") private var followGCode = true
 
-    private var filamentRGB: RGB { ColorMath.rgb(hex: filamentHex) ?? (0, 0.68, 0.26) }
+    /// The G-code's own colour when it has one and that's switched on, else the picker's.
+    private var usesGCodeColor: Bool { followGCode && printer.file?.filamentColorHex != nil }
+    private var filamentRGB: RGB {
+        PrintViewColors.filamentRGB(for: printer.file, manualHex: filamentHex, followGCode: followGCode)
+    }
 
     private var filamentColor: Binding<Color> {
         Binding(
@@ -384,11 +396,19 @@ struct PrintPreviewCard: View {
                             FeatureLegend(features: file.toolpath.featuresPresent)
                         } else {
                             FilamentLegend(filament: filamentRGB)
+                            if file.filamentColorHex != nil {
+                                Toggle("From G-code", isOn: $followGCode)
+                                    .toggleStyle(.checkbox)
+                                    .font(.caption)
+                                    .help("Use the filament colour the slicer wrote into this file (\(file.filamentColorHex ?? ""))")
+                            }
                             ColorPicker("Filament colour", selection: filamentColor, supportsOpacity: false)
                                 .font(.caption)
                                 .fixedSize()
+                                .disabled(usesGCodeColor)
                             Button("Reset") { filamentHex = PrintViewColors.defaultFilamentHex }
                                 .controlSize(.small)
+                                .disabled(usesGCodeColor)
                                 .help("Back to Bambu green")
                         }
                         Picker("Colours", selection: $colors) {
@@ -422,6 +442,7 @@ struct PrintPreviewCard: View {
                 .onChange(of: hideRemaining) { refresh() }
                 .onChange(of: colors) { load(file) }
                 .onChange(of: filamentHex) { load(file) }
+                .onChange(of: followGCode) { load(file) }
             } else {
                 VStack(spacing: 6) {
                     Image(systemName: "cube.transparent").font(.largeTitle)

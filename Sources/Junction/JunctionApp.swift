@@ -44,6 +44,7 @@ struct JunctionApp: App {
                 ControlMenuButton()
                 OpenConsoleButton(withShortcut: true)
                 QueueMenuButton()
+                HistoryMenuButton()
                 SliceMenuButton()
                 MarketplaceMenuButton()
             }
@@ -75,6 +76,11 @@ struct JunctionApp: App {
         Window("Print Queue", id: "queue") {
             QueueView()
                 .environment(printer)
+        }
+        .windowResizability(.contentMinSize)
+
+        Window("Print History", id: "history") {
+            HistoryView()
         }
         .windowResizability(.contentMinSize)
 

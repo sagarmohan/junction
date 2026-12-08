@@ -7,6 +7,8 @@ struct SettingsView: View {
     @Environment(\.openWindow) private var openWindow
     @AppStorage("simSpeed") private var simSpeed: Double = 60
     @AppStorage("deleteSDAfterPrint") private var deleteSDAfterPrint = true
+    @AppStorage("moveFinishedToDone") private var moveFinishedToDone = true
+    @AppStorage("doneFolderPath") private var doneFolderPath = ""
 
     var body: some View {
         @Bindable var printer = printer
@@ -47,10 +49,28 @@ struct SettingsView: View {
                         }
                     }
                 }
+                Toggle("Move finished prints to the done folder", isOn: $moveFinishedToDone)
+                LabeledContent("Done folder") {
+                    HStack {
+                        Text(PrintHistory.doneDir.path(percentEncoded: false))
+                            .lineLimit(1).truncationMode(.middle)
+                            .foregroundStyle(.secondary)
+                        Button("Choose…") { chooseDoneFolder() }
+                        if !doneFolderPath.isEmpty {
+                            Button("Default") { doneFolderPath = "" }
+                        }
+                        Button("Show in Finder") {
+                            let dir = PrintHistory.doneDir
+                            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                            NSWorkspace.shared.activateFileViewerSelecting([dir])
+                        }
+                    }
+                }
+                .disabled(!moveFinishedToDone)
             } header: {
                 Text("Print queue")
             } footer: {
-                Text("Where queued prints are kept, including files Claude sends.")
+                Text("The queue folder keeps queued prints, including files Claude sends. When a queued print finishes, its G-code leaves Up next and moves to the done folder; Print History can put it back.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Claude") {
@@ -90,6 +110,20 @@ struct SettingsView: View {
         if let current = printer.watchFolder { panel.directoryURL = current }
         if panel.runModal() == .OK, let url = panel.url {
             printer.watchFolder = url
+        }
+    }
+
+    private func chooseDoneFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.prompt = "Use Folder"
+        panel.message = "Choose where finished prints' G-code should go."
+        panel.directoryURL = PrintHistory.doneDir
+        if panel.runModal() == .OK, let url = panel.url {
+            doneFolderPath = url.path
         }
     }
 }

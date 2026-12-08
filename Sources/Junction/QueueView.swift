@@ -401,6 +401,7 @@ struct QueuePreview: View {
     @State private var controller = ToolpathScene()
     @AppStorage("printViewColors") private var colors: PrintViewColors = .filament
     @AppStorage("filamentColor") private var filamentHex = PrintViewColors.defaultFilamentHex
+    @AppStorage("filamentFromGCode") private var followGCode = true
 
     var body: some View {
         ToolpathView(controller: controller, fileID: file.id)
@@ -409,10 +410,11 @@ struct QueuePreview: View {
             .onChange(of: file.id) { load() }
             .onChange(of: colors) { load() }
             .onChange(of: filamentHex) { load() }
+            .onChange(of: followGCode) { load() }
     }
 
     private func load() {
-        let rgb = ColorMath.rgb(hex: filamentHex) ?? (0, 0.68, 0.26)
+        let rgb = PrintViewColors.filamentRGB(for: file, manualHex: filamentHex, followGCode: followGCode)
         controller.load(file.toolpath, layerCount: file.layerCount, id: file.id, colors: colors, filament: rgb)
         controller.update(byte: nil, maxLayer: file.layerCount, hideRemaining: false)
     }

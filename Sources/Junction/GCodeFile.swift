@@ -12,6 +12,8 @@ struct GCodeFile {
     let totalFilamentMM: Double
     let totalFilamentG: Double?
     let estimatedTotalSeconds: Double?
+    /// The slicer's filament colour (`; filament_colour = #RRGGBB`), when it set a real one.
+    let filamentColorHex: String?
     /// Extrusion moves, for the 3D view.
     let toolpath: Toolpath
 
@@ -75,6 +77,7 @@ struct GCodeFile {
         var commentFilamentMM: Double?
         var commentFilamentG: Double?
         var commentTime: Double?
+        var commentColor: String?
         var sawM73 = false
         // Simple motion-time model (distance / feedrate, no acceleration), used when the
         // file has no M73 remaining-time hints. Scaled to the slicer's total afterwards.
@@ -115,6 +118,8 @@ struct GCodeFile {
                         if commentFilamentG == nil {
                             commentFilamentG = Double(line.split(separator: "=").last?.trimmingCharacters(in: .whitespaces) ?? "")
                         }
+                    } else if commentColor == nil, line.hasPrefix("; filament_colour =") {
+                        commentColor = Self.filamentColor(from: line)
                     } else if line.hasPrefix("; estimated printing time (normal mode) =") {
                         commentTime = parseDuration(String(line.split(separator: "=").last ?? ""))
                     }
@@ -198,12 +203,27 @@ struct GCodeFile {
             totalFilamentMM: commentFilamentMM ?? cumulativeE,
             totalFilamentG: commentFilamentG,
             estimatedTotalSeconds: estimate,
+            filamentColorHex: commentColor,
             toolpath: path,
             lineStarts: lineStarts,
             lineLayer: lineLayer,
             lineFilamentMM: lineFilament,
             lineRemainingSec: lineRemaining
         )
+    }
+
+    /// Slicer defaults that say nothing about the real spool (PrusaSlicer's stock teal).
+    static let stockFilamentColors: Set<String> = ["#29B2B2"]
+
+    /// "; filament_colour = #00AE42" or "#00AE42;#FFFFFF" (several extruders: the first).
+    static func filamentColor(from line: String) -> String? {
+        guard let value = line.split(separator: "=", maxSplits: 1).last else { return nil }
+        let first = value.split(whereSeparator: { $0 == ";" || $0 == "," }).first
+            .map { $0.trimmingCharacters(in: .whitespaces).uppercased() } ?? ""
+        guard first.hasPrefix("#"), first.count == 7,
+              UInt32(first.dropFirst(), radix: 16) != nil,
+              !stockFilamentColors.contains(first) else { return nil }
+        return first
     }
 
     private static func value(_ letter: Character, in words: [Substring]) -> Double? {

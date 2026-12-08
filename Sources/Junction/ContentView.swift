@@ -425,6 +425,8 @@ struct ContentView: View {
                 .help("Slice an STL, 3MF or OBJ model and add it to the queue (⇧⌘S)")
             Button { openWindow(id: "queue") } label: { Label("Queue", systemImage: "list.number") }
                 .help("Prints waiting to go (⌘J)")
+            Button { openWindow(id: "history") } label: { Label("History", systemImage: "clock.arrow.circlepath") }
+                .help("Every print so far, with times and filament; print one again (⌘Y)")
             Button { openWindow(id: "console") } label: { Label("Console", systemImage: "terminal") }
                 .help("Everything sent to and received from the printer (⇧⌘K)")
         }
