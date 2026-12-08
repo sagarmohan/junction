@@ -6,6 +6,8 @@ import AppKit
 struct ConsoleView: View {
     @Environment(PrinterModel.self) private var printer
     @State private var command = ""
+    @AppStorage("consoleHideStatus") private var hideStatus = true
+    @State private var autoScroll = true
     @State private var pending: ControlPanelView.PendingAction?
     @FocusState private var promptFocused: Bool
 
@@ -14,11 +16,29 @@ struct ConsoleView: View {
     private static let font = Font.system(size: 12, design: .monospaced)
 
     var body: some View {
+        let lines = visibleLines
         VStack(spacing: 0) {
+            HStack(spacing: 14) {
+                Toggle("Hide status reports", isOn: $hideStatus)
+                    .help("Hide the temperature and SD progress reports Junction polls every few seconds")
+                Toggle("Auto-scroll", isOn: $autoScroll)
+                Spacer()
+                Button("Copy") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(lines.joined(separator: "\n"), forType: .string)
+                }
+                .help("Copy the lines shown")
+                Button("Clear") { printer.consoleLines.removeAll() }
+            }
+            .toggleStyle(.checkbox)
+            .font(.caption)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(Color(white: 0.12))
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 1) {
-                        ForEach(Array(printer.consoleLines.enumerated()), id: \.offset) { i, line in
+                        ForEach(Array(lines.enumerated()), id: \.offset) { i, line in
                             row(line).id(i)
                         }
                     }
@@ -26,10 +46,10 @@ struct ConsoleView: View {
                     .padding(10)
                     .textSelection(.enabled)
                 }
-                .onChange(of: printer.consoleLines.count) {
-                    proxy.scrollTo(printer.consoleLines.count - 1, anchor: .bottom)
+                .onChange(of: lines.count) {
+                    if autoScroll { proxy.scrollTo(lines.count - 1, anchor: .bottom) }
                 }
-                .onAppear { proxy.scrollTo(printer.consoleLines.count - 1, anchor: .bottom) }
+                .onAppear { proxy.scrollTo(lines.count - 1, anchor: .bottom) }
             }
             Rectangle().fill(ConsoleView.dimGreen.opacity(0.5)).frame(height: 1)
             HStack(spacing: 6) {
@@ -55,6 +75,20 @@ struct ConsoleView: View {
         } message: { p in
             Text(p.message)
         }
+    }
+
+    private var visibleLines: [String] {
+        hideStatus ? printer.consoleLines.filter { !ConsoleView.isStatus($0) } : printer.consoleLines
+    }
+
+    /// Routine traffic from Junction's polling: temperature and SD progress reports, the
+    /// polls themselves, and bare "ok" acknowledgements.
+    static func isStatus(_ line: String) -> Bool {
+        let l = line.trimmingCharacters(in: .whitespaces)
+        return l == "ok"
+            || l.hasPrefix("T:") || l.hasPrefix("ok T:")
+            || l.hasPrefix("SD printing byte") || l.hasPrefix("Not SD printing")
+            || l == "→ M105" || l == "→ M27" || l == "→ M155 S2" || l == "→ M27 S3"
     }
 
     private func row(_ line: String) -> some View {

@@ -3,6 +3,18 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [0.3.2] - 2026-12-08
+
+### Fixed
+- **Console no longer floods with polling.** Temperature and SD progress reports, the
+  polls that ask for them and bare "ok" lines are hidden by default ("Hide status
+  reports"). An Auto-scroll checkbox stops the scrolling so you can read, and Copy puts
+  the shown lines on the clipboard. Clear empties it. The console keeps 1,000 lines.
+
+### Added
+- **Firmware info sheet.** Control Panel → Firmware info shows the printer's M115 reply
+  (firmware name and capabilities) in a sheet with a Copy button.
+
 ## [0.3.1] - 2026-12-08
 
 ### Changed
