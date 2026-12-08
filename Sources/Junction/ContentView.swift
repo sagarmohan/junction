@@ -13,6 +13,14 @@ struct ContentView: View {
     @State private var errorText: String?
     @AppStorage("simSpeed") private var simSpeed: Double = 60
     @AppStorage("connectionExpanded") private var connectionExpanded = false
+    @AppStorage("sidebar.upNextExpanded") private var upNextExpanded = true
+    @AppStorage("sidebar.sdExpanded") private var sdExpanded = true
+    @AppStorage("sidebar.marketplaceExpanded") private var marketplaceExpanded = true
+    @AppStorage("sidebar.watchingExpanded") private var watchingExpanded = true
+    @State private var showAllSD = false
+
+    /// How many SD card files the sidebar lists before "Show all".
+    private static let sdSidebarLimit = 5
 
     /// What's selected in the sidebar: a queued file or a file on the SD card.
     enum SidebarItem: Hashable {
@@ -72,7 +80,7 @@ struct ContentView: View {
                     .selectionDisabled()
             }
 
-            Section {
+            Section(isExpanded: $upNextExpanded) {
                 ForEach(queue.items) { item in
                     HStack(spacing: 8) {
                         Image(systemName: item.source == "Claude" ? "sparkles" : "doc.text")
@@ -105,13 +113,17 @@ struct ContentView: View {
                 Text("Up next")
             }
 
-            Section {
+            Section("Marketplace", isExpanded: $marketplaceExpanded) {
+                MarketplaceSidebarRow()
+            }
+
+            Section(isExpanded: $sdExpanded) {
                 if printer.sdFiles.isEmpty {
                     Text(printer.canControl ? "No files listed yet" : "Connect to see the card")
                         .foregroundStyle(.secondary)
                         .selectionDisabled()
                 }
-                ForEach(printer.sdFiles) { file in
+                ForEach(printer.sdFiles.prefix(Self.sdSidebarLimit)) { file in
                     HStack(spacing: 8) {
                         Image(systemName: "doc").foregroundStyle(.secondary)
                         Text(file.displayName).lineLimit(1).truncationMode(.middle)
@@ -127,6 +139,14 @@ struct ContentView: View {
                             .disabled(!printer.canMove)
                     }
                 }
+                if printer.sdFiles.count > Self.sdSidebarLimit {
+                    Button { showAllSD = true } label: {
+                        Label("Show all \(printer.sdFiles.count) files…", systemImage: "sdcard")
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                    .selectionDisabled()
+                }
             } header: {
                 HStack {
                     Text("SD card")
@@ -138,11 +158,7 @@ struct ContentView: View {
                 }
             }
 
-            Section("Marketplace") {
-                MarketplaceSidebarRow()
-            }
-
-            Section("Watching") {
+            Section("Watching", isExpanded: $watchingExpanded) {
                 HStack(spacing: 8) {
                     Image(systemName: printer.fileWasAutoMatched ? "checkmark.seal" : "doc.viewfinder")
                         .foregroundStyle(printer.fileWasAutoMatched ? .green : .secondary)
@@ -166,6 +182,13 @@ struct ContentView: View {
         }
         .listStyle(.sidebar)
         .safeAreaInset(edge: .bottom, spacing: 0) { connectionPanel }
+        .sheet(isPresented: $showAllSD) {
+            SDCardSheet(printer: printer) { file in
+                showAllSD = false
+                selection = .sdFile(file.id)
+                confirmSDPrint(file)
+            }
+        }
     }
 
     // MARK: Now printing
@@ -588,5 +611,66 @@ struct StatTile: View {
         .frame(minWidth: 130, maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+
+/// Every file on the printer's SD card, for when the sidebar only shows the first few.
+struct SDCardSheet: View {
+    let printer: PrinterModel
+    let onPrint: (SDFile) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var selected: SDFile.ID?
+    @State private var search = ""
+
+    private var files: [SDFile] {
+        search.isEmpty ? printer.sdFiles
+            : printer.sdFiles.filter { $0.displayName.localizedCaseInsensitiveContains(search) }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("SD card").font(.headline)
+                Text("\(printer.sdFiles.count) files").foregroundStyle(.secondary)
+                Spacer()
+                TextField("Search", text: $search)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 180)
+            }
+            .padding()
+            List(files, selection: $selected) { file in
+                HStack(spacing: 8) {
+                    Image(systemName: "doc").foregroundStyle(.secondary)
+                    Text(file.displayName).lineLimit(1).truncationMode(.middle)
+                    Spacer()
+                    if let size = file.size {
+                        Text(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
+                            .foregroundStyle(.secondary).monospacedDigit()
+                    }
+                }
+                .tag(file.id)
+            }
+            .contextMenu(forSelectionType: SDFile.ID.self) { _ in } primaryAction: { ids in
+                if printer.canMove, let id = ids.first, let file = printer.sdFiles.first(where: { $0.id == id }) {
+                    onPrint(file)
+                }
+            }
+            Divider()
+            HStack {
+                Button { printer.listSDFiles() } label: { Label("Refresh", systemImage: "arrow.clockwise") }
+                    .disabled(!printer.canControl)
+                Spacer()
+                Button("Close") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Print…") {
+                    if let file = printer.sdFiles.first(where: { $0.id == selected }) { onPrint(file) }
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(selected == nil || !printer.canMove)
+            }
+            .padding()
+        }
+        .frame(minWidth: 460, minHeight: 420)
     }
 }

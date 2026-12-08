@@ -139,8 +139,9 @@ time and the 3D view still work.
   error. The same alert isn't repeated within a minute. Not sent for simulations.
 - **About window:** release notes, the story, this spec and future features.
 - **Main window layout:** native sidebar (Print: Now printing card with progress and
-  Pause/Resume/Stop or Print for the selection; Up next = queue; SD card files; Watching =
-  tracked G-code) with a collapsible connection row at the bottom showing status. Toolbar:
+  Pause/Resume/Stop or Print for the selection; Up next = queue; Marketplace; SD card = the
+  first 5 files plus a searchable "Show all" sheet; Watching = tracked G-code; each section
+  collapses, state kept in `sidebar.*Expanded`) with a collapsible connection row at the bottom showing status. Toolbar:
   Open G-code, Simulate (speed menu), Control, Queue, Console. Detail: progress ring, stat
   tiles (layer, remaining, finishes at, elapsed, nozzle, bed, filament, pace; temperature
   tiles open a 15-minute chart) and the 3D print view. Start and Stop confirm first.

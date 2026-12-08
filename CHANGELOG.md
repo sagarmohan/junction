@@ -29,8 +29,10 @@ the release workflow copies that section into the GitHub Release notes.
 - **Redesigned main window** in the standard macOS style:
   - A native sidebar with **Print** at the top: a *Now printing* card (progress, layer,
     time left, Pause/Resume/Stop, or Print for the selected file), then **Up next** (the
-    queue; right-click to print, show or remove, drag to reorder) and **SD card** (files on
-    the card; right-click to print), and **Watching** (the G-code Junction tracks).
+    queue; right-click to print, show or remove, drag to reorder), **Marketplace**,
+    **SD card** (the first five files on the card, with *Show all…* for a searchable list;
+    right-click to print), and **Watching** (the G-code Junction tracks). Each section
+    collapses from its header and remembers how you left it.
   - The printer connection is one row at the bottom of the sidebar showing its status
     ("Connected · usbserial-1320"). Click it to expand the port picker, Connect and
     auto-connect.
