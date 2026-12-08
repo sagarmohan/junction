@@ -436,10 +436,12 @@ struct ContentView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
-            Button { showImporter = true } label: { Label("Open G-code", systemImage: "doc.badge.plus") }
+            Button { showImporter = true } label: { Label("Open", systemImage: "doc.badge.plus") }
                 .help("Open the G-code that's printing, to track layers and time")
+                .labelStyle(.titleAndIcon)
             if printer.connection == .simulating {
-                Button { printer.stopSimulation() } label: { Label("Stop simulation", systemImage: "stop.circle") }
+                Button { printer.stopSimulation() } label: { Label("Stop Simulation", systemImage: "stop.circle") }
+                    .labelStyle(.titleAndIcon)
             } else {
                 Menu {
                     ForEach([60.0, 300.0, 1000.0], id: \.self) { speed in
@@ -455,18 +457,24 @@ struct ContentView: View {
                 }
                 .disabled(printer.file?.estimatedTotalSeconds == nil || printer.isPrintingOnPrinter)
                 .help(printer.isPrintingOnPrinter ? "Printer in use" : "Play the loaded G-code back without a printer")
+                .labelStyle(.titleAndIcon)
             }
             Button { openWindow(id: "control") } label: { Label("Control", systemImage: "slider.horizontal.3") }
                 .disabled(printer.connection != .connected)
                 .help("Home, move, heat, extrude, tune and level (⌘K)")
+                .labelStyle(.titleAndIcon)
             Button { openWindow(id: "slice") } label: { Label("Slice", systemImage: "square.stack.3d.up") }
                 .help("Slice an STL, 3MF or OBJ model and add it to the queue (⇧⌘S)")
+                .labelStyle(.titleAndIcon)
             Button { openWindow(id: "queue") } label: { Label("Queue", systemImage: "list.number") }
                 .help("Prints waiting to go (⌘J)")
+                .labelStyle(.titleAndIcon)
             Button { openWindow(id: "history") } label: { Label("History", systemImage: "clock.arrow.circlepath") }
                 .help("Every print so far, with times and filament; print one again (⌘Y)")
+                .labelStyle(.titleAndIcon)
             Button { openWindow(id: "console") } label: { Label("Console", systemImage: "terminal") }
                 .help("Everything sent to and received from the printer (⇧⌘K)")
+                .labelStyle(.titleAndIcon)
         }
     }
 

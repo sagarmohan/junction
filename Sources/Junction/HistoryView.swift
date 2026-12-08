@@ -47,11 +47,13 @@ struct HistoryView: View {
                 Button { if let r = selected { reprint(r) } } label: {
                     Label("Print Again", systemImage: "arrow.counterclockwise")
                 }
+                .labelStyle(.titleAndIcon)
                 .disabled(selected.map { !history.canReprint($0) } ?? true)
                 .help("Put this print back in Up next")
                 Button { if let r = selected { reveal(r) } } label: {
                     Label("Show in Finder", systemImage: "folder")
                 }
+                .labelStyle(.titleAndIcon)
                 .disabled(selected.map { !history.canReprint($0) } ?? true)
             }
         }

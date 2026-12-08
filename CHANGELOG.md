@@ -33,6 +33,10 @@ the release workflow copies that section into the GitHub Release notes.
 - **Connect to Claude, step 3** is now "Claude Code (optional)" and says plainly that
   it's only for Claude in Terminal. When Claude Code isn't installed the step shows as
   skipped instead of offering a command.
+- **Toolbar buttons show their names** next to their icons (Open, Simulate, Control,
+  Slice, Queue, History, Console), in the main, Queue and History windows, so you don't
+  have to hover to find out what they do.
+- **The story** in About is rewritten for anyone who uses Junction: why it exists.
 - **Power check.** With the printer switched off, its board still runs on the USB
   cable's power, so it looked connected and ready. Now, if a heater is told to heat and
   hasn't warmed by 2° within 40 seconds, Junction shows "Printer power looks off", turns

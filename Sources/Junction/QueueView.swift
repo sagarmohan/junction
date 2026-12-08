@@ -36,11 +36,14 @@ struct QueueView: View {
         .toolbar {
             ToolbarItemGroup {
                 Button { showImporter = true } label: { Label("Add G-code", systemImage: "plus") }
+                    .labelStyle(.titleAndIcon)
                     .help("Add .gcode files to the queue")
                 Button { if let id = queue.selection { queue.remove(id) } } label: { Label("Remove", systemImage: "trash") }
+                    .labelStyle(.titleAndIcon)
                     .disabled(queue.selection == nil)
                     .help("Remove the selected print from the queue")
                 Button { openWindow(id: "claude-setup") } label: { Label("Connect to Claude", systemImage: "sparkles") }
+                    .labelStyle(.titleAndIcon)
                     .help("Let Claude add G-code to this queue")
             }
         }
