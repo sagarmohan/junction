@@ -416,7 +416,7 @@ struct QueuePreview: View {
     @State private var controller = ToolpathScene()
     @AppStorage("printViewColors") private var colors: PrintViewColors = .filament
     @AppStorage("filamentColor") private var filamentHex = PrintViewColors.defaultFilamentHex
-    @AppStorage("filamentFromGCode") private var followGCode = true
+    @AppStorage("filamentFromGCode") private var followGCode = false
 
     var body: some View {
         ToolpathView(controller: controller, fileID: file.id)

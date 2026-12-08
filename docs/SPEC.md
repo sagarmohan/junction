@@ -143,7 +143,8 @@ time and the 3D view still work.
   *Filament* (default; the model in the filament colour, Bambu green #00AE42 by default,
   current layer in a contrasting colour) and *Line type* (by `;TYPE:`). In *Filament* mode
   the colour comes from the file's `; filament_colour = #RRGGBB` (first entry; PrusaSlicer's
-  stock #29B2B2 is ignored) when *From G-code* is on (`filamentFromGCode`, default on),
+  stock #29B2B2 is ignored) when *From G-code* is ticked (`filamentFromGCode`, default off, so files show
+  Bambu green or the picked colour unless the user opts in),
   else from the colour picker.
 - **Simulate:** plays the loaded file back at 60×, 300× or 1000× using the slicer's
   timing. Disabled during a real print, when the button reads "Printer in use".
@@ -179,8 +180,17 @@ time and the 3D view still work.
   `tips.allHidden`); `GuideButton` (?) and Help → Junction Guide (⌘?) open the Guide
   window (`guide`) at a topic. Tips appear on the dashboard (getting started, or Simulate
   while simulating), the Queue window (queue, print methods) and History.
+- **Power check:** the board runs on USB 5 V with the printer's mains off, so it answers
+  but can't heat. `checkHeaters()` runs on every temperature report: when a heater's
+  target is above 40 °C and more than 8 °C above its reading, it must rise 2 °C within
+  40 s (re-armed after each rise). If not, `powerWarning` is set (red banner on the
+  dashboard, notification), and Junction sends M108 + M524 for an SD print waiting to
+  heat, cancels a USB print, records it as failed in History, and sends M104 S0 and
+  M140 S0. "Heating failed", "Printer halted" and "MINTEMP" lines set a similar warning.
+  Cleared when a heater warms, on dismiss, or on disconnect. With no heater target the
+  printer's power can't be detected.
 - **Launch screen:** an overlay on the main window once per launch with the icon, name,
-  version and "Don't use my tokens to patronize me!"; fades after 2.2 s or on a click or
+  version and "Simplifying 3D printing for the masses"; fades after 2.2 s or on a click or
   key. `showLaunchScreen` (default on).
 - **Settings window (⌘,):** auto-connect, delete files from the SD card after they print,
   sliced-files folder, queue folder, done folder (move finished prints, Choose…, Show in

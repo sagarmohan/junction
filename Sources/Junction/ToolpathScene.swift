@@ -367,7 +367,7 @@ struct PrintPreviewCard: View {
     @State private var resetCount = 0
     @AppStorage("printViewColors") private var colors: PrintViewColors = .filament
     @AppStorage("filamentColor") private var filamentHex = PrintViewColors.defaultFilamentHex
-    @AppStorage("filamentFromGCode") private var followGCode = true
+    @AppStorage("filamentFromGCode") private var followGCode = false
 
     /// The G-code's own colour when it has one and that's switched on, else the picker's.
     private var usesGCodeColor: Bool { followGCode && printer.file?.filamentColorHex != nil }

@@ -27,7 +27,7 @@ struct LaunchScreen: View {
                     .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
                 Text("Junction")
                     .font(.system(size: 34, weight: .semibold, design: .rounded))
-                Text("Don't use my tokens to patronize me!")
+                Text("Simplifying 3D printing for the masses")
                     .font(.title3.italic())
                     .foregroundStyle(.secondary)
                 Text(version)
@@ -45,7 +45,7 @@ struct LaunchScreen: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { dismiss() }
         }
         .onKeyPress { _ in dismiss(); return .handled }
-        .accessibilityLabel("Junction. Don't use my tokens to patronize me!")
+        .accessibilityLabel("Junction. Simplifying 3D printing for the masses")
     }
 
     private func dismiss() {

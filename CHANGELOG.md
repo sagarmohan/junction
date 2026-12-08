@@ -14,14 +14,15 @@ the release workflow copies that section into the GitHub Release notes.
   moves to the done folder. Choose the folder or turn this off in Settings › Print queue.
 - **Start time** on the dashboard, next to the finish time, with how long ago it began
   (marked "about" when Junction joined a print already running).
-- **Print view in the filament's colour.** When the G-code names its filament colour
-  (`filament_colour`), the 3D view uses it. Untick *From G-code* to use your own colour.
+- **Print view can follow the G-code's filament colour.** Tick *From G-code* under the
+  print view to draw a file in the colour its slicer wrote (`filament_colour`). It's off
+  by default, so the model stays Bambu green, or the colour you pick.
 - **Built-in guidance.** Tips appear the first time you meet a feature (getting started,
   which way to print, managing the queue, Simulate, History) and the **Junction Guide**
   (Help menu, ⌘?) explains each in full, including when to upload to the printer's card,
   when to stream over USB and when to use a card in the Mac. Hide or bring back tips in
   Settings › Appearance.
-- **Launch screen** with the icon and the motto: "Don't use my tokens to patronize me!"
+- **Launch screen** with the icon and the tagline "Simplifying 3D printing for the masses".
   It fades after a moment or with a click, and can be turned off in Settings › Appearance.
 
 ### Changed
@@ -32,6 +33,12 @@ the release workflow copies that section into the GitHub Release notes.
 - **Connect to Claude, step 3** is now "Claude Code (optional)" and says plainly that
   it's only for Claude in Terminal. When Claude Code isn't installed the step shows as
   skipped instead of offering a command.
+- **Power check.** With the printer switched off, its board still runs on the USB
+  cable's power, so it looked connected and ready. Now, if a heater is told to heat and
+  hasn't warmed by 2° within 40 seconds, Junction shows "Printer power looks off", turns
+  the heaters off so nothing heats by surprise when power returns, stops a print that was
+  waiting to heat, and sends a notification. It also explains the printer's own "Heating
+  failed" stop.
 - **Junction keeps the printer's port to itself** while connected. Another app that tries
   to open it gets "port busy" instead of quietly sharing the connection, which could
   scramble a print Junction is sending. If another app already has the port, Junction

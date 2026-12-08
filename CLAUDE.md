@@ -91,8 +91,8 @@ dependencies, no bloat.
   Menu bar status and notifications (`MenuBar.swift`, `Notifier.swift`) from v0.3 also shipped.
 - **v0.6 (0.6.0):** Print History (`PrintHistory.swift`, `HistoryView.swift`), done folder,
   start time, print view colour from `; filament_colour`, heat-tinted temperature tiles,
-  guidance (`Guide.swift`), launch screen with the tagline "Don't use my tokens to
-  patronize me!" (exact wording, from Sagar and Sagar's son), background G-code loading
+  guidance (`Guide.swift`), launch screen with the tagline "Simplifying 3D printing
+  for the masses" (exact wording, Sagar's choice), power check (heaters that don't warm), background G-code loading
   with `GCodeCache`. Next: Slice writes the filament colour; MQTT events to House Agent.
 - **v0.4 (0.4.0):** Print Queue (`PrintQueue.swift`, `QueueView.swift`) with three print
   methods: upload to the printer's SD over USB with M28/M29 then print (Sagar's default),

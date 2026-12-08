@@ -67,7 +67,8 @@ project should do, and most of it was already there; the rest arrived together: 
 dashboard, the print view taking its colour from the G-code, temperature tiles that glow
 warmer as things heat up, built-in guidance that explains each choice (above all, when to
 upload to the printer's card and when to stream), faster loading of big files, and a
-launch screen with the family motto for AI agents: "Don't use my tokens to patronize me!"
+launch screen with the line that sums up the project: "Simplifying 3D printing for the
+masses."
 
 ## Where it's going
 
