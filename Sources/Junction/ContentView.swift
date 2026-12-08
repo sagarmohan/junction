@@ -7,7 +7,6 @@ struct ContentView: View {
     @Environment(PrinterModel.self) private var printer
     @State private var showImporter = false
     @State private var simSpeed: Double = 60
-    @State private var showConsole = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -131,16 +130,8 @@ struct ContentView: View {
 
             Spacer()
 
-            DisclosureGroup("Console", isExpanded: $showConsole) {
-                ScrollView {
-                    Text(printer.consoleLines.suffix(80).joined(separator: "\n"))
-                        .font(.system(size: 10, design: .monospaced))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .textSelection(.enabled)
-                }
-                .frame(height: 160)
-            }
-            .font(.callout)
+            OpenConsoleButton()
+                .help("Everything sent to and received from the printer, with a command prompt (⇧⌘K)")
         }
         .padding(16)
     }
@@ -186,6 +177,8 @@ struct ContentView: View {
                         }
                     }
                 }
+
+                PrintJobPanel()
 
                 temperatureCard
 

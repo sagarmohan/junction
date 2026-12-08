@@ -1,6 +1,6 @@
 # Junction specification
 
-_Version 0.3.0. Describes what the app does today and how. Kept up to date with every
+_Version 0.3.1. Describes what the app does today and how. Kept up to date with every
 release._
 
 ## 1. Purpose
@@ -108,7 +108,12 @@ Claude never presses these or sends such commands itself.
 - **Notifications:** print finished, stopped early, connection lost mid-print, printer
   error. The same alert isn't repeated within a minute. Not sent for simulations.
 - **About window:** release notes, the story, this spec and future features.
-- **Printer Control window:** see section 4.
+- **Print panel (main window):** SD card file list (listed on connect, Refresh, Mount
+  card), Start (confirm), Pause, Resume, Stop (confirm).
+- **Printer Control window:** motion, temperature and fan, extruder, live tuning,
+  leveling and settings; see section 4.
+- **Console window:** terminal style (green on black) log of everything sent and
+  received, with a `>` prompt. Read-only commands send straight away; others confirm.
 
 ## 7. Stored settings (UserDefaults)
 
@@ -130,6 +135,8 @@ Claude never presses these or sends such commands itself.
 | `AboutView.swift` | About window and a small Markdown renderer |
 | `PrinterControl.swift` | Control commands, locks, SD file list |
 | `ControlPanelView.swift` | Printer Control window |
+| `PrintJobPanel.swift` | Print panel in the main window |
+| `ConsoleView.swift` | Console window |
 
 ## 9. Build and release
 

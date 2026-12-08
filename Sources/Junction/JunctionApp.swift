@@ -32,8 +32,17 @@ struct JunctionApp: App {
         .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(replacing: .appInfo) { AboutMenuButton() }
-            CommandMenu("Printer") { ControlMenuButton() }
+            CommandMenu("Printer") {
+                ControlMenuButton()
+                OpenConsoleButton(withShortcut: true)
+            }
         }
+
+        Window("Console", id: "console") {
+            ConsoleView()
+                .environment(printer)
+        }
+        .windowResizability(.contentMinSize)
 
         Window("Printer Control", id: "control") {
             ControlPanelView()

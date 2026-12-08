@@ -14,8 +14,6 @@ struct ControlPanelView: View {
     @State private var fanPercent: Double = 0
     @State private var speedPercent = 100
     @State private var flowPercent = 100
-    @State private var selectedFile: SDFile.ID?
-    @State private var customCommand = ""
     @State private var pending: PendingAction?
 
     struct PendingAction: Identifiable {
@@ -37,15 +35,12 @@ struct ControlPanelView: View {
                         temperatureCard
                     }
                     GridRow {
-                        printJobCard
-                        VStack(spacing: 16) {
-                            tuningCard
-                            extruderCard
-                        }
+                        tuningCard
+                        extruderCard
                     }
                     GridRow {
                         levelingCard
-                        consoleCard
+                        Color.clear.frame(height: 1)
                     }
                 }
             }
@@ -67,6 +62,11 @@ struct ControlPanelView: View {
 
     @ViewBuilder
     private var statusBanner: some View {
+        statusText
+    }
+
+    @ViewBuilder
+    private var statusText: some View {
         if !printer.canControl {
             banner("Not connected. Connect to the printer in the main window to use these controls.",
                    systemImage: "cable.connector.slash", color: .secondary)
@@ -280,58 +280,6 @@ struct ControlPanelView: View {
         }
     }
 
-    // MARK: - Print job
-
-    private var printJobCard: some View {
-        card("Print from SD card", systemImage: "sdcard") {
-            HStack {
-                Button("Refresh files") { printer.listSDFiles() }
-                Button("Mount card") { printer.mountSDCard() }
-                    .disabled(!printer.canMove)
-                    .help("Re-initialise the SD card (M21)")
-                Spacer()
-            }
-            List(printer.sdFiles, selection: $selectedFile) { file in
-                HStack {
-                    Text(file.displayName).lineLimit(1).truncationMode(.middle)
-                    Spacer()
-                    if let size = file.size {
-                        Text(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
-                            .foregroundStyle(.secondary).monospacedDigit()
-                    }
-                }
-            }
-            .frame(minHeight: 140)
-            .overlay {
-                if printer.sdFiles.isEmpty {
-                    Text("Press Refresh files to list the card.").font(.callout).foregroundStyle(.secondary)
-                }
-            }
-            HStack {
-                Button("Start print…") {
-                    guard let file = printer.sdFiles.first(where: { $0.id == selectedFile }) else { return }
-                    pending = PendingAction(
-                        title: "Start printing \(file.displayName)?",
-                        message: "The printer will heat up and run the file's start G-code, including homing and leveling. Make sure the bed is clear.",
-                        button: "Start print") { printer.startPrint(file) }
-                }
-                .disabled(!printer.canMove || selectedFile == nil)
-                Spacer()
-                Button("Pause") { printer.pausePrint() }
-                    .disabled(!printer.isPrinting)
-                Button("Resume") { printer.resumePrint() }
-                    .disabled(!printer.isPaused)
-                Button("Stop…") {
-                    pending = PendingAction(
-                        title: "Stop this print?",
-                        message: "Aborts the SD print (M524). It can't be resumed. Heaters stay on until you cool down.",
-                        button: "Stop print", destructive: true) { printer.stopPrint() }
-                }
-                .disabled(!printer.jobActive)
-            }
-        }
-    }
-
     // MARK: - Leveling and settings
 
     private var levelingCard: some View {
@@ -358,57 +306,6 @@ struct ControlPanelView: View {
                 Button("Firmware info") { printer.firmwareInfo() }
                 Button("Show settings") { printer.reportSettings() }
             }
-        }
-    }
-
-    // MARK: - Console
-
-    private var consoleCard: some View {
-        card("Console", systemImage: "terminal") {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 1) {
-                        ForEach(Array(printer.consoleLines.suffix(120).enumerated()), id: \.offset) { i, line in
-                            Text(line).font(.system(size: 10, design: .monospaced)).id(i)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .textSelection(.enabled)
-                }
-                .frame(height: 150)
-                .onChange(of: printer.consoleLines.count) {
-                    proxy.scrollTo(min(printer.consoleLines.count, 120) - 1, anchor: .bottom)
-                }
-            }
-            HStack {
-                TextField("G-code, e.g. M114", text: $customCommand)
-                    .textFieldStyle(.roundedBorder)
-                    .font(.system(.callout, design: .monospaced))
-                    .onSubmit(sendCustom)
-                Button("Send", action: sendCustom)
-                    .disabled(customCommand.trimmingCharacters(in: .whitespaces).isEmpty)
-            }
-            Text("Read-only commands are sent straight away; anything else asks first.")
-                .font(.caption).foregroundStyle(.secondary)
-        }
-    }
-
-    private func sendCustom() {
-        let command = customCommand.trimmingCharacters(in: .whitespaces)
-        guard !command.isEmpty else { return }
-        if PrinterModel.isReadOnly(command) {
-            printer.sendCustom(command)
-            customCommand = ""
-        } else {
-            pending = PendingAction(
-                title: "Send \(command)?",
-                message: printer.isPrinting
-                    ? "A print is running. This command may move, heat or change the printer while it prints."
-                    : "This command may move, heat or change the printer.",
-                button: "Send") {
-                    printer.sendCustom(command)
-                    customCommand = ""
-                }
         }
     }
 

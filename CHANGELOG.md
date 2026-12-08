@@ -3,6 +3,17 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [0.3.1] - 2026-12-08
+
+### Changed
+- **Print controls moved to the main window.** A Print panel under the dashboard lists
+  the SD card (refreshed automatically on connect) with Start, Pause, Resume and Stop.
+  They're no longer in the Control Panel.
+- **One console, terminal style.** The console is now its own window, with green text on
+  black and a `>` prompt. Open it with the Console button at the bottom left of the main
+  window or Printer → Console (⇧⌘K). The Control Panel and sidebar no longer have their
+  own console.
+
 ## [0.3.0] - 2026-12-08
 
 ### Added
