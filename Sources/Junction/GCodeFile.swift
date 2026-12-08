@@ -3,6 +3,7 @@ import Foundation
 /// A sliced G-code file, indexed by byte offset so Marlin's
 /// "SD printing byte X/Y" report maps to layer, filament and time.
 struct GCodeFile {
+    let id = UUID()
     let url: URL
     let name: String
     let totalBytes: Int
@@ -11,6 +12,8 @@ struct GCodeFile {
     let totalFilamentMM: Double
     let totalFilamentG: Double?
     let estimatedTotalSeconds: Double?
+    /// Extrusion moves, for the 3D view.
+    let toolpath: Toolpath
 
     // Per-line tables (parallel arrays)
     private let lineStarts: [Int]
@@ -80,6 +83,7 @@ struct GCodeFile {
         var motionTime = 0.0
         var lineMotionTime: [Float] = []
         lineMotionTime.reserveCapacity(200_000)
+        var path = Toolpath()
 
         data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let bytes = raw.bindMemory(to: UInt8.self)
@@ -118,15 +122,20 @@ struct GCodeFile {
                             var dist = ((nx - x) * (nx - x) + (ny - y) * (ny - y) + (nz - z) * (nz - z)).squareRoot()
                             if dist == 0, let e = value("E", in: words) { dist = abs(e) }
                             motionTime += dist / (feed / 60)
-                            x = nx; y = ny; z = nz
+                            var eDelta = 0.0
                             if let e = value("E", in: words) {
                                 if relativeE {
-                                    cumulativeE += e
+                                    eDelta = e
                                 } else {
-                                    cumulativeE += e - lastAbsE
+                                    eDelta = e - lastAbsE
                                     lastAbsE = e
                                 }
+                                cumulativeE += eDelta
                             }
+                            if eDelta > 0 && (nx != x || ny != y) {
+                                path.add(from: (x, y, z), to: (nx, ny, nz), byte: start, layer: Int(layer))
+                            }
+                            x = nx; y = ny; z = nz
                         case "G92":
                             if let e = value("E", in: words) { lastAbsE = e }
                         case "G4":
@@ -168,6 +177,7 @@ struct GCodeFile {
             }
         }
         let estimate = commentTime ?? (sawM73 ? nil : (motionTime > 0 ? motionTime : nil))
+        path.finish(layerCount: Int(layer))
 
         return GCodeFile(
             url: url,
@@ -178,6 +188,7 @@ struct GCodeFile {
             totalFilamentMM: commentFilamentMM ?? cumulativeE,
             totalFilamentG: commentFilamentG,
             estimatedTotalSeconds: estimate,
+            toolpath: path,
             lineStarts: lineStarts,
             lineLayer: lineLayer,
             lineFilamentMM: lineFilament,
@@ -207,5 +218,65 @@ struct GCodeFile {
             }
         }
         return found ? total : nil
+    }
+}
+
+/// The extrusion moves of a G-code file, in file order, grouped by layer.
+struct Toolpath {
+    /// x0, y0, z0, x1, y1, z1 per segment, in printer coordinates (mm).
+    private(set) var points: [Float] = []
+    /// Byte offset of the line that makes each segment.
+    private(set) var byteOffsets: [Int] = []
+    /// layerStarts[L] is the first segment of layer L; layerStarts[layerCount + 1] is the end.
+    private(set) var layerStarts: [Int] = []
+    private(set) var minX = Float.greatestFiniteMagnitude, maxX = -Float.greatestFiniteMagnitude
+    private(set) var minY = Float.greatestFiniteMagnitude, maxY = -Float.greatestFiniteMagnitude
+    private(set) var maxZ: Float = 0
+
+    var segmentCount: Int { byteOffsets.count }
+    var isEmpty: Bool { byteOffsets.isEmpty }
+
+    mutating func add(from a: (Double, Double, Double), to b: (Double, Double, Double), byte: Int, layer: Int) {
+        while layerStarts.count <= layer { layerStarts.append(byteOffsets.count) }
+        points.append(contentsOf: [Float(a.0), Float(a.1), Float(a.2), Float(b.0), Float(b.1), Float(b.2)])
+        byteOffsets.append(byte)
+        minX = min(minX, Float(a.0), Float(b.0)); maxX = max(maxX, Float(a.0), Float(b.0))
+        minY = min(minY, Float(a.1), Float(b.1)); maxY = max(maxY, Float(a.1), Float(b.1))
+        maxZ = max(maxZ, Float(b.2))
+    }
+
+    mutating func finish(layerCount: Int) {
+        while layerStarts.count <= layerCount + 1 { layerStarts.append(byteOffsets.count) }
+        if isEmpty { minX = 0; maxX = 0; minY = 0; maxY = 0 }
+    }
+
+    func segments(inLayer layer: Int) -> Range<Int> {
+        guard layer >= 0, layer + 1 < layerStarts.count else { return 0..<0 }
+        return layerStarts[layer]..<layerStarts[layer + 1]
+    }
+
+    /// Number of segments whose line starts before `byte`, i.e. already sent to the nozzle.
+    func printedSegments(atByte byte: Int) -> Int {
+        var lo = 0, hi = byteOffsets.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if byteOffsets[mid] < byte { lo = mid + 1 } else { hi = mid }
+        }
+        return lo
+    }
+
+    /// The layer that segment `index` belongs to.
+    func layer(ofSegment index: Int) -> Int {
+        var lo = 0, hi = max(layerStarts.count - 2, 0)
+        while lo < hi {
+            let mid = (lo + hi + 1) / 2
+            if layerStarts[mid] <= index { lo = mid } else { hi = mid - 1 }
+        }
+        return lo
+    }
+
+    func endPoint(ofSegment index: Int) -> (x: Float, y: Float, z: Float) {
+        let p = index * 6
+        return (points[p + 3], points[p + 4], points[p + 5])
     }
 }

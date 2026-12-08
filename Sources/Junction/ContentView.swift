@@ -180,16 +180,7 @@ struct ContentView: View {
 
                 temperatureCard
 
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(.quaternary.opacity(0.5))
-                    .frame(height: 180)
-                    .overlay {
-                        VStack(spacing: 6) {
-                            Image(systemName: "cube.transparent").font(.largeTitle)
-                            Text("3D print view arrives in v0.2").font(.callout)
-                        }
-                        .foregroundStyle(.secondary)
-                    }
+                PrintPreviewCard()
             }
             .padding(24)
         }
