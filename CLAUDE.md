@@ -41,6 +41,9 @@ dependencies, no bloat.
 
 - `swift build`, or `./make-app.sh` to build `build/Junction.app` (ad-hoc signed) and install it in
   `/Applications`. `--no-install` skips the install. Code lives on the Mac in `~/Development/Junction`.
+- **Ask Sagar before every install** over /Applications/Junction.app (installing quits
+  and relaunches the app while it may be in use). Building, CI and
+  `./make-app.sh --no-install` are fine without asking.
 - CI: GitHub Actions builds on a macOS runner (`.github/workflows/build.yml`).
 - Releases: bump `VERSION`, add a `CHANGELOG.md` section, then Actions → Release → Run workflow
   (Claude can't push tags from the cloud; Sagar clicks it). `release.yml` builds
