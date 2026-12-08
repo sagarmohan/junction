@@ -2,6 +2,19 @@ import SwiftUI
 import SceneKit
 import AppKit
 
+/// Colour schemes for the print view.
+enum PrintViewColors: String, CaseIterable, Identifiable {
+    /// Everything in Junction orange, shaded by height; the current layer stands out in cyan.
+    case orange = "Orange"
+    /// Each line coloured by what it is (walls, infill, support…).
+    case lineType = "Line type"
+
+    var id: String { rawValue }
+
+    static let currentLayer: (r: Float, g: Float, b: Float) = (0.25, 0.85, 1.00)
+    static let orangeBase: (r: Float, g: Float, b: Float) = (1.00, 0.55, 0.12)
+}
+
 /// SceneKit scene for a G-code toolpath: printed layers solid, remaining layers faint,
 /// the current layer split where the nozzle is, and a marker at the nozzle.
 @MainActor
@@ -70,9 +83,13 @@ final class ToolpathScene {
 
     // MARK: - Loading
 
-    func load(_ path: Toolpath, layerCount: Int, id: UUID) {
-        guard id != loadedID else { return }
+    private(set) var colors: PrintViewColors = .orange
+
+    func load(_ path: Toolpath, layerCount: Int, id: UUID, colors: PrintViewColors) {
+        guard id != loadedID || colors != self.colors else { return }
+        let sameFile = id == loadedID
         loadedID = id
+        self.colors = colors
         toolpath = path
         lastState = nil
         content.childNodes.forEach { $0.removeFromParentNode() }
@@ -87,7 +104,9 @@ final class ToolpathScene {
             content.addChildNode(node)
             layerNodes.append(node)
         }
-        resetCamera()
+        splitPrinted.geometry = nil
+        splitRemaining.geometry = nil
+        if !sameFile { resetCamera() }
     }
 
     func resetCamera() {
@@ -133,7 +152,8 @@ final class ToolpathScene {
             if printedChanged || splitPrinted.geometry == nil {
                 let range = toolpath.segments(inLayer: currentLayer)
                 let cut = min(max(printed, range.lowerBound), range.upperBound)
-                splitPrinted.geometry = geometry(for: range.lowerBound..<cut)
+                splitPrinted.geometry = geometry(for: range.lowerBound..<cut,
+                                                 highlight: colors == .orange ? PrintViewColors.currentLayer : nil)
                 splitPrinted.geometry?.materials = [printedMaterial]
                 splitRemaining.geometry = geometry(for: cut..<range.upperBound)
                 splitRemaining.geometry?.materials = [remainingMaterial]
@@ -168,7 +188,7 @@ final class ToolpathScene {
     /// Each extrusion move becomes a bead: a diamond cross-section (top, right, bottom, left)
     /// swept from start to end, sized by the slicer's line width and layer height, with
     /// normals that make it shade like a rounded line. Coloured by feature type.
-    private func geometry(for range: Range<Int>) -> SCNGeometry? {
+    private func geometry(for range: Range<Int>, highlight: (r: Float, g: Float, b: Float)? = nil) -> SCNGeometry? {
         guard !range.isEmpty else { return nil }
         let pts = toolpath.points
         let n = range.count
@@ -188,7 +208,7 @@ final class ToolpathScene {
             guard len > 0 else { continue }
             let sx = -dy / len, sy = dx / len           // sideways, in the XY plane
             let hw = toolpath.widths[i] / 2, hh = toolpath.heights[i] / 2
-            let c = Toolpath.featureList[Int(toolpath.features[i]) < Toolpath.featureList.count ? Int(toolpath.features[i]) : 0].color
+            let c = highlight ?? color(ofSegment: i, z: az)
 
             for (ex, ey, ez) in [(ax, ay, az), (bx, by, bz)] {
                 let mz = ez - hh                        // the nozzle sits on top of the bead
@@ -225,6 +245,20 @@ final class ToolpathScene {
         let element = SCNGeometryElement(indices: indices, primitiveType: .triangles)
         return SCNGeometry(sources: [source(positions, .vertex), source(normals, .normal), source(colors, .color)],
                            elements: [element])
+    }
+
+    private func color(ofSegment i: Int, z: Float) -> (r: Float, g: Float, b: Float) {
+        switch colors {
+        case .lineType:
+            let f = Int(toolpath.features[i])
+            return Toolpath.featureList[f < Toolpath.featureList.count ? f : 0].color
+        case .orange:
+            // Darker at the bottom, brighter at the top, so the shape reads in 3D.
+            let t = toolpath.maxZ > 0 ? min(max(z / toolpath.maxZ, 0), 1) : 1
+            let k = 0.55 + 0.45 * t
+            let o = PrintViewColors.orangeBase
+            return (o.r * k, o.g * k, o.b * k)
+        }
     }
 
     /// The Ender 3 V2's 220 × 220 mm bed.
@@ -292,6 +326,7 @@ struct PrintPreviewCard: View {
     @State private var maxLayer: Double = 0
     @State private var hideRemaining = false
     @State private var resetCount = 0
+    @AppStorage("printViewColors") private var colors: PrintViewColors = .orange
 
     var body: some View {
         GroupBox {
@@ -301,7 +336,19 @@ struct PrintPreviewCard: View {
                         .id(resetCount)
                         .frame(minHeight: 380)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
-                    FeatureLegend(features: file.toolpath.featuresPresent)
+                    HStack(alignment: .top) {
+                        if colors == .lineType {
+                            FeatureLegend(features: file.toolpath.featuresPresent)
+                        } else {
+                            OrangeLegend()
+                        }
+                        Picker("Colours", selection: $colors) {
+                            ForEach(PrintViewColors.allCases) { Text($0.rawValue).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .fixedSize()
+                    }
                     HStack(spacing: 12) {
                         Text("Layers").font(.caption).foregroundStyle(.secondary)
                         Slider(value: $maxLayer, in: 0...Double(max(file.layerCount, 1)))
@@ -324,6 +371,7 @@ struct PrintPreviewCard: View {
                 .onChange(of: printer.fileMatchesPrint) { refresh() }
                 .onChange(of: maxLayer) { refresh() }
                 .onChange(of: hideRemaining) { refresh() }
+                .onChange(of: colors) { load(file) }
             } else {
                 VStack(spacing: 6) {
                     Image(systemName: "cube.transparent").font(.largeTitle)
@@ -338,7 +386,7 @@ struct PrintPreviewCard: View {
 
     private func load(_ file: GCodeFile) {
         let isNew = controller.loadedID != file.id
-        controller.load(file.toolpath, layerCount: file.layerCount, id: file.id)
+        controller.load(file.toolpath, layerCount: file.layerCount, id: file.id, colors: colors)
         if isNew { maxLayer = Double(file.layerCount) }
         refresh()
     }
@@ -369,6 +417,24 @@ struct FeatureLegend: View {
                 }
                 Spacer()
             }
+        }
+    }
+}
+
+struct OrangeLegend: View {
+    var body: some View {
+        HStack(spacing: 14) {
+            swatch(PrintViewColors.orangeBase, "Printed")
+            swatch(PrintViewColors.currentLayer, "Current layer")
+            swatch((0.55, 0.55, 0.58), "Remaining")
+            Spacer()
+        }
+    }
+
+    private func swatch(_ c: (r: Float, g: Float, b: Float), _ name: String) -> some View {
+        HStack(spacing: 5) {
+            Circle().fill(Color(red: Double(c.r), green: Double(c.g), blue: Double(c.b))).frame(width: 8, height: 8)
+            Text(name).font(.caption).foregroundStyle(.secondary)
         }
     }
 }

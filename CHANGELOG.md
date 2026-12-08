@@ -3,6 +3,15 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [0.2.3] - 2026-12-08
+
+### Changed
+- **Print view colours.** New default "Orange" scheme: the whole model in Junction
+  orange, darker at the bottom and brighter at the top, with the layer being printed
+  in cyan so it stands out. A switch under the view picks "Line type" instead.
+- "Line type" colours: inner walls are now near-white instead of pale yellow, which was
+  hard to see. Gap fill and skirt are muted grey.
+
 ## [0.2.2] - 2026-12-08
 
 ### Changed

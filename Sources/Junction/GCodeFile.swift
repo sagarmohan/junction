@@ -321,19 +321,19 @@ extension Toolpath {
 
     /// PrusaSlicer's ;TYPE: names, with colours close to its preview. Index 0 is "other".
     static let featureList: [Feature] = [
-        // Warm colours for walls, cool colours for everything inside, so outlines stand
-        // out from infill on the dark background.
+        // Orange outer walls, white inner walls, cool colours for everything inside, so
+        // outlines stand out from infill on the dark background.
         Feature(name: "Other", color: (0.55, 0.57, 0.60)),
         Feature(name: "External perimeter", color: (1.00, 0.55, 0.12)),
-        Feature(name: "Perimeter", color: (1.00, 0.84, 0.32)),
+        Feature(name: "Perimeter", color: (0.92, 0.92, 0.94)),
         Feature(name: "Overhang perimeter", color: (0.96, 0.27, 0.47)),
         Feature(name: "Internal infill", color: (0.18, 0.76, 0.86)),
         Feature(name: "Solid infill", color: (0.27, 0.46, 0.96)),
         Feature(name: "Top solid infill", color: (0.62, 0.86, 1.00)),
         Feature(name: "Ironing", color: (0.86, 0.68, 1.00)),
         Feature(name: "Bridge infill", color: (0.66, 0.42, 0.96)),
-        Feature(name: "Gap fill", color: (0.93, 0.93, 0.93)),
-        Feature(name: "Skirt/Brim", color: (0.50, 0.52, 0.56)),
+        Feature(name: "Gap fill", color: (0.60, 0.62, 0.66)),
+        Feature(name: "Skirt/Brim", color: (0.45, 0.47, 0.52)),
         Feature(name: "Support material", color: (0.36, 0.86, 0.46)),
         Feature(name: "Support material interface", color: (0.20, 0.62, 0.36)),
         Feature(name: "Wipe tower", color: (0.62, 0.90, 0.62)),
