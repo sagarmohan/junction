@@ -1,6 +1,6 @@
 # The story of Junction
 
-_Last updated: build 18, version 0.2.5 (8 December 2026). Refreshed every 10 builds or
+_Last updated: build 47, version 0.5.0 (8 December 2026). Refreshed every 10 builds or
 with each major feature._
 
 > **Draft.** The line marked _[to confirm]_ is Claude's best guess. Sagar will replace
@@ -47,9 +47,25 @@ finished and failed prints, reconnecting by itself, and an icon: arrows divergin
 gradient on graphite. The print view went through several colour schemes before
 settling on the filament's own colour, starting with Bambu green.
 
+Then it learned to drive the printer, not just watch it. A Control window covers motion,
+temperatures, fan, tuning and bed levelling, with locks during a print and a confirmation
+for anything risky, and a green-on-black console window for the raw conversation.
+Version 0.4 added a Print Queue: files are uploaded to the printer's SD card over USB and
+printed from there, or streamed line by line, or copied to a card in the Mac. Claude can
+add files to the queue through a small MCP server, but can't start a print.
+
+Version 0.5 made Junction a complete workflow from idea to print. The main window was
+redesigned in the standard macOS style, with Print at the top of the sidebar and the
+connection tucked into a row that shows its status, and the less-used options moved to a
+Settings window. The **Model Marketplace** browses MakerWorld and Printables inside the
+app, **Slice** turns a downloaded model into G-code with PrusaSlicer or OrcaSlicer, and
+the result goes straight into the queue.
+
 ## Where it's going
 
-Junction should become the Ender's full host: starting prints over USB, a safety
-watchdog that can cut power, camera snapshots and filament-aware profiles. The guiding
+Next come print history, the print view taking its colour from the G-code, faster big
+files and built-in guidance that explains each choice as you make it. Further out: native
+iPhone and Apple Watch apps, filament inventory, a safety watchdog that can cut power,
+and camera snapshots. The guiding
 rule stays the same as on day one: small, native, and never risky for a print in
 progress. See **Future features**.

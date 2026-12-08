@@ -9,6 +9,10 @@ What's planned, roughly in order. Shipped items move to the release notes.
   failed). Reprint from history in one click.
 - **Print view follows the filament.** Read the slicer's filament colour from the G-code
   (`; filament_colour = #RRGGBB`) so the model shows in the real colour of the spool.
+- **Built-in guidance.** Short tips and walkthroughs where you need them: which print
+  method to pick (upload to the printer's SD card, stream over USB, or a card in the
+  Mac) and why, how Simulate works, and how to manage the queue. Shown the first time and
+  always reachable from a help button.
 - **Faster big files.** Parse G-code and build the 3D view in the background, so large
   files open as quickly as the Benchy (about 4–5 s today).
 
