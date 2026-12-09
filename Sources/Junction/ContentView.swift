@@ -210,6 +210,7 @@ struct ContentView: View {
     private func queueRow(_ item: QueueItem, onCard: Bool) -> some View {
         let uploading = printer.hostJob?.isActive == true && printer.hostJob?.itemID == item.id
         return HStack(spacing: 8) {
+            DragHandle()
             Image(systemName: onCard ? "sdcard.fill" : "arrow.up.circle")
                 .foregroundStyle(onCard ? Color.green : Color.orange)
                 .help(onCard ? "On the printer's card as \(item.sdName ?? "")" : "Not on the card yet")
@@ -238,6 +239,8 @@ struct ContentView: View {
                     .disabled(!printer.canPrintFromQueue)
             }
             Button("Show in Print Queue") { showInQueue(item.id) }
+            Divider()
+            QueueMoveMenu(item: item)
             Divider()
             Button("Remove from Queue", role: .destructive) { queue.remove(item.id) }
                 .disabled(uploading)

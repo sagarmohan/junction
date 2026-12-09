@@ -5,7 +5,7 @@ cable, shows what the printer is doing, keeps a queue of prints, and can send pr
 the printer. This guide covers everything in Junction 0.6. For short help on one topic,
 press ⌘? or any ? button in the app.
 
-_Last updated for version 0.6.0, build 78._
+_Last updated for version 0.6.0, build 79._
 
 ## Contents
 
@@ -103,8 +103,13 @@ The top item in each group is next.
 - **Add prints** by pressing + or dragging .gcode files onto the main window or the Print
   Queue window, by slicing a model with Slice, by downloading G-code from the
   Marketplace, or by asking Claude.
-- **Reorder** by dragging within a group. **Rename** by editing the title. Add a note if
-  you like.
+- **Reorder** by grabbing a row by its ≡ handle and dragging it up or down within its
+  group, in the sidebar or the Print Queue window. Or right-click a file and choose
+  **Move to Top**, **Move Up**, **Move Down** or **Move to Bottom**. In the Print Queue
+  window, the selected file also has **Move Up** and **Move Down** buttons (⌥⌘↑ and ⌥⌘↓)
+  and shows its place in its group. Files move within their group: Ready on the card or
+  Waiting to go on the card.
+- **Rename** by editing the title. Add a note if you like.
 - **Remove** with right-click › Remove, the trash button or the Delete key.
 - **Print** by selecting an item and pressing Print, or right-click it. Junction confirms
   before anything heats or moves.

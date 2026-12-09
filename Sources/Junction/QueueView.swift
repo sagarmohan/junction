@@ -185,6 +185,8 @@ struct QueueView: View {
             }
         }
         Divider()
+        QueueMoveMenu(item: item)
+        Divider()
         Button("Show in Dashboard") { printer.loadFile(queue.url(of: item)) }
         Button("Show in Finder") { queue.revealInFinder(item) }
         Divider()
@@ -252,12 +254,36 @@ struct QueueView: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
+            moveButtons(item)
             if let note = item.note, !note.isEmpty {
                 Text(note).font(.callout).padding(8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
             }
         }
+    }
+
+    /// Visible Move Up / Move Down (⌥⌘↑ / ⌥⌘↓), so reordering doesn't depend on finding drag.
+    private func moveButtons(_ item: QueueItem) -> some View {
+        let group = printer.queueGroupIDs(of: item)
+        let i = group.firstIndex(of: item.id) ?? 0
+        return HStack(spacing: 8) {
+            Text("Place \(i + 1) of \(group.count) \(printer.cardFile(for: item) != nil ? "ready on the card" : "waiting")")
+                .font(.caption).foregroundStyle(.secondary)
+            Button { queue.nudge(item.id, .up, within: group) } label: {
+                Label("Move Up", systemImage: "arrow.up")
+            }
+            .keyboardShortcut(.upArrow, modifiers: [.command, .option])
+            .disabled(i == 0)
+            Button { queue.nudge(item.id, .down, within: group) } label: {
+                Label("Move Down", systemImage: "arrow.down")
+            }
+            .keyboardShortcut(.downArrow, modifiers: [.command, .option])
+            .disabled(i >= group.count - 1)
+            Button("Move to Top") { queue.nudge(item.id, .top, within: group) }
+                .disabled(i == 0)
+        }
+        .controlSize(.small)
     }
 
     private func actions(_ item: QueueItem) -> some View {
@@ -511,6 +537,7 @@ struct QueueRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
+            DragHandle()
             Image(systemName: onCard ? "sdcard.fill" : "arrow.up.circle")
                 .foregroundStyle(onCard ? Color.green : Color.orange)
                 .frame(width: 18)
@@ -535,6 +562,32 @@ struct QueueRow: View {
             if active { Image(systemName: "printer.fill").foregroundStyle(Color.accentColor) }
         }
         .padding(.vertical, 3)
+    }
+}
+
+/// Move to Top / Up / Down / to Bottom for one queue item, within its group.
+struct QueueMoveMenu: View {
+    @Environment(PrinterModel.self) private var printer
+    let item: QueueItem
+
+    var body: some View {
+        let group = printer.queueGroupIDs(of: item)
+        let i = group.firstIndex(of: item.id) ?? 0
+        let queue = PrintQueue.shared
+        Button("Move to Top") { queue.nudge(item.id, .top, within: group) }.disabled(i == 0)
+        Button("Move Up") { queue.nudge(item.id, .up, within: group) }.disabled(i == 0)
+        Button("Move Down") { queue.nudge(item.id, .down, within: group) }.disabled(i >= group.count - 1)
+        Button("Move to Bottom") { queue.nudge(item.id, .bottom, within: group) }.disabled(i >= group.count - 1)
+    }
+}
+
+/// The grip shown on queue rows so it's clear they can be dragged.
+struct DragHandle: View {
+    var body: some View {
+        Image(systemName: "line.3.horizontal")
+            .font(.caption)
+            .foregroundStyle(.tertiary)
+            .help("Drag to change the order, or right-click › Move Up / Move Down")
     }
 }
 

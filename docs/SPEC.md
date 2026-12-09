@@ -230,7 +230,9 @@ time and the 3D view still work.
   card:** Put on card (upload only), Put on card and print, **Upload all to card**
   (uploads each waiting item in order, 2 s apart, stopping on a failure or cancel), Print
   over USB. **Only on the card:** `sdFiles` not claimed by any item; Print, Delete, Delete
-  all. Drag reorders within a group (the group's slots in the full list are refilled).
+  all. Drag reorders within a group (the group's slots in the full list are refilled); rows
+  show a ≡ handle. Context menus have Move to Top / Up / Down / to Bottom (`PrintQueue.nudge`),
+  and the Print Queue window's detail has Move Up / Move Down (⌥⌘↑ / ⌥⌘↓) with "Place n of m".
   **Put the next file on the card when a print finishes** (`autoUploadNext`, on by
   default): 10 s after a print finishes (after the finished file's M30), the first waiting
   item is uploaded. Uploads are refused while a print runs, because Marlin can't write to

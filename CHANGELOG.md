@@ -5,6 +5,11 @@ the release workflow copies that section into the GitHub Release notes.
 
 ## [Unreleased]
 
+### Changed
+- **Reordering the Print Queue is easier to find.** Rows show a ≡ drag handle. Right-click
+  a file for Move to Top, Move Up, Move Down and Move to Bottom. The Print Queue window
+  shows the selected file's place in its group with Move Up / Move Down buttons (⌥⌘↑ / ⌥⌘↓).
+
 ### Fixed
 - **The print view now follows prints Junction put on the SD card.** It needed the card's
   copy to be exactly the size Junction worked out, and when it wasn't, the model sat

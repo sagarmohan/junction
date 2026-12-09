@@ -142,6 +142,21 @@ final class PrintQueue {
         save()
     }
 
+    enum Nudge { case top, up, down, bottom }
+
+    /// Moves one item within its group (Move to Top / Up / Down / to Bottom).
+    func nudge(_ id: UUID, _ how: Nudge, within group: [UUID]) {
+        guard let i = group.firstIndex(of: id), group.count > 1 else { return }
+        let dest: Int
+        switch how {
+        case .top: dest = 0
+        case .up: dest = max(i - 1, 0)
+        case .down: dest = min(i + 2, group.count)
+        case .bottom: dest = group.count
+        }
+        move(within: group, fromOffsets: IndexSet(integer: i), toOffset: dest)
+    }
+
     func rename(_ id: UUID, to name: String) {
         guard let i = items.firstIndex(where: { $0.id == id }), !name.isEmpty else { return }
         items[i].name = name

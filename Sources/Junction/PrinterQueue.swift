@@ -236,6 +236,11 @@ extension PrinterModel {
     /// Queue items already on the card: Print starts them at once.
     var queueReadyOnCard: [QueueItem] { PrintQueue.shared.items.filter { cardFile(for: $0) != nil } }
 
+    /// The IDs of the group `item` sits in (ready on the card, or waiting), in queue order.
+    func queueGroupIDs(of item: QueueItem) -> [UUID] {
+        (cardFile(for: item) != nil ? queueReadyOnCard : queueWaiting).map(\.id)
+    }
+
     /// Queue items that still need to go on the card (or be streamed).
     var queueWaiting: [QueueItem] { PrintQueue.shared.items.filter { cardFile(for: $0) == nil } }
 

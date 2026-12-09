@@ -47,7 +47,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .printMethods:
             return "Putting a file on the printer's card and printing from there is the safe choice. Print over USB starts at once but needs the Mac awake the whole time."
         case .queue:
-            return "The Print Queue shows what's ready on the printer's card, what still has to go on it, and files only on the card. Drag to reorder; right-click to print, put on the card or remove."
+            return "The Print Queue shows what's ready on the printer's card, what still has to go on it, and files only on the card. Drag a row by its ≡ handle to reorder, or right-click › Move Up / Move Down; right-click to print, put on the card or remove."
         case .simulate:
             return "Simulate plays the loaded G-code back at 60–1000× with no printer, so you can check layers, time and the 3D view before printing."
         case .history:
@@ -95,7 +95,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("Waiting to go on the card", "Queued files not on the card yet. Put on card copies one without printing; Upload all to card copies them all, one after another. Print over USB is in the right-click menu."),
                 .step("Only on the card", "Files on the card that aren't in the queue, such as ones copied on another computer. Print them, or delete them to tidy up (⌘-click or ⇧-click to pick several)."),
                 .step("Add prints", "Press + or drag .gcode files in, slice a model with Slice, download from the Marketplace, or ask Claude (it can add files but never start a print)."),
-                .step("Order", "Drag items within a group to change the order. The top one is next."),
+                .step("Order", "Drag a row by its ≡ handle, or right-click › Move Up / Move Down (⌥⌘↑ / ⌥⌘↓ in the Print Queue window). The top one in each group is next."),
                 .step("Next file on the card", "When a print finishes, Junction can put the next waiting file on the card while you clear the bed. Turn this on or off in the Print Queue window or Settings › Print queue."),
                 .step("Check card", "Junction reads the card when it connects and after every upload, print and delete. The refresh button reads it again."),
                 .step("When it's done", "A finished queue print leaves the Print Queue, its file is deleted from the card (Settings › Printer) and its G-code moves to the done folder (Settings › Print queue). Print History can put it back."),
