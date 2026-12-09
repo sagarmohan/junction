@@ -10,6 +10,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         Notifier.shared.setUp(printer: PrinterModel.shared)
         PrinterModel.shared.startUp()
+        // Start watching for files Claude sends, even before the Queue window is opened.
+        _ = PrintQueue.shared
+        // Listen for models handed over for slicing (e.g. from the model library).
+        _ = SliceSession.shared
     }
 
     // Keep watching the print from the menu bar after the window is closed.
@@ -27,14 +31,27 @@ struct JunctionApp: App {
         Window("Junction", id: "main") {
             ContentView()
                 .environment(printer)
-                .frame(minWidth: 860, minHeight: 560)
+                .frame(minWidth: 1100, minHeight: 680)
         }
         .windowResizability(.contentMinSize)
+        .windowToolbarStyle(.unified)
         .commands {
-            CommandGroup(replacing: .appInfo) { AboutMenuButton() }
+            CommandGroup(replacing: .help) {
+                GuideMenuButton()
+                VideoMenuButton()
+                WhatsNewMenuButton()
+            }
+            CommandGroup(replacing: .appInfo) {
+                AboutMenuButton()
+                ClaudeSetupMenuButton()
+            }
             CommandMenu("Printer") {
                 ControlMenuButton()
                 OpenConsoleButton(withShortcut: true)
+                QueueMenuButton()
+                HistoryMenuButton()
+                SliceMenuButton()
+                MarketplaceMenuButton()
             }
         }
 
@@ -50,10 +67,52 @@ struct JunctionApp: App {
         }
         .windowResizability(.contentMinSize)
 
+        Window("Connect to Claude", id: "claude-setup") {
+            ClaudeSetupView()
+        }
+        .windowResizability(.contentSize)
+
+        Window("Slice", id: "slice") {
+            SliceView()
+                .frame(minWidth: 900, minHeight: 600)
+        }
+        .windowResizability(.contentMinSize)
+
+        Window("Print Queue", id: "queue") {
+            QueueView()
+                .environment(printer)
+        }
+        .windowResizability(.contentMinSize)
+
+        Window("Junction Guide", id: "guide") {
+            GuideView()
+        }
+        .windowResizability(.contentMinSize)
+
+        Window("Print History", id: "history") {
+            HistoryView()
+        }
+        .windowResizability(.contentMinSize)
+
+        Window("Model Marketplace", id: "marketplace") {
+            MarketplaceView()
+        }
+        .windowResizability(.contentMinSize)
+
+        Window("Junction Tour", id: "video") {
+            VideoView()
+        }
+        .windowResizability(.contentMinSize)
+
         Window("About Junction", id: "about") {
             AboutView()
         }
         .windowResizability(.contentMinSize)
+
+        Settings {
+            SettingsView()
+                .environment(printer)
+        }
 
         MenuBarExtra {
             MenuBarPanel()

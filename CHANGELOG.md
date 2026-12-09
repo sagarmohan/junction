@@ -3,6 +3,185 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [Unreleased]
+
+### Added
+- **The Junction tour video.** A narrated walk-through of Junction (about ten minutes)
+  is built into the app. Watch it from Help › Watch the Junction Tour, the Watch the tour
+  button in About, or the Junction Guide (⌘?).
+
+### Changed
+- **Reordering the Print Queue is easier to find.** Rows show a ≡ drag handle. Right-click
+  a file for Move to Top, Move Up, Move Down and Move to Bottom. The Print Queue window
+  shows the selected file's place in its group with Move Up / Move Down buttons (⌥⌘↑ / ⌥⌘↓).
+
+### Fixed
+- **Deleting files from the SD card shows progress and checks the result.** Delete all
+  sent every delete at once with no feedback, and some could be lost. Junction now deletes
+  one file at a time, waiting for the printer's answer, shows "Deleting 3 of 12…", then
+  reads the card again and says whether everything went or which files are still there.
+- **The print view now follows prints Junction put on the SD card.** It needed the card's
+  copy to be exactly the size Junction worked out, and when it wasn't, the model sat
+  still while the print ran. A size within 2% now counts as the same file, and positions
+  are scaled to fit, so the view, layer, time left and filament follow the print. A note
+  under the progress says when it's following by progress, and the Console records the
+  card's real size.
+- A file Junction started is still deleted from the card after it finishes when the
+  card's size is slightly different.
+
+## [0.6.0] - 2026-12-08
+
+### Added
+- **Print History** (toolbar History, Printer → Print History…, ⌘Y). Every print that
+  finishes, stops or fails is kept with its start time, how long it took against the
+  slicer's estimate, filament used and how far it got. Totals at the top. **Print Again**
+  puts a print back in Up next.
+- **Done folder.** When a print from the queue finishes, its G-code leaves Up next and
+  moves to the done folder. Choose the folder or turn this off in Settings › Print queue.
+- **Start time** on the dashboard, next to the finish time, with how long ago it began
+  (marked "about" when Junction joined a print already running).
+- **Print view can follow the G-code's filament colour.** Tick *From G-code* under the
+  print view to draw a file in the colour its slicer wrote (`filament_colour`). It's off
+  by default, so the model stays Bambu green, or the colour you pick.
+- **Built-in guidance.** Tips appear the first time you meet a feature (getting started,
+  which way to print, managing the queue, Simulate, History) and the **Junction Guide**
+  (Help menu, ⌘?) explains each in full, including when to upload to the printer's card,
+  when to stream over USB and when to use a card in the Mac. Hide or bring back tips in
+  Settings › Appearance.
+- **User Guide.** A full guide to Junction for new users: connecting, the four ways to
+  print, the queue, Simulate, slicing, the Marketplace, Connecting Claude, History, the
+  power-off check, Settings, shortcuts and troubleshooting. Read it in About › User guide
+  or Help › Junction User Guide. The Junction Guide (⌘?) gained topics for the
+  Marketplace, Claude and the power check, and links to the full guide.
+- **Launch screen** with the icon and the tagline "Simplifying 3D printing for the masses".
+  It fades after a moment or with a click, and can be turned off in Settings › Appearance.
+
+### Changed
+- **One Print Queue.** The sidebar's Up next and SD card sections, and the Queue window,
+  are now one **Print Queue** that checks the printer's card. It groups items as **Ready
+  on the card** (Print starts them at once, with no copying), **Waiting to go on the card**
+  (Put on card, Put on card and print, Upload all to card, Print over USB) and **Only on
+  the card** (files the queue doesn't know, to print or delete).
+- **Upload all to card** copies every waiting file, one after another, while the printer is
+  free. **Put the next file on the card when a print finishes** (on by default) copies the
+  next one while you clear the bed. The printer can't write to its card mid-print, so
+  uploads always wait for it to be free.
+- "Upload to SD only" is now **Put on card**, and printing a queued file that's already on
+  the card no longer copies it again.
+- **Upload to SD only** is now a button next to Upload to SD and print in the Queue
+  window (it was under More), and the print confirmation offers it too, so you can put a
+  file on the card without starting it. The sidebar has it too: right-click an Up next
+  item, or select one and press Upload to SD Only in the Now printing card.
+- **Connect to Claude, step 3** is now "Claude Code (optional)" and says plainly that
+  it's only for Claude in Terminal. When Claude Code isn't installed the step shows as
+  skipped instead of offering a command.
+- **SD card file management.** Right-click a file on the printer's card to delete it, or
+  ⌘-click and ⇧-click to pick several and delete them together (always with a
+  confirmation, never during a print). The **+** in the SD card header uploads a G-code
+  file from the Mac to the card without starting it. Files show the date they were put on
+  the card where it's known (files Junction uploaded, or all files on firmware that
+  reports dates).
+- **What's New** appears once after each new build with what changed since the build you
+  last opened; Help › What's New in Junction shows it again.
+- **Toolbar buttons show their names** next to their icons (Open, Simulate, Control,
+  Slice, Queue, History, Console), in the main, Queue and History windows, so you don't
+  have to hover to find out what they do.
+- **The story** in About is rewritten for anyone who uses Junction: why it exists.
+- **Power check.** With the printer switched off, its board still runs on the USB
+  cable's power, so it looked connected and ready. Now, if a heater is told to heat and
+  hasn't warmed by 2° within 40 seconds, Junction shows "Printer power looks off", turns
+  the heaters off so nothing heats by surprise when power returns, stops a print that was
+  waiting to heat, and sends a notification. It also explains the printer's own "Heating
+  failed" stop.
+- **Junction keeps the printer's port to itself** while connected. Another app that tries
+  to open it gets "port busy" instead of quietly sharing the connection, which could
+  scramble a print Junction is sending. If another app already has the port, Junction
+  says so plainly.
+- **Temperature tiles warm up with the heat:** a cool blue wash at room temperature turns
+  amber, orange and then red as the nozzle or bed reaches printing temperature. The
+  temperature chart has the same scale behind it.
+- **Big files open faster.** G-code is read in the background (the window stays usable and
+  shows "Reading…"), a file read recently opens instantly (queue files are read ahead),
+  and building the 3D view does far less work.
+
+### Fixed
+- **OrcaSlicer slicing** failed with "run found error, exit". Orca only sets up its
+  printer profiles the first time its app is opened, so Settings › Slicer now says when
+  that's still needed, with Open OrcaSlicer and Check again buttons. Junction also points
+  Orca at its data folder and uses the right PLA profile for the Ender 3 V2.
+- Slicer errors now show the slicer's own explanation instead of a generic last line.
+
+## [0.5.0] - 2026-12-08
+
+### Added
+- **Slicing** (toolbar Slice button, Printer → Slice a Model…, ⇧⌘S). Drop in an STL, 3MF
+  or OBJ and it appears on the Ender 3 V2's bed. Rotate it in quarter turns, scale it,
+  or remove it, and add more models. A short settings panel covers layer height, walls,
+  infill and pattern, supports, skirt or brim, nozzle and bed temperatures and speed.
+  Presets (Standard, Fine, Draft, Strong) can be changed and saved under your own names.
+  **Slice and add to queue** puts the G-code straight into the Print Queue. Layers preview
+  shows the sliced result, with the time, filament and layer count. "More settings in
+  PrusaSlicer…" opens the models in the slicer itself.
+- **Settings › Slicer:** pick PrusaSlicer (recommended) or OrcaSlicer, let Junction
+  download the official release from GitHub and install it (or point it at one you
+  already have), then slice a test cube. Junction doesn't include a slicer; it runs the
+  one you install.
+- **Model Marketplace** (Printer → Model Marketplace…, ⇧⌘L, or Marketplace in the
+  sidebar): browse MakerWorld and Printables inside Junction. Sign in as usual and click a
+  model's Download button; Junction keeps the file and offers **Open in Slice** (or **Add
+  to Up Next** for G-code). Zips are unpacked so you can pick the part. Star pages to keep
+  them as favourites; recent downloads are listed in the sidebar. Settings has a switch to
+  open downloads in Slice right away, the downloads folder and Sign Out.
+
+### Changed
+- **Redesigned main window** in the standard macOS style:
+  - A native sidebar with **Print** at the top: a *Now printing* card (progress, layer,
+    time left, Pause/Resume/Stop, or Print for the selected file), then **Up next** (the
+    queue; right-click to print, show or remove, drag to reorder), **Marketplace**,
+    **SD card** (the card's files in their own scrolling area, about five rows tall, with
+    system files such as the Mac's hidden Trash folder left out; right-click to print), and **Watching** (the G-code Junction tracks). Each section
+    collapses from its header and remembers how you left it.
+  - The printer connection is one row at the bottom of the sidebar showing its status
+    ("Connected · usbserial-1320"). Click it to expand the port picker, Connect and
+    auto-connect.
+  - Open G-code, Simulate (with a speed menu), Control, Queue and Console are in the
+    window toolbar.
+  - Nozzle and bed temperatures are tiles on the dashboard; click one for the 15-minute
+    chart.
+- **Tidy SD card:** when a print Junction started or uploaded finishes, Junction deletes
+  the file from the card. Stopped or failed prints are kept, and prints started from the
+  printer's own screen are never touched. Turn it off in Settings › Printer.
+- **Settings window** (Junction → Settings…, ⌘,): auto-connect, the sliced-files folder
+  (Choose…/Clear), the print queue's folder (Show in Finder), the Claude connection
+  (status and Set Up…) and the default simulation speed.
+
+## [0.4.0] - 2026-12-08
+
+### Added
+- **Print Queue** (Printer → Print Queue…, ⌘J, the sidebar or the menu bar). Prints wait
+  here in order. Drag to reorder, delete, rename, add with + or by dropping files. Each
+  one shows layers, slicer time, filament and a 3D preview.
+- **Print from the queue**, three ways:
+  - **Upload to SD and print** (default): Junction writes the file onto the printer's SD
+    card over USB, then starts it from the card. The print doesn't depend on the Mac,
+    and the file stays on the card. Copying is slow (about 2–4 KB/s), so a Benchy takes
+    roughly 15–30 minutes before it starts.
+  - **Print over USB**: starts straight away and streams the file. The Mac must stay on
+    and connected; Junction keeps it awake until the print ends. Pause, resume and stop
+    (stop halts the queued moves at once, turns the heaters off and lifts the nozzle).
+  - **Copy to an SD card in the Mac** (a USB card reader) and eject it, to carry over.
+  Every print asks for confirmation first. Uploads use 8.3 file names, like
+  `CABLECLI.GCO`.
+- **Claude can add prints to the queue.** Junction ships `junction-mcp`, a small local
+  MCP server. **Junction → Connect to Claude…** (also in the Queue window) walks through
+  it: it checks the server works, connects Claude Desktop (adding Junction to its config,
+  with a backup, and offering to restart Claude) and Claude Code (for all projects), and
+  shows an example to try. Claude can add G-code (from a file or text), list the queue
+  and remove items. Items from Claude are marked "From Claude". Claude can't start a
+  print.
+- Prints Junction uploaded, or copied to a card, are recognised when they run and the
+  dashboard follows them with the right file automatically.
+
 ## [0.3.2] - 2026-12-08
 
 ### Fixed

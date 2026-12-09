@@ -12,6 +12,8 @@ struct GCodeFile {
     let totalFilamentMM: Double
     let totalFilamentG: Double?
     let estimatedTotalSeconds: Double?
+    /// The slicer's filament colour (`; filament_colour = #RRGGBB`), when it set a real one.
+    let filamentColorHex: String?
     /// Extrusion moves, for the 3D view.
     let toolpath: Toolpath
 
@@ -51,9 +53,15 @@ struct GCodeFile {
 
     // MARK: - Parsing
 
+    /// Reads and parses a file, reusing a recent parse of the same unchanged file (the
+    /// queue reads its files in the background, so opening one later is instant).
     static func load(url: URL) throws -> GCodeFile {
+        let key = GCodeCache.key(for: url)
+        if let key, let cached = GCodeCache.shared.file(for: key) { return cached }
         let data = try Data(contentsOf: url, options: .mappedIfSafe)
-        return parse(data: data, url: url)
+        let file = parse(data: data, url: url)
+        if let key { GCodeCache.shared.store(file, for: key) }
+        return file
     }
 
     static func parse(data: Data, url: URL) -> GCodeFile {
@@ -75,6 +83,7 @@ struct GCodeFile {
         var commentFilamentMM: Double?
         var commentFilamentG: Double?
         var commentTime: Double?
+        var commentColor: String?
         var sawM73 = false
         // Simple motion-time model (distance / feedrate, no acceleration), used when the
         // file has no M73 remaining-time hints. Scaled to the slicer's total afterwards.
@@ -95,8 +104,11 @@ struct GCodeFile {
             while start < count {
                 var end = start
                 while end < count && bytes[end] != 0x0A { end += 1 }
-                let line = String(decoding: UnsafeBufferPointer(rebasing: bytes[start..<end]), as: UTF8.self)
-                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                // Trim spaces, tabs and \r by byte, which is much cheaper than trimming a String.
+                var lo = start, hi = end
+                while lo < hi && (bytes[lo] == 0x20 || bytes[lo] == 0x09) { lo += 1 }
+                while hi > lo && (bytes[hi - 1] == 0x20 || bytes[hi - 1] == 0x09 || bytes[hi - 1] == 0x0D) { hi -= 1 }
+                let line = String(decoding: UnsafeBufferPointer(rebasing: bytes[lo..<hi]), as: UTF8.self)
 
                 if line.hasPrefix(";") {
                     if line.hasPrefix(";LAYER_CHANGE") {
@@ -115,6 +127,8 @@ struct GCodeFile {
                         if commentFilamentG == nil {
                             commentFilamentG = Double(line.split(separator: "=").last?.trimmingCharacters(in: .whitespaces) ?? "")
                         }
+                    } else if commentColor == nil, line.hasPrefix("; filament_colour =") {
+                        commentColor = Self.filamentColor(from: line)
                     } else if line.hasPrefix("; estimated printing time (normal mode) =") {
                         commentTime = parseDuration(String(line.split(separator: "=").last ?? ""))
                     }
@@ -198,12 +212,27 @@ struct GCodeFile {
             totalFilamentMM: commentFilamentMM ?? cumulativeE,
             totalFilamentG: commentFilamentG,
             estimatedTotalSeconds: estimate,
+            filamentColorHex: commentColor,
             toolpath: path,
             lineStarts: lineStarts,
             lineLayer: lineLayer,
             lineFilamentMM: lineFilament,
             lineRemainingSec: lineRemaining
         )
+    }
+
+    /// Slicer defaults that say nothing about the real spool (PrusaSlicer's stock teal).
+    static let stockFilamentColors: Set<String> = ["#29B2B2"]
+
+    /// "; filament_colour = #00AE42" or "#00AE42;#FFFFFF" (several extruders: the first).
+    static func filamentColor(from line: String) -> String? {
+        guard let value = line.split(separator: "=", maxSplits: 1).last else { return nil }
+        let first = value.split(whereSeparator: { $0 == ";" || $0 == "," }).first
+            .map { $0.trimmingCharacters(in: .whitespaces).uppercased() } ?? ""
+        guard first.hasPrefix("#"), first.count == 7,
+              UInt32(first.dropFirst(), radix: 16) != nil,
+              !stockFilamentColors.contains(first) else { return nil }
+        return first
     }
 
     private static func value(_ letter: Character, in words: [Substring]) -> Double? {
@@ -350,5 +379,36 @@ extension Toolpath {
 
     static func feature(named name: String) -> UInt8 {
         featureIndex[name.trimmingCharacters(in: .whitespaces).lowercased()] ?? 0
+    }
+}
+
+
+/// The last few parsed files, keyed by path, size and modification date.
+final class GCodeCache: @unchecked Sendable {
+    static let shared = GCodeCache()
+    private let lock = NSLock()
+    private var entries: [(key: String, file: GCodeFile)] = []
+    private let limit = 3
+
+    static func key(for url: URL) -> String? {
+        guard let v = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]),
+              let size = v.fileSize else { return nil }
+        let mtime = v.contentModificationDate?.timeIntervalSince1970 ?? 0
+        return "\(url.standardizedFileURL.path)|\(size)|\(mtime)"
+    }
+
+    func file(for key: String) -> GCodeFile? {
+        lock.lock(); defer { lock.unlock() }
+        guard let i = entries.firstIndex(where: { $0.key == key }) else { return nil }
+        let entry = entries.remove(at: i)
+        entries.append(entry)
+        return entry.file
+    }
+
+    func store(_ file: GCodeFile, for key: String) {
+        lock.lock(); defer { lock.unlock() }
+        entries.removeAll { $0.key == key }
+        entries.append((key, file))
+        if entries.count > limit { entries.removeFirst(entries.count - limit) }
     }
 }

@@ -1,0 +1,70 @@
+# What's New
+
+One section per build, newest first. Junction shows the sections newer than the build you
+last opened, once, the first time a new build launches. Help › What's New in Junction
+shows them again.
+
+## Build 82
+
+- **Change the order of the Print Queue.** Each file now has a ≡ handle you can drag up or
+  down. You can also right-click a file and pick Move to Top, Move Up, Move Down or Move to
+  Bottom. In the Print Queue window, select a file and use the Move Up and Move Down
+  buttons, or ⌥⌘↑ and ⌥⌘↓. Files move within their group (ready on the card, or waiting).
+- **Deleting from the card shows progress.** Delete all now goes one file at a time and
+  shows "Deleting 3 of 12…". Afterwards Junction checks the card and tells you whether
+  every file went, or which ones are still there.
+
+## Build 79
+
+- **Watch the Junction tour.** A narrated video walk-through of Junction is now built
+  into the app. Open it from Help › Watch the Junction Tour, the Watch the tour button in
+  About, or the Junction Guide (⌘?).
+
+## Build 78
+
+- **The print view follows your print again.** When the copy on the printer's SD card
+  wasn't exactly the size Junction expected, the 3D model stood still during the print.
+  Now it follows along, and so do the layer, time left and filament. If the sizes differ
+  a little, a short note under the progress says so.
+
+## Build 77
+
+- **One Print Queue.** The sidebar's Up next and SD card sections are now a single
+  **Print Queue** that checks the printer's card. It shows what's **Ready on the card**
+  (Print starts it at once, no copying), what's **Waiting to go on the card**, and files
+  that are **Only on the card** so you can print or delete them.
+- **Put on card** (was Upload to SD only) and **Upload all to card**, which copies every
+  waiting file one after another while the printer is free.
+- **Next file on the card.** When a print finishes, Junction puts the next waiting file on
+  the card while you clear the bed. Turn it off in the Print Queue window or Settings.
+- Printing a queued file that's already on the card no longer copies it again.
+- **Claude's files stay in Junction.** Claude now sends the G-code it makes straight to
+  Junction instead of saving a copy in your folders first. Files you point it at are
+  copied, and your original is left alone.
+
+## Build 75
+
+- **Manage the SD card.** Right-click a file in the sidebar's SD card list to delete it.
+  ⌘-click or ⇧-click to pick several and delete them together. Junction always asks
+  first, and won't delete anything while a print or upload is running.
+- **Upload from the Mac.** The **+** in the SD card header copies a G-code file to the
+  printer's card without starting it.
+- **File dates.** The SD card list shows when each file was put on the card, where it's
+  known: files Junction uploads, or every file if the printer reports dates.
+- **What's New.** This window. It appears once after each new build, and Help › What's New
+  in Junction brings it back.
+
+## Build 73
+
+- **Toolbar names.** Every toolbar button shows its name beside its icon.
+- **User Guide.** The full guide is in About › User guide and the Help menu.
+- **The story** in About now explains why Junction exists.
+- **Future features** lists only what isn't built yet.
+
+## Build 67
+
+- **Power check.** If a heater is told to heat but doesn't warm up, Junction says the
+  printer's power looks off, turns the heaters off and stops the print that was waiting.
+- **Upload to SD only** has its own button in the Queue window and the sidebar.
+- The print view stays Bambu green unless you pick a colour, or tick *From G-code*.
+- The launch screen reads "Simplifying 3D printing for the masses".

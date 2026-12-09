@@ -3,11 +3,13 @@ import Darwin
 
 enum SerialError: LocalizedError {
     case open(String)
+    case busy
     case configure(String)
 
     var errorDescription: String? {
         switch self {
         case .open(let msg): return "Couldn't open port: \(msg)"
+        case .busy: return "The port is in use by another app (a slicer, Pronterface, OctoPrint or a second copy of Junction). Close it there and connect again."
         case .configure(let msg): return "Couldn't configure port: \(msg)"
         }
     }
@@ -25,6 +27,9 @@ final class SerialPort {
     private let queue = DispatchQueue(label: "junction.serial")
     private var buffer = Data()
 
+    /// `_IO('t', 13)` from <sys/ttycom.h>; Swift can't import the macro.
+    static let TIOCEXCL: UInt = 0x2000_740D
+
     init(path: String) {
         self.path = path
     }
@@ -41,7 +46,13 @@ final class SerialPort {
 
     func open(baud: Int32 = Int32(B115200)) throws {
         let handle = Darwin.open(path, O_RDWR | O_NOCTTY | O_NONBLOCK)
-        guard handle >= 0 else { throw SerialError.open(String(cString: strerror(errno))) }
+        guard handle >= 0 else {
+            if errno == EBUSY { throw SerialError.busy }
+            throw SerialError.open(String(cString: strerror(errno)))
+        }
+        // Claim the port for Junction alone (TIOCEXCL), so a second app gets "port busy"
+        // instead of silently sharing, and splitting, the printer's replies. Released on close.
+        _ = ioctl(handle, SerialPort.TIOCEXCL)
 
         var t = termios()
         guard tcgetattr(handle, &t) == 0 else {

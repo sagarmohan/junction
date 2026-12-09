@@ -63,6 +63,21 @@ final class PrinterModel {
     var isPrinting = false
     var finished = false
     var finishedAt: Date?
+    /// The SD card file Junction itself started (from the sidebar or an upload), so it can
+    /// be deleted from the card once it finishes. `bytes` must match the printer's job size.
+    var junctionSDJob: (name: String, bytes: Int)?
+    /// When the current print started, if Junction saw it start (otherwise estimated).
+    var measuredStart: Date?
+    /// The queue item being printed, so it can move to the done folder when it finishes.
+    var currentQueueItemID: UUID?
+    @ObservationIgnored private var historyLogged = false
+    /// Set when a heater was asked to heat but didn't warm up: the printer's mains power is
+    /// probably off and the board is running on USB power alone.
+    var powerWarning: String?
+    @ObservationIgnored private var heaterWatch: [String: (start: Date, startTemp: Double)] = [:]
+    /// How long a heater gets to warm up by `heaterMinRise` before Junction says power looks off.
+    static let heaterGrace: TimeInterval = 40
+    static let heaterMinRise = 2.0
     /// How long the finished print took (measured if we watched it from the start, else estimated).
     var totalPrintSeconds: Double?
     var lastPrinterLine = ""
@@ -70,6 +85,8 @@ final class PrinterModel {
 
     // Control panel state
     var sdFiles: [SDFile] = []
+    /// Deleting files from the card, with progress (see `deleteSDFiles`).
+    var sdDeletion: SDDeletion?
     var position: (x: Double, y: Double, z: Double)?
     var homedAxes: Set<String> = []
     var babystepTotal: Double = 0
@@ -80,9 +97,20 @@ final class PrinterModel {
     @ObservationIgnored var collectingReport = false
     @ObservationIgnored private var collectingFiles: [SDFile]?
 
+    // Printing from the queue (see PrinterQueue.swift)
+    /// The current or last upload or USB print.
+    var hostJob: HostJob?
+    /// Maps the SD file Junction uploaded back to the original G-code.
+    var sdMap: SDByteMap?
+    /// The card size already noted in the console as "not exactly as expected".
+    @ObservationIgnored private var approximateNoteTotal: Int?
+
     // Loaded G-code
     var file: GCodeFile?
     var fileError: String?
+    /// The file being read in the background, for a "Loading…" note.
+    var loadingFileName: String?
+    @ObservationIgnored private var loadingURL: URL?
     /// Folder of sliced files; the one whose size matches the SD job is loaded automatically.
     var watchFolder: URL? = UserDefaults.standard.string(forKey: Keys.watchFolder).map { URL(fileURLWithPath: $0, isDirectory: true) } {
         didSet {
@@ -137,11 +165,33 @@ final class PrinterModel {
 
     var fileMatchesPrint: Bool {
         guard let file, let total = sdTotal else { return true }
-        return file.totalBytes == total
+        return file.totalBytes == total || sdMap?.matches(file: file, sdTotal: total) == true
+            || SDByteMap.isClose(file.totalBytes, total, tolerance: 0.005)
+    }
+
+    /// The printer's position in the loaded file. Same as `sdByte` unless the print is a
+    /// file Junction uploaded (comments stripped), whose positions are mapped back.
+    var fileByte: Int? {
+        guard let file, let byte = sdByte, let total = sdTotal else { return nil }
+        if file.totalBytes == total { return byte }
+        if let map = sdMap, map.matches(file: file, sdTotal: total) { return map.sourceOffset(forSDByte: byte, sdTotal: total) }
+        if SDByteMap.isClose(file.totalBytes, total, tolerance: 0.005), total > 0 {
+            // Nearly the same size (a copy saved with different line endings, say): follow by progress.
+            return min(file.totalBytes, Int((Double(byte) / Double(total) * Double(file.totalBytes)).rounded()))
+        }
+        return nil
+    }
+
+    /// The loaded file is following the print, but the card's copy isn't exactly the size
+    /// expected, so positions are scaled (layer and time can be a little off).
+    var fileFollowsApproximately: Bool {
+        guard let file, let total = sdTotal, file.totalBytes != total else { return false }
+        if let map = sdMap, map.matches(file: file, sdTotal: total) { return !map.isExact(sdTotal: total) }
+        return SDByteMap.isClose(file.totalBytes, total, tolerance: 0.005)
     }
 
     var snapshot: GCodeFile.Snapshot? {
-        guard let file, let byte = sdByte, fileMatchesPrint else { return nil }
+        guard let file, let byte = fileByte else { return nil }
         return file.snapshot(atByte: byte)
     }
 
@@ -153,6 +203,13 @@ final class PrinterModel {
     var elapsedSeconds: Double? {
         guard let file, let total = file.estimatedTotalSeconds, let rem = snapshot?.slicerRemainingSeconds else { return nil }
         return max(0, total - rem) * speedFactor
+    }
+
+    /// When the print started: seen by Junction, or worked back from the elapsed time.
+    var startedAt: Date? {
+        if let measuredStart { return measuredStart }
+        if finished, let end = finishedAt, let total = totalPrintSeconds { return end.addingTimeInterval(-total) }
+        return elapsedSeconds.map { Date().addingTimeInterval(-$0) }
     }
 
     var finishTime: Date? {
@@ -220,7 +277,7 @@ final class PrinterModel {
     }
 
     /// Asks Marlin to report temperatures every 2 s and SD progress every 3 s (read-only, safe mid-print).
-    private func requestAutoReports() {
+    func requestAutoReports() {
         send("M155 S2")
         send("M27 S3")
         send("M105")
@@ -237,6 +294,8 @@ final class PrinterModel {
     }
 
     private func closePort() {
+        heaterWatch = [:]
+        powerWarning = nil
         pollTimer?.invalidate()
         pollTimer = nil
         port?.close()
@@ -244,14 +303,29 @@ final class PrinterModel {
     }
 
     func send(_ command: String) {
+        if let job = hostJob, job.isActive {
+            // Mid-job, everything goes through the job's numbered stream.
+            if job.sendPriority(command) {
+                appendConsole("→ \(command)")
+            } else {
+                appendConsole("✕ \(command) (not sent: uploading to the SD card)")
+            }
+            return
+        }
         port?.send(command)
         appendConsole("→ \(command)")
+    }
+
+    /// Writes a line straight to the port. Only HostJob uses this.
+    func writeRaw(_ line: String) {
+        port?.send(line)
     }
 
     private func portClosed(reason: String) {
         pollTimer?.invalidate()
         pollTimer = nil
         port = nil
+        hostJob?.fail("The USB connection was lost (\(reason)).")
         if isPrinting && !finished {
             printerEvent(.connectionLost(reason))
         }
@@ -294,7 +368,8 @@ final class PrinterModel {
 
     /// Fallback for firmware without auto-reporting.
     private func pollIfQuiet() {
-        guard connection == .connected else { return }
+        // During a job the printer is busy answering the job; temperatures still auto-report.
+        guard connection == .connected, hostJob?.isActive != true else { return }
         let now = Date()
         if now.timeIntervalSince(lastLineAt) > 20 {
             // Board may have rebooted (power-cycle with USB still powered): re-arm auto-reports.
@@ -311,7 +386,13 @@ final class PrinterModel {
     private func handle(line: String) {
         lastPrinterLine = line
         lastLineAt = Date()
-        appendConsole(line)
+        if let job = hostJob, job.isActive {
+            job.received(line)
+            // Thousands of "ok"s would bury everything else in the console.
+            if !line.hasPrefix("ok") { appendConsole(line) }
+        } else {
+            appendConsole(line)
+        }
 
         // Report replies (M115, M503, M420 V) end with "ok"; polling traffic is skipped.
         if collectingReport {
@@ -333,10 +414,19 @@ final class PrinterModel {
         if line.hasPrefix("End file list") {
             sdFiles = collectingFiles ?? []
             collectingFiles = nil
+            sdDeletionListed()
             return
         }
+        // M30 replies, while deleting files from the card one by one.
+        if sdDeletion?.phase == .deleting {
+            if line.contains("File deleted") { sdDeletionAnswered(failed: false); return }
+            if line.contains("Deletion failed") { sdDeletionAnswered(failed: true); return }
+        }
         if collectingFiles != nil {
-            if let f = SDFile(listLine: line) { collectingFiles?.append(f) }
+            if var f = SDFile(listLine: line), !f.isSystemFile {
+                if f.date == nil { f.date = SDFile.rememberedUploadDate(f.name) }
+                collectingFiles?.append(f)
+            }
             return
         }
         // Position (M114): "X:10.00 Y:20.00 Z:5.00 E:0.00 Count X:…"
@@ -361,6 +451,9 @@ final class PrinterModel {
         if line.hasPrefix("Error:") || line.hasPrefix("!!") {
             printerEvent(.error(line))
         }
+        if line.contains("Heating failed") || line.contains("Printer halted") || line.contains("MINTEMP") {
+            powerWarning = "The printer stopped itself because a heater didn't warm up. Check that the printer's power switch is on, then switch it off and on again (or press its reset button) before printing."
+        }
 
         if line.contains("T:") {
             parseTemperatures(line)
@@ -373,9 +466,14 @@ final class PrinterModel {
             }
         } else if line.contains("Not SD printing") {
             lastSDUpdate = Date()
+            if hostJob?.isActive == true { return } // streaming, not an SD print
             if isPrinting {
                 isPrinting = false
-                if !finished { printerEvent(.stopped) }
+                if !finished {
+                    junctionSDJob = nil
+                    recordHistory(.stopped)
+                    printerEvent(.stopped)
+                }
             }
         } else if line.contains("Done printing file") {
             if let t = sdTotal { sdByte = t }
@@ -393,10 +491,61 @@ final class PrinterModel {
             bedTarget = target
         }
         lastTempUpdate = Date()
+        checkHeaters()
         if let n = nozzleTemp, let b = bedTemp {
             tempHistory.append(TempSample(time: Date(), nozzle: n, bed: b))
             if tempHistory.count > 450 { tempHistory.removeFirst(tempHistory.count - 450) } // ~15 min at 2 s
         }
+    }
+
+    // MARK: - Power check
+
+    /// With the printer switched off, the board still runs on the USB cable's 5 V, so it
+    /// answers normally but its heaters can't warm. When a heater is set well above its
+    /// temperature and hasn't risen `heaterMinRise` °C within `heaterGrace` seconds, Junction
+    /// says the power looks off, turns the heaters off (so nothing heats unexpectedly when
+    /// power comes back) and stops any print that was waiting to heat.
+    private func checkHeaters(now: Date = Date()) {
+        let heaters: [(key: String, name: String, cur: Double?, target: Double?)] = [
+            ("nozzle", "nozzle", nozzleTemp, nozzleTarget), ("bed", "bed", bedTemp, bedTarget),
+        ]
+        for h in heaters {
+            guard let cur = h.cur, let target = h.target, target > 40, target > cur + 8 else {
+                heaterWatch[h.key] = nil
+                continue
+            }
+            guard let watch = heaterWatch[h.key] else {
+                heaterWatch[h.key] = (now, cur)
+                continue
+            }
+            if cur - watch.startTemp >= Self.heaterMinRise {
+                // Warming up as it should; check the next stretch from here.
+                heaterWatch[h.key] = (now, cur)
+                powerWarning = nil
+            } else if now.timeIntervalSince(watch.start) > Self.heaterGrace, powerWarning == nil {
+                heaterWatch = [:]
+                powerLooksOff(heater: h.name, target: target, cur: cur)
+            }
+        }
+    }
+
+    private func powerLooksOff(heater: String, target: Double, cur: Double) {
+        let wasPrinting = jobActive || hostJob?.isActive == true
+        powerWarning = "The printer's power looks off. The \(heater) was set to \(Int(target))° but is still at \(Int(cur))° after \(Int(Self.heaterGrace)) seconds, so the board is probably running on USB power only. Junction turned the heaters off\(wasPrinting ? " and stopped the print" : ""). Switch the printer on and try again."
+        appendConsoleNote("Power check: the \(heater) didn't warm up (target \(Int(target))°, still \(Int(cur))°)")
+        if hostJob?.isActive == true {
+            recordHistory(.failed, note: "The printer's power looked off")
+            if hostJob?.mode == .stream { cancelQueueJob() }
+        } else if jobActive {
+            recordHistory(.failed, note: "The printer's power looked off")
+            junctionSDJob = nil
+            send("M108")   // break out of a heat-and-wait (handled at once by the emergency parser)
+            send("M524")
+            clearJobState()
+        }
+        send("M104 S0")
+        send("M140 S0")
+        printerEvent(.error("Printer power looks off: the \(heater) isn't warming up."))
     }
 
     /// Parses "T:205.1 /205.0" → (205.1, 205.0)
@@ -414,7 +563,7 @@ final class PrinterModel {
         return (cur, target)
     }
 
-    private func updateSD(byte: Int, total: Int) {
+    func updateSD(byte: Int, total: Int) {
         lastSDUpdate = Date()
         if sdTotal != total || (finished && byte < total) {
             // New or different print: reset timing
@@ -424,11 +573,21 @@ final class PrinterModel {
             finishedAt = nil
             totalPrintSeconds = nil
             watchStart = nil
+            measuredStart = nil
+            historyLogged = false
         }
-        if watchStart == nil { watchStart = (Date(), byte) }
+        if watchStart == nil {
+            watchStart = (Date(), byte)
+            if total > 0, Double(byte) / Double(total) < 0.02 { measuredStart = Date() }
+        }
         sdByte = byte
         sdTotal = total
         if file?.totalBytes != total { autoMatchFile() }
+        if fileFollowsApproximately, approximateNoteTotal != total, let file {
+            approximateNoteTotal = total
+            let expected = sdMap.map { $0.prepared.sdBytes } ?? file.totalBytes
+            appendConsoleNote("The print on the card is \(total.formatted()) bytes; Junction expected \(expected.formatted()). Following it by progress.")
+        }
         isPrinting = byte < total
         updateSpeedFactor()
         if byte >= total && !finished { markFinished() }
@@ -447,7 +606,49 @@ final class PrinterModel {
         } else {
             totalPrintSeconds = nil
         }
-        if notify { printerEvent(.finished) }
+        if notify {
+            recordHistory(.finished)
+            printerEvent(.finished)
+        }
+        deleteFinishedSDFileIfWanted()
+        if notify { uploadNextAfterPrintIfWanted() }
+    }
+
+    // MARK: - History
+
+    /// Adds the print that just ended to the history (once per print, never for a
+    /// simulation). A finished queue print also moves to the done folder.
+    func recordHistory(_ outcome: PrintRecord.Outcome, note: String? = nil) {
+        guard !historyLogged, connection != .simulating, let total = sdTotal, total > 0 else { return }
+        historyLogged = true
+        let now = Date()
+        let matched = file != nil && fileMatchesPrint ? file : nil
+        let queueItem = currentQueueItemID.flatMap { id in PrintQueue.shared.items.first { $0.id == id } }
+        let name = matched?.name.replacingOccurrences(of: ".gcode", with: "")
+            ?? queueItem?.name ?? junctionSDJob?.name ?? "Print from the SD card"
+        var record = PrintRecord(
+            id: UUID(), name: name,
+            startedAt: startedAt ?? now, endedAt: now, startMeasured: measuredStart != nil,
+            outcome: outcome,
+            method: hostJob?.mode == .stream ? "USB" : "SD card",
+            progress: outcome == .finished ? 1 : (progress ?? 0),
+            layersDone: matched != nil ? snapshot.map { max($0.layer, 0) } : nil,
+            layers: matched?.layerCount,
+            estimatedSeconds: matched?.estimatedTotalSeconds,
+            filamentG: matched != nil ? filamentUsedG : nil,
+            filamentMM: matched != nil ? filamentUsedMM : nil,
+            gcodePath: matched?.url.path ?? queueItem.map { PrintQueue.shared.url(of: $0).path },
+            note: note)
+        if outcome == .finished, let item = queueItem,
+           UserDefaults.standard.object(forKey: "moveFinishedToDone") as? Bool ?? true,
+           let moved = PrintHistory.moveToDone(item) {
+            record.gcodePath = moved.path
+            if file?.url == PrintQueue.shared.url(of: item) {
+                UserDefaults.standard.set(moved.path, forKey: Keys.lastFile)
+            }
+        }
+        currentQueueItemID = nil
+        PrintHistory.shared.add(record)
     }
 
     // MARK: - Events (notifications hook in here)
@@ -491,9 +692,12 @@ final class PrinterModel {
     /// Looks in the watch folder for a .gcode file the same size as the SD job and loads it.
     /// Throttled, because it runs on every progress report while nothing matches.
     func autoMatchFile() {
-        guard let folder = watchFolder, let total = sdTotal, file?.totalBytes != total else { return }
+        guard let total = sdTotal, file == nil || !fileMatchesPrint else { return }
         guard Date().timeIntervalSince(lastAutoMatch) > 15 else { return }
         lastAutoMatch = Date()
+        // A file from the queue: uploaded by Junction, or copied to a card on the Mac.
+        if matchQueueItem(sdTotal: total) { return }
+        guard let folder = watchFolder else { return }
         let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
         guard let items = try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]) else { return }
@@ -506,22 +710,38 @@ final class PrinterModel {
         }
         // Several files of exactly the same size is unlikely; prefer the newest.
         guard let best = matches.max(by: { $0.1 < $1.1 }) else { return }
-        loadFile(best.0)
-        fileWasAutoMatched = true
+        loadFile(best.0) { [weak self] ok in self?.fileWasAutoMatched = ok }
     }
 
-    func loadFile(_ url: URL) {
+    /// Reads a G-code file in the background so the window stays responsive, then shows
+    /// it. `completion` gets whether it loaded. A file read recently comes from the cache.
+    func loadFile(_ url: URL, completion: ((Bool) -> Void)? = nil) {
+        if loadingURL == url { return }
+        loadingURL = url
+        loadingFileName = url.lastPathComponent
         let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        do {
-            file = try GCodeFile.load(url: url)
-            fileError = nil
-            fileWasAutoMatched = false
-            UserDefaults.standard.set(url.path, forKey: Keys.lastFile)
-            firstObservation = nil
-            speedFactor = 1
-        } catch {
-            fileError = error.localizedDescription
+        Task.detached(priority: .userInitiated) {
+            let result = Result { try GCodeFile.load(url: url) }
+            if scoped { url.stopAccessingSecurityScopedResource() }
+            await MainActor.run {
+                let model = PrinterModel.shared
+                guard model.loadingURL == url else { return } // a newer file was asked for
+                model.loadingURL = nil
+                model.loadingFileName = nil
+                switch result {
+                case .success(let parsed):
+                    model.file = parsed
+                    model.fileError = nil
+                    model.fileWasAutoMatched = false
+                    UserDefaults.standard.set(url.path, forKey: Keys.lastFile)
+                    model.firstObservation = nil
+                    model.speedFactor = 1
+                    completion?(true)
+                case .failure(let error):
+                    model.fileError = error.localizedDescription
+                    completion?(false)
+                }
+            }
         }
     }
 
@@ -595,6 +815,8 @@ final class PrinterModel {
 
     /// Forgets the simulated job so the real printer's reports start from a clean slate.
     func clearJobState() {
+        measuredStart = nil
+        historyLogged = false
         sdByte = nil
         sdTotal = nil
         isPrinting = false

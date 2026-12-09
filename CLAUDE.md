@@ -41,8 +41,8 @@ dependencies, no bloat.
 
 - `swift build`, or `./make-app.sh` to build `build/Junction.app` (ad-hoc signed) and install it in
   `/Applications`. `--no-install` skips the install. Code lives on the Mac in `~/Development/Junction`.
-- **Ask Sagar before every install** over /Applications/Junction.app (installing quits
-  and relaunches the app while it may be in use). Building, CI and
+- **Ask Sagar before installing while Junction is running** over /Applications/Junction.app (installing quits
+  and relaunches it). If Junction isn't running (`pgrep -x Junction` finds nothing), install without asking. Building, CI and
   `./make-app.sh --no-install` are fine without asking.
 - CI: GitHub Actions builds on a macOS runner (`.github/workflows/build.yml`).
 - Releases: bump `VERSION`, add a `CHANGELOG.md` section, then Actions → Release → Run workflow
@@ -51,10 +51,24 @@ dependencies, no bloat.
   with user-visible changes.
 - Docs shown in the About window (bundled by `make-app.sh`): `CHANGELOG.md` (every
   user-visible change), `docs/SPEC.md` (update with every feature change),
-  `docs/ROADMAP.md` (future features; move shipped items out), `docs/STORY.md` (the
-  story; refresh every 10 builds or with each major feature, and update its "Last
-  updated" line. Build number = `git rev-list --count HEAD`. Story last refreshed at
-  build 18, so next at build 28. Items marked [to confirm] await Sagar's own words).
+  `docs/ROADMAP.md` (future features; move shipped items out), `docs/USER-GUIDE.md`
+  (the public user guide, one `##` section per feature; with every build, update the
+  sections for anything a user sees that changed, add a section for a new feature, and bump
+  its "Last updated" line; keep the ⌘? topics in `Guide.swift` in step), `docs/STORY.md` (why the
+  app exists, for the public: first person in Sagar's voice, no personal details such as
+  his Mac, home setup or accounts, no build-process history; refresh every 10 builds or
+  with each major feature, and update its "Last updated" line. Build number = `git rev-list --count HEAD`. Story last refreshed at
+  build 78, so next at build 88. Items marked [to confirm] await Sagar's own words).
+- **Before every install or release, check the docs against what the build contains:**
+  1. `docs/ROADMAP.md` (About › Future features) lists only unbuilt work. Remove anything
+     this build ships (or that already shipped) and make sure CHANGELOG.md has it.
+  2. `docs/USER-GUIDE.md` describes every user-visible change in the build (new or
+     renamed buttons, menus, shortcuts, settings, behaviour) and nothing that's gone.
+  3. `docs/SPEC.md` and the in-app tips (`Guide.swift`) match too.
+  4. `docs/WHATS-NEW.md` has a `## Build N` section at the top for the build being
+     installed (N = `git rev-list --count HEAD` of the installed commit, or close above
+     the last one), in plain words for Sagar. Junction shows it on first launch.
+  Say in the hand-off message that this check was done.
 - macOS 14+, swift-tools-version 5.9 (Swift 5 language mode).
 - Always build after changes and fix all errors and warnings before handing back.
 
@@ -77,6 +91,10 @@ dependencies, no bloat.
 - PrusaSlicer profile: `ender3v2_bltouch_dd_pla.ini` (PLA 210/205 °C, bed 60 °C, 0.2 mm
   layers, retraction 0.8 mm @ 35 mm/s with 0.2 mm Z-hop, start G-code heats the bed, then
   `G28`, `G29` with the nozzle at 150 °C). `remaining_times = 1` so files carry `M73` hints.
+- Built-in slicing (0.5.0, `Sources/Junction/Slicing/`): Junction drives a separately
+  installed PrusaSlicer (default) or OrcaSlicer through its CLI, behind `SlicerEngine`.
+  Never bundle a slicer in Junction.app (both are AGPL-3.0); Settings › Slicer downloads
+  the official release for the user instead. See docs/SPEC.md §6a.
 - Test file: 3DBenchy, 240 layers, about 1h51m, 13.06 g. Its G-code has no `M73` lines
   (sliced before that setting was on).
 
@@ -85,12 +103,23 @@ dependencies, no bloat.
 - **v0.2 (done, 0.2.0):** 3D G-code view (SceneKit, `ToolpathScene.swift`), auto-match
   file from a watch folder, remember port/file, auto-reconnect, finished state, Pace fix.
   Menu bar status and notifications (`MenuBar.swift`, `Notifier.swift`) from v0.3 also shipped.
-- **Next:** print view colour follows the loaded filament automatically (read
-  `; filament_colour = #RRGGBB` from the G-code; later per-filament profiles). Sagar wants
-  the model drawn in the real filament colour (default Bambu green #00AE42). Optional MQTT
-  events to House Agent; check the 3D view's performance on big files (Benchy ~4-5 s).
-- **v0.4+:** print over USB from the app (line numbers and checksums, resend handling,
-  `ok` flow control); a separate safety watchdog with power-cut authority (smart plug);
+- **v0.6 (0.6.0):** Print History (`PrintHistory.swift`, `HistoryView.swift`), done folder,
+  start time, print view colour from `; filament_colour`, heat-tinted temperature tiles,
+  guidance (`Guide.swift`), launch screen with the tagline "Simplifying 3D printing
+  for the masses" (exact wording, Sagar's choice), power check (heaters that don't warm), background G-code loading
+  with `GCodeCache`. Next: Slice writes the filament colour; MQTT events to House Agent.
+- **v0.4 (0.4.0):** Print Queue (`PrintQueue.swift`, `QueueView.swift`) with three print
+  methods: upload to the printer's SD over USB with M28/M29 then print (Sagar's default),
+  stream over USB (optional; `HostJob.swift` does line numbers, checksums, resend and `ok`
+  flow control), copy to an SD card in a USB reader on the Mac. Claude adds files through
+  `junction-mcp` (`Sources/JunctionMCP`), a stdio MCP server that only writes to the
+  queue's inbox and can't start prints.
+- **Firmware (M115, 2026-12-08):** Creality "Marlin V1.0.7" (Oct 25 2022). SDCARD, SD_WRITE,
+  LONG_FILENAME, EMERGENCY_PARSER, AUTOREPORT_TEMP, AUTOLEVEL, Z_PROBE, ARCS, BABYSTEPPING,
+  EEPROM = 1. BINARY_FILE_TRANSFER, AUTOREPORT_SD_STATUS, AUTOREPORT_POS, PROGRESS,
+  HOST_ACTION_COMMANDS, RUNOUT = 0. So uploads use ASCII M28 with 8.3 names, and SD
+  progress comes from polling M27 (`M27 S3` does nothing).
+- **Later:** a separate safety watchdog with power-cut authority (smart plug);
   camera snapshots (UniFi Protect via Scrypted); calibration loops; per-filament profiles.
 
 ## Design principles
