@@ -85,6 +85,8 @@ final class PrinterModel {
 
     // Control panel state
     var sdFiles: [SDFile] = []
+    /// Deleting files from the card, with progress (see `deleteSDFiles`).
+    var sdDeletion: SDDeletion?
     var position: (x: Double, y: Double, z: Double)?
     var homedAxes: Set<String> = []
     var babystepTotal: Double = 0
@@ -412,7 +414,13 @@ final class PrinterModel {
         if line.hasPrefix("End file list") {
             sdFiles = collectingFiles ?? []
             collectingFiles = nil
+            sdDeletionListed()
             return
+        }
+        // M30 replies, while deleting files from the card one by one.
+        if sdDeletion?.phase == .deleting {
+            if line.contains("File deleted") { sdDeletionAnswered(failed: false); return }
+            if line.contains("Deletion failed") { sdDeletionAnswered(failed: true); return }
         }
         if collectingFiles != nil {
             if var f = SDFile(listLine: line), !f.isSystemFile {

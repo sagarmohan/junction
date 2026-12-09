@@ -5,7 +5,7 @@ cable, shows what the printer is doing, keeps a queue of prints, and can send pr
 the printer. This guide covers everything in Junction 0.6. For short help on one topic,
 press ⌘? or any ? button in the app.
 
-_Last updated for version 0.6.0, build 79._
+_Last updated for version 0.6.0, build 80._
 
 ## Contents
 
@@ -178,7 +178,11 @@ never deleted. Turn this off in Settings › Printer.
 - **Delete:** under Only on the card, right-click a file and choose **Delete…**, or use
   **Delete all…**. To delete several, ⌘-click or ⇧-click to pick them, then right-click
   one of them. Junction asks before deleting, and deleting can't be undone. You can't
-  delete while a print or upload is running.
+  delete while a print or upload is running. Junction deletes one file at a time and
+  shows **Deleting 3 of 12…** under the Print Queue in the sidebar and at the top of the
+  Print Queue window. Then it reads the card again and tells you how it went, for example
+  **Deleted all 12 files from the card**, or which files are still there if the printer
+  refused any.
 - **Print:** right-click a file and choose **Print…**.
 
 Each file shows its size and, where it's known, the date it was put on the card. The

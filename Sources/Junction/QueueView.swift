@@ -28,6 +28,10 @@ struct QueueView: View {
                 HostJobBanner(job: job)
                 Divider()
             }
+            if let d = printer.sdDeletion {
+                SDDeletionStatus(deletion: d).padding(.horizontal, 12).padding(.vertical, 8)
+                Divider()
+            }
             statusStrip
             Divider()
             HSplitView {
@@ -588,6 +592,34 @@ struct DragHandle: View {
             .font(.caption)
             .foregroundStyle(.tertiary)
             .help("Drag to change the order, or right-click › Move Up / Move Down")
+    }
+}
+
+/// "Deleting 3 of 12…", then what happened, for deleting files from the printer's card.
+struct SDDeletionStatus: View {
+    @Environment(PrinterModel.self) private var printer
+    let deletion: SDDeletion
+    var compact = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if deletion.isRunning {
+                ProgressView(value: Double(deletion.index), total: Double(max(deletion.files.count, 1)))
+                    .progressViewStyle(.circular).controlSize(.small)
+            } else {
+                Image(systemName: deletion.failed || deletion.unchecked ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                    .foregroundStyle(deletion.failed || deletion.unchecked ? Color.orange : Color.green)
+            }
+            Text(deletion.summary)
+                .font(compact ? .caption : .callout)
+                .lineLimit(compact ? 3 : 2)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if !deletion.isRunning {
+                Button("OK") { printer.sdDeletion = nil }
+                    .buttonStyle(.link).font(.caption)
+            }
+        }
     }
 }
 

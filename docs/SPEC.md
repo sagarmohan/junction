@@ -166,8 +166,10 @@ time and the 3D view still work.
   Pause/Resume/Stop or Print for the selection; Print Queue (see below), whose "Only on
   the card" group is its own scroll area 5 rows tall, hiding system files (TRASHE~1,
   SPOTLI~1, FSEVEN~1, SYSTEM~1, `._` and dot files; ⌘/⇧-click multi-select; right-click
-  Print… or Delete…, Delete all… (M30 per file after a confirmation, only when connected
-  with no print or upload running, then M20 L T); + adds files to the queue; Marketplace; dates from
+  Print… or Delete…, Delete all… (after a confirmation, only when connected with no print or
+  upload running: `SDDeletion` sends one M30 at a time, waiting for "File deleted" /
+  "Deletion failed" or 6 s, shows "Deleting n of m…", then M20 L T and reports files still
+  on the card; `SDDeletionStatus` in the sidebar and Print Queue window); + adds files to the queue; Marketplace; dates from
   the `0x…` FAT timestamp that `M20 T` adds on firmware that supports it, else the upload
   time Junction stored in `sdUploadDates`); Watching = tracked G-code; each section
   collapses, state kept in `sidebar.*Expanded`) with a collapsible connection row at the bottom showing status. Toolbar:

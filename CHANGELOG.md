@@ -11,6 +11,10 @@ the release workflow copies that section into the GitHub Release notes.
   shows the selected file's place in its group with Move Up / Move Down buttons (⌥⌘↑ / ⌥⌘↓).
 
 ### Fixed
+- **Deleting files from the SD card shows progress and checks the result.** Delete all
+  sent every delete at once with no feedback, and some could be lost. Junction now deletes
+  one file at a time, waiting for the printer's answer, shows "Deleting 3 of 12…", then
+  reads the card again and says whether everything went or which files are still there.
 - **The print view now follows prints Junction put on the SD card.** It needed the card's
   copy to be exactly the size Junction worked out, and when it wasn't, the model sat
   still while the print ran. A size within 2% now counts as the same file, and positions

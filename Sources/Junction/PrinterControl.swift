@@ -231,19 +231,76 @@ extension PrinterModel {
 
     /// Files can be deleted when connected and nothing is printing or uploading.
     var canManageSDFiles: Bool {
-        connection == .connected && !jobActive && hostJob?.isActive != true
+        connection == .connected && !jobActive && hostJob?.isActive != true && sdDeletion?.isRunning != true
     }
 
     /// Deletes files from the printer's SD card (M30, one per file), then refreshes the list.
     /// Only when Sagar presses Delete and confirms; refused during a print or upload.
+    /// Files go one at a time, each waiting for Marlin's "File deleted" / "Deletion failed"
+    /// (or 6 s), so `sdDeletion` can show "Deleting 3 of 12…". Afterwards the card is listed
+    /// again and anything still on it is reported.
     func deleteSDFiles(_ files: [SDFile]) {
         guard canManageSDFiles, !files.isEmpty else { return }
-        for f in files {
-            appendConsoleNote("Deleting \(f.displayName) from the SD card")
-            send("M30 \(f.name)")
-            SDFile.forgetUpload(f.name)
+        sdDeletion = SDDeletion(files: files.map { ($0.name, $0.displayName) })
+        deleteNextSDFile()
+    }
+
+    func deleteNextSDFile() {
+        guard var d = sdDeletion, d.phase == .deleting else { return }
+        guard connection == .connected else {
+            d.phase = .done
+            d.interrupted = true
+            sdDeletion = d
+            return
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.listSDFiles() }
+        guard d.index < d.files.count else {
+            d.phase = .checking
+            sdDeletion = d
+            listSDFiles()
+            // If the list never comes back, finish anyway.
+            let id = d.id
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+                guard let self, var d = self.sdDeletion, d.id == id, d.phase == .checking else { return }
+                d.phase = .done
+                d.unchecked = true
+                self.sdDeletion = d
+            }
+            return
+        }
+        let f = d.files[d.index]
+        appendConsoleNote("Deleting \(f.display) from the SD card (\(d.index + 1) of \(d.files.count))")
+        send("M30 \(f.name)")
+        SDFile.forgetUpload(f.name)
+        let id = d.id, index = d.index
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+            guard let self, let d = self.sdDeletion, d.id == id, d.phase == .deleting, d.index == index else { return }
+            self.sdDeletionAnswered(failed: false)
+        }
+    }
+
+    /// Marlin answered the current M30 (or it timed out): move on to the next file.
+    func sdDeletionAnswered(failed: Bool) {
+        guard var d = sdDeletion, d.phase == .deleting, d.index < d.files.count else { return }
+        if failed { d.refused.append(d.files[d.index].display) }
+        d.index += 1
+        sdDeletion = d
+        deleteNextSDFile()
+    }
+
+    /// Called when a fresh card list arrives: finishes a deletion by checking what's left.
+    func sdDeletionListed() {
+        guard var d = sdDeletion, d.phase == .checking else { return }
+        let left = Set(sdFiles.map { $0.name.uppercased() })
+        d.stillThere = d.files.filter { left.contains($0.name.uppercased()) }.map(\.display)
+        d.phase = .done
+        sdDeletion = d
+        appendConsoleNote(d.summary)
+        if d.stillThere.isEmpty && !d.interrupted {
+            let id = d.id
+            DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+                if self?.sdDeletion?.id == id { self?.sdDeletion = nil }
+            }
+        }
     }
 
     func startPrint(_ file: SDFile) {
@@ -367,5 +424,36 @@ extension PrinterModel {
         while s.hasSuffix("0") { s.removeLast() }
         if s.hasSuffix(".") { s.removeLast() }
         return s
+    }
+}
+
+
+/// Progress of deleting files from the printer's SD card.
+struct SDDeletion {
+    enum Phase { case deleting, checking, done }
+    let id = UUID()
+    let files: [(name: String, display: String)]
+    var index = 0
+    var phase = Phase.deleting
+    var refused: [String] = []
+    var stillThere: [String] = []
+    var interrupted = false
+    var unchecked = false
+
+    var isRunning: Bool { phase != .done }
+    var failed: Bool { !stillThere.isEmpty || interrupted }
+
+    var summary: String {
+        let total = files.count
+        switch phase {
+        case .deleting: return "Deleting \(min(index + 1, total)) of \(total)…"
+        case .checking: return "Checking the card…"
+        case .done:
+            if interrupted { return "Stopped after \(index) of \(total): the printer disconnected." }
+            if unchecked { return "Sent \(total) deletes, but the card didn't list its files to confirm. Press Check card." }
+            if stillThere.isEmpty { return total == 1 ? "Deleted \(files[0].display) from the card." : "Deleted all \(total) files from the card." }
+            let shown = stillThere.prefix(3).joined(separator: ", ") + (stillThere.count > 3 ? " and \(stillThere.count - 3) more" : "")
+            return "Deleted \(total - stillThere.count) of \(total). Still on the card: \(shown)."
+        }
     }
 }

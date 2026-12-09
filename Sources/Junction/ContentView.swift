@@ -188,6 +188,10 @@ struct ContentView: View {
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                 .selectionDisabled()
         }
+        if let d = printer.sdDeletion {
+            SDDeletionStatus(deletion: d, compact: true)
+                .selectionDisabled()
+        }
         Button { showInQueue(nil) } label: {
             Label("Open Print Queue…", systemImage: "list.number")
         }
