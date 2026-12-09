@@ -262,8 +262,13 @@ struct GuideView: View {
                 Label(t.title, systemImage: t.systemImage).tag(t)
             }
             .safeAreaInset(edge: .bottom) {
-                Button { AboutWindow.open(.userGuide, openWindow) } label: {
-                    Label("Full User Guide", systemImage: "book")
+                VStack(alignment: .leading, spacing: 6) {
+                    Button { VideoWindow.open(openWindow) } label: {
+                        Label("Watch the tour", systemImage: "play.rectangle")
+                    }
+                    Button { AboutWindow.open(.userGuide, openWindow) } label: {
+                        Label("Full User Guide", systemImage: "book")
+                    }
                 }
                 .buttonStyle(.link)
                 .padding(10)

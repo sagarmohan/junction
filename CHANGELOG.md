@@ -5,6 +5,11 @@ the release workflow copies that section into the GitHub Release notes.
 
 ## [Unreleased]
 
+### Added
+- **The Junction tour video.** A narrated walk-through of Junction (about ten minutes)
+  is built into the app. Watch it from Help › Watch the Junction Tour, the Watch the tour
+  button in About, or the Junction Guide (⌘?).
+
 ### Changed
 - **Reordering the Print Queue is easier to find.** Rows show a ≡ drag handle. Right-click
   a file for Move to Top, Move Up, Move Down and Move to Bottom. The Print Queue window

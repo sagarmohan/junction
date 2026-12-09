@@ -3,12 +3,14 @@
 Junction is a Mac app for the Creality Ender 3 V2. It connects over the printer's USB
 cable, shows what the printer is doing, keeps a queue of prints, and can send prints to
 the printer. This guide covers everything in Junction 0.6. For short help on one topic,
-press ⌘? or any ? button in the app.
+press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
+**The Junction tour** below.
 
-_Last updated for version 0.6.0, build 80._
+_Last updated for version 0.6.0, build 82._
 
 ## Contents
 
+- The Junction tour
 - Before you start
 - Connecting to the printer
 - Watching a print
@@ -26,6 +28,14 @@ _Last updated for version 0.6.0, build 80._
 - Troubleshooting
 
 ---
+
+## The Junction tour
+
+A narrated video, about ten minutes long, walks through Junction: connecting, watching a
+print, the Print Queue and the ways to print. Open it from **Help › Watch the Junction
+Tour**, the **Watch the tour** button at the top of the About window, or **Watch the tour**
+in the Junction Guide (⌘?). It plays in its own window with the usual play, pause and
+full-screen controls, and it's built into the app, so it works offline.
 
 ## Before you start
 

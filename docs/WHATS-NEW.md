@@ -4,7 +4,7 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
-## Build 80
+## Build 82
 
 - **Change the order of the Print Queue.** Each file now has a ≡ handle you can drag up or
   down. You can also right-click a file and pick Move to Top, Move Up, Move Down or Move to
@@ -13,6 +13,12 @@ shows them again.
 - **Deleting from the card shows progress.** Delete all now goes one file at a time and
   shows "Deleting 3 of 12…". Afterwards Junction checks the card and tells you whether
   every file went, or which ones are still there.
+
+## Build 79
+
+- **Watch the Junction tour.** A narrated video walk-through of Junction is now built
+  into the app. Open it from Help › Watch the Junction Tour, the Watch the tour button in
+  About, or the Junction Guide (⌘?).
 
 ## Build 78
 
