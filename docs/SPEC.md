@@ -157,7 +157,13 @@ time and the 3D view still work.
 - **Notifications:** print finished, stopped early, connection lost mid-print, printer
   error. The same alert isn't repeated within a minute. Not sent for simulations.
 - **About window:** release notes, the User Guide, the story, this spec and future
-  features. `AboutWindow.open(_:_:)` opens it at a section.
+  features. `AboutWindow.open(_:_:)` opens it at a section. Its header has a
+  **Watch the tour** button.
+- **Tour video:** a narrated walk-through (`docs/junction-professional-voiceover.mp4`,
+  about 24.6 MB, 9 m 48 s, H.264/AAC), bundled as `Junction-Tour.mp4` and played with
+  AVKit's `VideoPlayer` in its own window (`VideoView.swift`, window id `video`). Opened
+  from Help → Watch the Junction Tour, About's header and the Guide window's sidebar.
+  It pauses when the window closes. Kept in git as a normal file (not LFS).
 - **User Guide:** `docs/USER-GUIDE.md`, bundled and shown in About › User guide and by
   Help → Junction User Guide (and "Full User Guide" in the Guide window). One `##`
   section per feature, written for the public. Updated with every build that changes
@@ -370,6 +376,7 @@ the app checks it every 2 s).
 | `MenuBar.swift` | Menu bar label and panel |
 | `Notifier.swift` | Notifications |
 | `AboutView.swift` | About window and a small Markdown renderer |
+| `VideoView.swift` | Tour video window (AVKit) |
 | `PrinterControl.swift` | Control commands, locks, SD file list |
 | `ControlPanelView.swift` | Printer Control window |
 | `SettingsView.swift` | Settings window |
@@ -402,7 +409,7 @@ the app checks it every 2 s).
 - GitHub Actions builds every push on macOS. "Run workflow" on the Release action builds
   `Junction-x.y.z.dmg` and publishes a GitHub Release with that version's changelog.
 - `CHANGELOG.md`, `docs/USER-GUIDE.md`, `docs/STORY.md`, `docs/SPEC.md` and `docs/ROADMAP.md` are bundled into
-  the app and shown in About.
+  the app and shown in About. The tour video is bundled as `Junction-Tour.mp4`.
 
 ## 10. Non-goals (for now)
 
