@@ -5,6 +5,11 @@ the release workflow copies that section into the GitHub Release notes.
 
 ## [Unreleased]
 
+### Added
+- **The Junction tour video.** A narrated walk-through of Junction (about ten minutes)
+  is built into the app. Watch it from Help › Watch the Junction Tour, the Watch the tour
+  button in About, or the Junction Guide (⌘?).
+
 ### Fixed
 - **The print view now follows prints Junction put on the SD card.** It needed the card's
   copy to be exactly the size Junction worked out, and when it wasn't, the model sat

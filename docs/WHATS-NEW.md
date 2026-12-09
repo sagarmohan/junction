@@ -4,6 +4,12 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 79
+
+- **Watch the Junction tour.** A narrated video walk-through of Junction is now built
+  into the app. Open it from Help › Watch the Junction Tour, the Watch the tour button in
+  About, or the Junction Guide (⌘?).
+
 ## Build 78
 
 - **The print view follows your print again.** When the copy on the printer's SD card
