@@ -5,7 +5,7 @@ cable, shows what the printer is doing, keeps a queue of prints, and can send pr
 the printer. This guide covers everything in Junction 0.6. For short help on one topic,
 press ⌘? or any ? button in the app.
 
-_Last updated for version 0.6.0, build 77._
+_Last updated for version 0.6.0, build 78._
 
 ## Contents
 
@@ -380,6 +380,9 @@ for the full history in About. Help › **What's New in Junction** shows it agai
   printer open.
 - **Layers and time are blank.** Load the same G-code the printer is running, or set a
   sliced-files folder in Settings.
+- **"Following by progress" note.** The copy on the SD card is a little different in size
+  from what Junction expected. The print view, layer and time still follow the print but
+  can be slightly off. Nothing is wrong with the print.
 - **"Printer power looks off".** Turn the printer's power switch on; USB alone can't heat.
 - **The upload is slow.** That's the printer's USB speed. For big files, use an SD card
   in a Mac card reader.

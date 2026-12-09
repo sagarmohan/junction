@@ -263,7 +263,7 @@ extension PrinterModel {
         guard let job = junctionSDJob else { return }
         junctionSDJob = nil
         let enabled = UserDefaults.standard.object(forKey: "deleteSDAfterPrint") as? Bool ?? true
-        guard enabled, sdTotal == job.bytes else { return }
+        guard enabled, let total = sdTotal, total == job.bytes || SDByteMap.isClose(total, job.bytes, tolerance: 0.02) else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
             guard let self, self.canControl, self.hostJob?.isActive != true, !self.jobActive else { return }
             self.appendConsoleNote("Deleting \(job.name) from the SD card (it finished printing)")

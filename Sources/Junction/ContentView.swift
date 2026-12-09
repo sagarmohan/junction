@@ -672,6 +672,11 @@ struct ContentView: View {
                           systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                         .font(.callout)
+                } else if printer.fileFollowsApproximately {
+                    Label("The copy on the SD card isn't exactly the size Junction expected, so the layer, time and print view follow it by progress and can be slightly off.",
+                          systemImage: "info.circle")
+                        .foregroundStyle(.secondary)
+                        .font(.callout)
                 }
 
                 HStack(alignment: .center, spacing: 24) {

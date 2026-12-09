@@ -3,6 +3,18 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [Unreleased]
+
+### Fixed
+- **The print view now follows prints Junction put on the SD card.** It needed the card's
+  copy to be exactly the size Junction worked out, and when it wasn't, the model sat
+  still while the print ran. A size within 2% now counts as the same file, and positions
+  are scaled to fit, so the view, layer, time left and filament follow the print. A note
+  under the progress says when it's following by progress, and the Console records the
+  card's real size.
+- A file Junction started is still deleted from the card after it finishes when the
+  card's size is slightly different.
+
 ## [0.6.0] - 2026-12-08
 
 ### Added

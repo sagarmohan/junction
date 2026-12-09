@@ -241,6 +241,13 @@ final class PrintQueue {
         items.last { $0.sdBytes == sdBytes }
     }
 
+    /// The queue item Junction uploaded whose expected card size is within 2% of `sdBytes`
+    /// (the closest one), for when the card's copy isn't exactly the size worked out.
+    func itemUploaded(near sdBytes: Int) -> QueueItem? {
+        items.filter { $0.sdBytes.map { SDByteMap.isClose($0, sdBytes, tolerance: 0.02) } ?? false }
+            .min { abs(($0.sdBytes ?? 0) - sdBytes) < abs(($1.sdBytes ?? 0) - sdBytes) }
+    }
+
     /// The queue item whose file has exactly this many bytes.
     func item(bytes: Int) -> QueueItem? {
         items.last { $0.bytes == bytes }

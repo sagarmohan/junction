@@ -4,6 +4,13 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 78
+
+- **The print view follows your print again.** When the copy on the printer's SD card
+  wasn't exactly the size Junction expected, the 3D model stood still during the print.
+  Now it follows along, and so do the layer, time left and filament. If the sizes differ
+  a little, a short note under the progress says so.
+
 ## Build 77
 
 - **One Print Queue.** The sidebar's Up next and SD card sections are now a single

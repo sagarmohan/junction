@@ -116,7 +116,10 @@ time and the 3D view still work.
    watching. After 120 s of slicer time, ETA = slicer remaining × pace (clamped to
    0.5–3×).
 5. If the loaded file's size doesn't match the SD job, Junction warns and shows no
-   file-based numbers.
+   file-based numbers. Near matches still count: a file Junction uploaded whose card size
+   is within 2% of the expected size (`SDByteMap`), or a loaded file within 0.5% of the
+   card's size. Positions are then scaled by size (`fileFollowsApproximately`), the
+   dashboard says it's following by progress, and the Console notes both sizes once.
 6. **Finished:** on `Done printing file` or byte = total. Total time is measured if
    Junction watched from the first 2 % of the file, otherwise estimated.
 
@@ -241,7 +244,7 @@ time and the 3D view still work.
   cancel. Printing needs the printer connected and idle; every print asks for
   confirmation.
 - **Following queued prints:** a print Junction uploaded is recognised by its SD file size
-  and the original file loaded automatically; a file copied to a card on the Mac keeps
+  (exact, or the closest upload within 2%) and the original file loaded automatically; a file copied to a card on the Mac keeps
   its size and is matched the same way. A USB print drives the dashboard directly.
 - **Claude integration (MCP):** `junction-mcp`, bundled in the app, is a stdio MCP server
   (JSON-RPC 2.0, newline-delimited, no dependencies). Tools: `add_to_queue` (`path` or

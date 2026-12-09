@@ -99,7 +99,9 @@ final class PrinterModel {
     /// The current or last upload or USB print.
     var hostJob: HostJob?
     /// Maps the SD file Junction uploaded back to the original G-code.
-    @ObservationIgnored var sdMap: SDByteMap?
+    var sdMap: SDByteMap?
+    /// The card size already noted in the console as "not exactly as expected".
+    @ObservationIgnored private var approximateNoteTotal: Int?
 
     // Loaded G-code
     var file: GCodeFile?
@@ -162,6 +164,7 @@ final class PrinterModel {
     var fileMatchesPrint: Bool {
         guard let file, let total = sdTotal else { return true }
         return file.totalBytes == total || sdMap?.matches(file: file, sdTotal: total) == true
+            || SDByteMap.isClose(file.totalBytes, total, tolerance: 0.005)
     }
 
     /// The printer's position in the loaded file. Same as `sdByte` unless the print is a
@@ -169,8 +172,20 @@ final class PrinterModel {
     var fileByte: Int? {
         guard let file, let byte = sdByte, let total = sdTotal else { return nil }
         if file.totalBytes == total { return byte }
-        if let map = sdMap, map.matches(file: file, sdTotal: total) { return map.prepared.sourceOffset(forSDByte: byte) }
+        if let map = sdMap, map.matches(file: file, sdTotal: total) { return map.sourceOffset(forSDByte: byte, sdTotal: total) }
+        if SDByteMap.isClose(file.totalBytes, total, tolerance: 0.005), total > 0 {
+            // Nearly the same size (a copy saved with different line endings, say): follow by progress.
+            return min(file.totalBytes, Int((Double(byte) / Double(total) * Double(file.totalBytes)).rounded()))
+        }
         return nil
+    }
+
+    /// The loaded file is following the print, but the card's copy isn't exactly the size
+    /// expected, so positions are scaled (layer and time can be a little off).
+    var fileFollowsApproximately: Bool {
+        guard let file, let total = sdTotal, file.totalBytes != total else { return false }
+        if let map = sdMap, map.matches(file: file, sdTotal: total) { return !map.isExact(sdTotal: total) }
+        return SDByteMap.isClose(file.totalBytes, total, tolerance: 0.005)
     }
 
     var snapshot: GCodeFile.Snapshot? {
@@ -560,6 +575,11 @@ final class PrinterModel {
         sdByte = byte
         sdTotal = total
         if file?.totalBytes != total { autoMatchFile() }
+        if fileFollowsApproximately, approximateNoteTotal != total, let file {
+            approximateNoteTotal = total
+            let expected = sdMap.map { $0.prepared.sdBytes } ?? file.totalBytes
+            appendConsoleNote("The print on the card is \(total.formatted()) bytes; Junction expected \(expected.formatted()). Following it by progress.")
+        }
         isPrinting = byte < total
         updateSpeedFactor()
         if byte >= total && !finished { markFinished() }

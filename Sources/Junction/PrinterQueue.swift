@@ -7,8 +7,27 @@ struct SDByteMap {
     let sdTotal: Int
     let prepared: PreparedGCode
 
+    /// The card's copy can come out a little bigger or smaller than Junction worked out
+    /// (how the firmware writes each line), so a size within 2% still counts as this file.
     func matches(file: GCodeFile, sdTotal total: Int) -> Bool {
-        total == sdTotal && file.totalBytes == prepared.sourceBytes
+        file.totalBytes == prepared.sourceBytes
+            && (total == sdTotal || SDByteMap.isClose(total, prepared.sdBytes, tolerance: 0.02))
+    }
+
+    /// True when the card's size is exactly what Junction expected.
+    func isExact(sdTotal total: Int) -> Bool { total == sdTotal || total == prepared.sdBytes }
+
+    /// Maps the printer's position on the card back to the original file, scaling first
+    /// when the card's copy isn't exactly the expected size.
+    func sourceOffset(forSDByte byte: Int, sdTotal total: Int) -> Int {
+        guard total > 0, total != prepared.sdBytes else { return prepared.sourceOffset(forSDByte: byte) }
+        let scaled = Int((Double(byte) / Double(total) * Double(prepared.sdBytes)).rounded())
+        return prepared.sourceOffset(forSDByte: min(scaled, prepared.sdBytes))
+    }
+
+    static func isClose(_ a: Int, _ b: Int, tolerance: Double) -> Bool {
+        guard a > 0, b > 0 else { return false }
+        return Double(abs(a - b)) <= Double(max(a, b)) * tolerance
     }
 }
 
@@ -186,9 +205,10 @@ extension PrinterModel {
     /// Loads the queue item this SD print came from, if there is one. Returns true if it did.
     func matchQueueItem(sdTotal total: Int) -> Bool {
         let queue = PrintQueue.shared
-        if let item = queue.itemUploaded(sdBytes: total) {
+        if let item = queue.itemUploaded(sdBytes: total) ?? queue.itemUploaded(near: total) {
             let url = queue.url(of: item)
-            guard let prepared = try? PreparedGCode.load(url: url), prepared.sdBytes == total else { return false }
+            guard let prepared = try? PreparedGCode.load(url: url),
+                  SDByteMap.isClose(prepared.sdBytes, total, tolerance: 0.02) else { return false }
             currentQueueItemID = item.id
             sdMap = SDByteMap(sdTotal: total, prepared: prepared)
             loadFile(url) { [weak self] ok in self?.fileWasAutoMatched = ok }
@@ -233,8 +253,10 @@ extension PrinterModel {
         startPrint(file)
         currentQueueItemID = item.id
         PrintQueue.shared.update(item.id) { $0.lastPrintedAt = Date() }
-        if let prepared = try? PreparedGCode.load(url: url), prepared.sdBytes == file.size ?? prepared.sdBytes {
-            sdMap = SDByteMap(sdTotal: prepared.sdBytes, prepared: prepared)
+        if let prepared = try? PreparedGCode.load(url: url) {
+            // The card's own size when it listed one, so the 3D view follows even if the
+            // firmware wrote the file a few bytes bigger or smaller than expected.
+            sdMap = SDByteMap(sdTotal: file.size ?? prepared.sdBytes, prepared: prepared)
         }
         loadFile(url)
         appendConsoleNote("Printing \(item.name) from the SD card (\(file.name))")
