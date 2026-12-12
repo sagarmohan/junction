@@ -102,7 +102,7 @@ struct SlicerSetupSection: View {
     @ViewBuilder
     private var testStep: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Slices a 20 mm cube with the Ender 3 V2 profile. Nothing is sent to the printer.")
+            Text("Slices a 20 mm cube with the Ender 3 V2 3D Printer profile. Nothing is sent to the printer.")
                 .font(.caption).foregroundStyle(.secondary)
             switch integration.test {
             case .running:

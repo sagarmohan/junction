@@ -711,6 +711,7 @@ final class PrinterModel {
         }
         currentQueueItemID = nil
         PrintHistory.shared.add(record)
+        if outcome == .finished { RatingPrompt.printSucceeded() }
     }
 
     // MARK: - Events (notifications hook in here)

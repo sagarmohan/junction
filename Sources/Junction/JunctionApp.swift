@@ -46,6 +46,8 @@ struct JunctionApp: App {
                 GuideMenuButton()
                 VideoMenuButton()
                 WhatsNewMenuButton()
+                Divider()
+                FeedbackMenuButton()
             }
             CommandGroup(replacing: .appInfo) {
                 AboutMenuButton()
@@ -109,6 +111,11 @@ struct JunctionApp: App {
             VideoView()
         }
         .windowResizability(.contentMinSize)
+
+        Window("Send Feedback", id: "feedback") {
+            FeedbackView()
+        }
+        .windowResizability(.contentSize)
 
         Window("About Junction", id: "about") {
             AboutView()

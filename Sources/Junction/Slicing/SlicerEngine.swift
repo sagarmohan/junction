@@ -19,8 +19,8 @@ enum SlicerKind: String, Codable, CaseIterable, Identifiable {
 
     var blurb: String {
         switch self {
-        case .prusa: return "Uses your tuned Ender 3 V2 profile and adds the time hints Junction uses for progress."
-        case .orca: return "Feels like Bambu Studio, with good tree supports. Junction's settings are mapped onto its Ender 3 V2 profile."
+        case .prusa: return "Uses your tuned Ender 3 V2 3D Printer profile and adds the time hints Junction uses for progress."
+        case .orca: return "Feels like Bambu Studio, with good tree supports. Junction's settings are mapped onto its Ender 3 V2 3D Printer profile."
         }
     }
 

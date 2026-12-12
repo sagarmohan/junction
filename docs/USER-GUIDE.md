@@ -1,12 +1,12 @@
 # Junction User Guide
 
-Junction is a Mac app for the Creality Ender 3 V2. It connects over the printer's USB
+Junction is a Mac app for the Creality Ender 3 V2 3D Printer. It connects over the printer's USB
 cable, shows what the printer is doing, keeps a queue of prints, and can send prints to
 the printer. This guide covers everything in Junction 0.6. For short help on one topic,
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 101._
+_Last updated for version 0.6.0, build 103._
 
 ## Contents
 
@@ -25,6 +25,8 @@ _Last updated for version 0.6.0, build 101._
 - Printer Control and the Console
 - The BLTouch
 - Settings
+- About Junction
+- Feedback and ratings
 - Keyboard shortcuts
 - Troubleshooting
 
@@ -41,7 +43,7 @@ full-screen controls, and it's built into the app, so it works offline.
 ## Before you start
 
 - **Mac:** macOS 14 Sonoma or later, Apple silicon or Intel.
-- **Printer:** a Creality Ender 3 V2 running Marlin firmware, connected with a USB cable.
+- **Printer:** a Creality Ender 3 V2 3D Printer running Marlin firmware, connected with a USB cable.
   Junction is set up for a BLTouch and a 220 × 220 mm bed.
 - **First launch:** builds aren't notarised yet, so macOS may block the first launch. Open
   System Settings › Privacy & Security and press **Open Anyway** next to Junction.
@@ -338,7 +340,7 @@ Choose the folder, or turn this off, in Settings › Print Queue.
 
 ## The power-off check
 
-The Ender 3 V2's control board can run on USB power alone. With the printer's power switch
+The Ender 3 V2 3D Printer's control board can run on USB power alone. With the printer's power switch
 off, it still answers Junction but can't heat. Junction watches for this: when a heater
 is asked to warm and hasn't risen within 40 seconds, or the printer restarts within a few
 seconds of being asked to heat (on USB power alone, switching a heater on usually makes
@@ -430,6 +432,32 @@ colour the slicer wrote), and **Line type** colours walls, infill and supports s
 The first time you open a new build of Junction, a **What's New** window lists what changed
 since the build you used last. Press **Continue** to carry on, or **All Release Notes…**
 for the full history in About. Help › **What's New in Junction** shows it again any time.
+
+## About Junction
+
+Junction › **About Junction** opens a window with four tabs: **User Guide** (this guide),
+**The Story** (why Junction exists), **Release Notes** (every change, newest first) and
+**Future Features** (what isn't built yet). Its header has **Watch the tour**, **Rate
+Junction** and **Send feedback**.
+
+## Feedback and ratings
+
+**Send feedback.** Help › **Send Feedback…** (also in About and the Junction Guide) opens a
+short form. Pick **Something's wrong**, **An idea** or **A question** and write your
+message. Two boxes decide what goes with it:
+
+- **Include app and Mac version** (on): Junction's version and build, your macOS version
+  and your Mac's model, such as `Mac14,2`. No names or serial numbers.
+- **Include the recent printer log** (off): the last 200 lines from the Console, mostly
+  temperatures, progress and SD card file names. Press **Preview** to read it first.
+
+**Open in Mail** puts it all in a new email in your mail app, so you can read or change it
+before you send it. Junction doesn't send anything itself. No mail app? **Copy** copies the
+message and the address to paste anywhere.
+
+**Rating Junction.** After your second successful print, macOS may ask once whether you'd
+like to rate Junction on the App Store. You can ignore it, and it won't ask again for that
+version. You can also rate it any time with **Rate Junction** in About.
 
 ## Keyboard shortcuts
 

@@ -5,13 +5,13 @@ release._
 
 ## 1. Purpose
 
-Junction is a native macOS companion for a Creality Ender 3 V2 running Marlin. It watches
+Junction is a native macOS companion for a Creality Ender 3 V2 3D Printer running Marlin. It watches
 prints that were started from the printer's SD card over USB and shows progress, layer,
 time remaining, finish time, filament used and temperatures, with a 3D view of the
 print. It keeps a print queue that Claude can add files to, and prints from it by
 uploading to the printer's SD card or streaming over USB. On its own it only sends
 read-only commands; the Control and Queue windows send motion, heating and print commands
-when Sagar presses a button and confirms.
+when the user presses a button and confirms.
 
 ## 2. Platform
 
@@ -25,9 +25,9 @@ when Sagar presses a button and confirms.
 
 ## 3. Hardware assumptions
 
-- Ender 3 V2 with BLTouch and direct drive, Marlin firmware.
+- Ender 3 V2 3D Printer with BLTouch and direct drive, Marlin firmware.
 - USB serial through a CH340 chip at 115200 baud, 8N1, no flow control. It appears as
-  `/dev/cu.usbserial-*` (usually `cu.usbserial-1320`).
+  `/dev/cu.usbserial-*` (for example `cu.usbserial-110`).
 - Opening the port doesn't reset the board, so connecting mid-print is safe.
 - Bed: 220 × 220 mm.
 
@@ -158,15 +158,31 @@ time and the 3D view still work.
   temperatures. Closing the window keeps Junction running there.
 - **Notifications:** print finished, stopped early, connection lost mid-print, printer
   error. The same alert isn't repeated within a minute. Not sent for simulations.
-- **About window:** release notes, the User Guide, the story, this spec and future
-  features. `AboutWindow.open(_:_:)` opens it at a section. Its header has a
-  **Watch the tour** button.
+- **About window:** tabs in this order: User Guide (the default), The Story, Release
+  Notes, Future Features. This spec isn't bundled or shown in the app. `AboutWindow.open(_:_:)`
+  opens it at a section (What's New's All Release Notes… opens Release Notes). Its header
+  has **Watch the tour**, **Rate Junction** and **Send feedback** buttons.
+- **Send Feedback** (`Feedback.swift`, window id `feedback`, Help › Send Feedback… and
+  About): pick Something's wrong / An idea / A question, write a message, and choose
+  **Include app and Mac version** (on; Junction version and build, macOS version, Mac
+  model identifier) and **Include the recent printer log** (off; the last 200 Console
+  lines with the home folder shown as `~`, previewable). **Open in Mail** composes the
+  email with `NSSharingService(.composeEmail)`, falling back to a `mailto:` link, then
+  to copying it. Junction itself sends nothing, so it works in the App Sandbox and
+  collects no data. Address: `Feedback.address`, junction@sagarmohan.com.
+- **Rating prompt** (`RatingPrompt.swift`): each real print that finishes (not a
+  simulation) adds to `successfulPrintCount`. From the second one, Junction calls
+  `SKStoreReviewController.requestReview()` once per app version
+  (`ratingPromptVersion`), 3 s after Junction is next the active app. Apple decides
+  whether the prompt appears (at most three times a year, App Store copies only).
+  **Rate Junction** in About opens the App Store review page when
+  `RatingPrompt.appStoreID` is set, otherwise asks StoreKit.
 - **Tour video:** a narrated walk-through (`docs/junction-professional-voiceover.mp4`,
   about 24.6 MB, 9 m 48 s, H.264/AAC), bundled as `Junction-Tour.mp4` and played with
   AVKit's `VideoPlayer` in its own window (`VideoView.swift`, window id `video`). Opened
   from Help → Watch the Junction Tour, About's header and the Guide window's sidebar.
   It pauses when the window closes. Kept in git as a normal file (not LFS).
-- **User Guide:** `docs/USER-GUIDE.md`, bundled and shown in About › User guide and by
+- **User Guide:** `docs/USER-GUIDE.md`, bundled and shown in About › User Guide and by
   Help → Junction User Guide (and "Full User Guide" in the Guide window). One `##`
   section per feature, written for the public. Updated with every build that changes
   something a user sees, and its "Last updated" line bumped.
@@ -390,7 +406,7 @@ started from the sidebar or an upload finishes, and the job's size matches that 
 send `M30 <name>` 3 s later; stopped jobs clear it), `slicerKind`, `slicerApp.prusa`, `slicerApp.orca`,
 `marketplace.enabled` (default off), `marketplace.site`, `marketplace.favorites`, `marketplace.recent` (JSON), `marketplace.autoSlice`,
 `filamentFromGCode`, `moveFinishedToDone`, `doneFolderPath`, `showLaunchScreen`,
-`tips.allHidden`, `tip.dismissed.<topic>`, `sidebar.*Expanded`.
+`tips.allHidden`, `tip.dismissed.<topic>`, `sidebar.*Expanded`, `successfulPrintCount`, `ratingPromptVersion`.
 
 The queue lives in `~/Library/Application Support/Junction/Queue/`: `queue.json` (the
 ordered items; written only by the app), `Files/` (a copy of each item's G-code) and
@@ -411,6 +427,8 @@ the app checks it every 2 s).
 | `Notifier.swift` | Notifications |
 | `AboutView.swift` | About window and a small Markdown renderer |
 | `VideoView.swift` | Tour video window (AVKit) |
+| `Feedback.swift` | Send Feedback window (pre-filled email) |
+| `RatingPrompt.swift` | App Store rating prompt and Rate Junction |
 | `PrinterControl.swift` | Control commands, locks, SD file list |
 | `ControlPanelView.swift` | Printer Control window |
 | `SettingsView.swift` | Settings window |
@@ -442,8 +460,9 @@ the app checks it every 2 s).
   The version comes from `VERSION`; the build number is the git commit count.
 - GitHub Actions builds every push on macOS. "Run workflow" on the Release action builds
   `Junction-x.y.z.dmg` and publishes a GitHub Release with that version's changelog.
-- `CHANGELOG.md`, `docs/USER-GUIDE.md`, `docs/STORY.md`, `docs/SPEC.md` and `docs/ROADMAP.md` are bundled into
-  the app and shown in About. The tour video is bundled as `Junction-Tour.mp4`.
+- `CHANGELOG.md`, `docs/USER-GUIDE.md`, `docs/STORY.md` and `docs/ROADMAP.md` are bundled
+  into the app and shown in About (with `docs/WHATS-NEW.md` for the What's New sheet).
+  `docs/SPEC.md` stays in the repository only. The tour video is bundled as `Junction-Tour.mp4`.
 
 ## 10. Non-goals (for now)
 

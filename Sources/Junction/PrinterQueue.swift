@@ -50,7 +50,7 @@ enum QueuePrintMethod: String, CaseIterable, Identifiable {
     }
 }
 
-/// Printing from the queue. Every command here is sent only after Sagar presses a button
+/// Printing from the queue. Every command here is sent only after the user presses a button
 /// and confirms; Claude can add files to the queue but can't start anything.
 extension PrinterModel {
     /// The printer is connected, idle and not busy with an upload.

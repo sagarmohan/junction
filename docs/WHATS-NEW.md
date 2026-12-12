@@ -4,6 +4,17 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 103
+
+- **Send feedback.** Help › Send Feedback… opens a short form for a problem, an idea or a
+  question, then puts it in a new email for you to send. You choose whether to add your
+  app and Mac version and the recent printer log.
+- **Rate Junction.** A new button in About. After your second successful print, macOS may
+  also ask once whether you'd like to rate Junction.
+- **About has a new order.** User Guide comes first, then The Story, Release Notes and
+  Future Features. The Spec tab is gone.
+- Junction now calls the printer the **Ender 3 V2 3D Printer** throughout.
+
 ## Build 101
 
 - **Settings fits on screen.** Settings is now split into tabs: General, Printer, Print
@@ -112,5 +123,5 @@ shows them again.
 - **Power check.** If a heater is told to heat but doesn't warm up, Junction says the
   printer's power looks off, turns the heaters off and stops the print that was waiting.
 - **Upload to SD only** has its own button in the Queue window and the sidebar.
-- The print view stays Bambu green unless you pick a colour, or tick *From G-code*.
+- The print view stays the default green unless you pick a colour, or tick *From G-code*.
 - The launch screen reads "Simplifying 3D printing for the masses".

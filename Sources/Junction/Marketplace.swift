@@ -77,7 +77,7 @@ final class Marketplace {
     static let shared = Marketplace()
 
     /// UserDefaults key for Settings › Model Marketplace › Show the Model Marketplace.
-    /// Off by default: the Marketplace is a Beta feature (Sagar, 2026-12-12).
+    /// Off by default: the Marketplace is a Beta feature.
     nonisolated static let enabledKey = "marketplace.enabled"
 
     static let downloadsDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]

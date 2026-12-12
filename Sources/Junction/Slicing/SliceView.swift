@@ -34,7 +34,7 @@ struct SliceView: View {
         }
         .toolbar { toolbar }
         .navigationTitle("Slice")
-        .navigationSubtitle(session.models.isEmpty ? "Ender 3 V2" : "\(session.jobName) · Ender 3 V2")
+        .navigationSubtitle(session.models.isEmpty ? "Ender 3 V2 3D Printer" : "\(session.jobName) · Ender 3 V2 3D Printer")
         .fileImporter(isPresented: $showImporter, allowedContentTypes: Self.modelTypes, allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { urls.forEach { session.open($0) } }
         }

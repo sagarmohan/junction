@@ -49,8 +49,9 @@ dependencies, no bloat.
   (Claude can't push tags from the cloud; Sagar clicks it). `release.yml` builds
   the .dmg (`scripts/make-dmg.sh`) and publishes a GitHub Release. Always update CHANGELOG.md
   with user-visible changes.
-- Docs shown in the About window (bundled by `make-app.sh`): `CHANGELOG.md` (every
-  user-visible change), `docs/SPEC.md` (update with every feature change),
+- Docs shown in the About window (bundled by `make-app.sh`; tabs in this order: User Guide,
+  The Story, Release Notes, Future Features): `CHANGELOG.md` (every
+  user-visible change), `docs/SPEC.md` (repo only, not in the app; update with every feature change),
   `docs/ROADMAP.md` (future features; move shipped items out), `docs/USER-GUIDE.md`
   (the public user guide, one `##` section per feature; with every build, update the
   sections for anything a user sees that changed, add a section for a new feature, and bump
@@ -58,7 +59,7 @@ dependencies, no bloat.
   app exists, for the public: first person in Sagar's voice, no personal details such as
   his Mac, home setup or accounts, no build-process history; refresh every 10 builds or
   with each major feature, and update its "Last updated" line. Build number = `git rev-list --count HEAD`. Story last refreshed at
-  build 78, so next at build 88. Items marked [to confirm] await Sagar's own words).
+  build 103, so next at build 113. Items marked [to confirm] await Sagar's own words).
 - **Before every install or release, check the docs against what the build contains:**
   1. `docs/ROADMAP.md` (About › Future features) lists only unbuilt work. Remove anything
      this build ships (or that already shipped) and make sure CHANGELOG.md has it.
@@ -79,6 +80,9 @@ dependencies, no bloat.
   or stops a print, or changes settings (`G28`, `G29`, `M104`, `M140`, `M109`, `M190`,
   `M303`, `G1`, `M24`, `M25`, `M500`, `M502`, `M851`, …). Never send these while a print
   is running unless he asks.
+- Nothing personal in anything that ships (UI strings, docs bundled in the app, junction-mcp
+  text, release notes): no names, home setup, Mac details or port names from this Mac.
+  The feedback/support address junction@sagarmohan.com is the deliberate exception.
 - Never flash firmware or write the printer's stored settings (EEPROM) without explicit approval.
 - The Control window (`PrinterControl.swift`) sends motion/heat/print commands only when
   Sagar presses a button, with locks during a job and confirmations for risky actions.
