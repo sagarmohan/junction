@@ -110,9 +110,9 @@ the store version.
   shown in the Queue as a sample, so Simulate works with no printer and no files.
 - **Blocker: support page and privacy policy** on a small public website, with a
   contact address made just for Junction.
-- **Nice to have: Send Feedback** in the Help menu, and Apple's rating prompt after the
-  third successful print (store version only, never during a print).
-- **Nice to have: a TestFlight round** with 5 to 10 Ender 3 V2 owners before going public.
+- **Nice to have: Send Feedback** in the app, and Apple's rating prompt after the first
+  couple of successful prints, plus a Rate Junction button in About (store version only,
+  never during a print).
 - **Nice to have: a safety note** at first connect (Junction heats and moves a real
   machine, so stay nearby), Universal builds for Intel Macs, and translations.
 
