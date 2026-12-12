@@ -323,8 +323,11 @@ Choose the folder, or turn this off, in Settings › Print queue.
 
 The Ender 3 V2's control board can run on USB power alone. With the printer's power switch
 off, it still answers Junction but can't heat. Junction watches for this: when a heater
-is asked to warm and hasn't risen within 40 seconds, Junction shows a red **Printer power
-looks off** banner and a notification, turns the heaters off, and stops the job (a USB
+is asked to warm and hasn't risen within 40 seconds, or the printer restarts within a few
+seconds of being asked to heat (on USB power alone, switching a heater on usually makes
+the board brown out and reboot, and you may hear a click or two), Junction shows a red
+**Printer power looks off** banner in the main and Printer Control windows and a
+notification, turns the heaters off, and stops the job (a USB
 print is cancelled, and an SD print waiting to heat is aborted). The print is recorded as
 failed in History.
 

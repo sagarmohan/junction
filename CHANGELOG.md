@@ -16,6 +16,11 @@ the release workflow copies that section into the GitHub Release notes.
   shows the selected file's place in its group with Move Up / Move Down buttons (⌥⌘↑ / ⌥⌘↓).
 
 ### Fixed
+- **The power-off check now catches preheating with the printer switched off.** On USB
+  power alone the printer restarts the moment it's asked to heat, which wiped the heat
+  target before the 40-second check could finish, so no warning appeared. Junction now
+  treats a restart right after a heat command as "Printer power looks off", and the
+  warning also shows in the Printer Control window.
 - **Deleting files from the SD card shows progress and checks the result.** Delete all
   sent every delete at once with no feedback, and some could be lost. Junction now deletes
   one file at a time, waiting for the printer's answer, shows "Deleting 3 of 12…", then

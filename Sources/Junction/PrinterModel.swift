@@ -78,6 +78,12 @@ final class PrinterModel {
     /// How long a heater gets to warm up by `heaterMinRise` before Junction says power looks off.
     static let heaterGrace: TimeInterval = 40
     static let heaterMinRise = 2.0
+    /// When Junction last asked a heater to heat. With the power switch off, the board often
+    /// browns out and reboots the moment a heater switches on, so a reboot soon after this
+    /// also means the power looks off.
+    @ObservationIgnored private var lastHeatCommandAt: Date?
+    static let rebootAfterHeatWindow: TimeInterval = 15
+    @ObservationIgnored private var lastBootSeenAt: Date?
     /// How long the finished print took (measured if we watched it from the start, else estimated).
     var totalPrintSeconds: Double?
     var lastPrinterLine = ""
@@ -303,6 +309,7 @@ final class PrinterModel {
     }
 
     func send(_ command: String) {
+        if Self.isHeatCommand(command) { lastHeatCommandAt = Date() }
         if let job = hostJob, job.isActive {
             // Mid-job, everything goes through the job's numbered stream.
             if job.sendPriority(command) {
@@ -440,13 +447,8 @@ final class PrinterModel {
             if let x = v["X"], let y = v["Y"], let z = v["Z"] { position = (x, y, z) }
         }
 
-        if line == "start" {
-            // Marlin just booted (reset or power-cycle): auto-report settings were lost.
-            Task { @MainActor [weak self] in
-                try? await Task.sleep(for: .seconds(2))
-                guard let self, self.connection == .connected else { return }
-                self.requestAutoReports()
-            }
+        if Self.isBootLine(line) {
+            boardRebooted()
         }
         if line.hasPrefix("Error:") || line.hasPrefix("!!") {
             printerEvent(.error(line))
@@ -529,10 +531,50 @@ final class PrinterModel {
         }
     }
 
-    private func powerLooksOff(heater: String, target: Double, cur: Double) {
+    /// M104/M140/M109/M190 with a temperature above zero.
+    static func isHeatCommand(_ command: String) -> Bool {
+        let parts = command.uppercased().split(separator: " ")
+        guard let code = parts.first, ["M104", "M140", "M109", "M190"].contains(String(code)) else { return false }
+        return parts.dropFirst().contains { p in
+            (p.hasPrefix("S") || p.hasPrefix("R")) && (Double(p.dropFirst()) ?? 0) > 0
+        }
+    }
+
+    /// Lines Marlin prints as it boots. After a brown-out the first line is often garbled,
+    /// so "start" may arrive with junk in front of it.
+    static func isBootLine(_ line: String) -> Bool {
+        line.hasSuffix("start") && line.count < 40
+            || line.contains("HMI_flag.language")
+            || line.hasPrefix("echo:Marlin")
+    }
+
+    /// Marlin just booted (reset, power-cycle or brown-out). Auto-report settings were lost,
+    /// and a reboot right after a heat command means the heaters can't get power.
+    private func boardRebooted(now: Date = Date()) {
+        if let last = lastBootSeenAt, now.timeIntervalSince(last) < 5 { return } // same boot
+        lastBootSeenAt = now
+        heaterWatch = [:]
+        if let heat = lastHeatCommandAt, now.timeIntervalSince(heat) < Self.rebootAfterHeatWindow {
+            lastHeatCommandAt = nil
+            powerLooksOff(heater: nil, target: nil, cur: nil)
+        }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard let self, self.connection == .connected else { return }
+            self.requestAutoReports()
+        }
+    }
+
+    private func powerLooksOff(heater: String?, target: Double?, cur: Double?) {
         let wasPrinting = jobActive || hostJob?.isActive == true
-        powerWarning = "The printer's power looks off. The \(heater) was set to \(Int(target))° but is still at \(Int(cur))° after \(Int(Self.heaterGrace)) seconds, so the board is probably running on USB power only. Junction turned the heaters off\(wasPrinting ? " and stopped the print" : ""). Switch the printer on and try again."
-        appendConsoleNote("Power check: the \(heater) didn't warm up (target \(Int(target))°, still \(Int(cur))°)")
+        let stopped = "Junction turned the heaters off\(wasPrinting ? " and stopped the print" : ""). Switch the printer on and try again."
+        if let heater, let target, let cur {
+            powerWarning = "The printer's power looks off. The \(heater) was set to \(Int(target))° but is still at \(Int(cur))° after \(Int(Self.heaterGrace)) seconds, so the board is probably running on USB power only. \(stopped)"
+            appendConsoleNote("Power check: the \(heater) didn't warm up (target \(Int(target))°, still \(Int(cur))°)")
+        } else {
+            powerWarning = "The printer's power looks off. The printer restarted as soon as it was asked to heat, which happens when the board is running on USB power only and the heaters can't get power. \(stopped)"
+            appendConsoleNote("Power check: the printer restarted right after a heat command")
+        }
         if hostJob?.isActive == true {
             recordHistory(.failed, note: "The printer's power looked off")
             if hostJob?.mode == .stream { cancelQueueJob() }
@@ -545,7 +587,8 @@ final class PrinterModel {
         }
         send("M104 S0")
         send("M140 S0")
-        printerEvent(.error("Printer power looks off: the \(heater) isn't warming up."))
+        printerEvent(.error(heater.map { "Printer power looks off: the \($0) isn't warming up." }
+                            ?? "Printer power looks off: it restarted when asked to heat."))
     }
 
     /// Parses "T:205.1 /205.0" → (205.1, 205.0)
