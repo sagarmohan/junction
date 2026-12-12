@@ -4,6 +4,18 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 111
+
+- **Fixed: opening the tour video crashed Junction.** If a print was running over USB,
+  the crash stopped it. The tour is now online: Watch the tour opens it in your browser,
+  and Junction is about 25 MB smaller.
+- **Quitting during a USB print asks first.** A USB print stops if Junction quits, so
+  Junction now asks before quitting, and stops the print properly (heaters off, nozzle
+  lifted) if you go ahead. Prints on the SD card aren't affected: they keep going without
+  Junction.
+- **A USB print cut off by a crash shows in History.** It's listed as failed, with the
+  layer and height it reached.
+
 ## Build 109
 
 - **Getting Started cards.** New to Junction? Seven short cards, each with a hand-drawn

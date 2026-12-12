@@ -177,11 +177,11 @@ time and the 3D view still work.
   whether the prompt appears (at most three times a year, App Store copies only).
   **Rate Junction** in About opens the App Store review page when
   `RatingPrompt.appStoreID` is set, otherwise asks StoreKit.
-- **Tour video:** a narrated walk-through (`docs/junction-professional-voiceover.mp4`,
-  about 24.6 MB, 9 m 48 s, H.264/AAC), bundled as `Junction-Tour.mp4` and played with
-  AVKit's `VideoPlayer` in its own window (`VideoView.swift`, window id `video`). Opened
-  from Help → Watch the Junction Tour, About's header and the Guide window's sidebar.
-  It pauses when the window closes. Kept in git as a normal file (not LFS).
+- **Tour video:** a narrated walk-through (source `docs/junction-professional-voiceover.mp4`,
+  about 24.6 MB, 9 m 48 s), hosted as an unlisted YouTube video. `VideoWindow.url` in
+  `VideoView.swift` holds the link; Help → Watch the Junction Tour, About's header, the
+  Guide window's sidebar and Getting Started open it in the default browser. Not bundled:
+  build 90's in-app SwiftUI `VideoPlayer` aborted the app (AVKit wasn't linked).
 - **User Guide:** `docs/USER-GUIDE.md`, bundled and shown in About › User Guide and by
   Help → Junction User Guide (and "Full User Guide" in the Guide window). One `##`
   section per feature, written for the public. Updated with every build that changes
@@ -212,7 +212,12 @@ time and the 3D view still work.
 - **Print History** (window `history`, ⌘Y, toolbar): `PrintHistory` stores `PrintRecord`s
   (name, start/end, whether the start was measured, outcome finished/stopped/failed, SD
   card or USB, progress, layers, slicer estimate, filament, G-code path, note) in
-  `~/Library/Application Support/Junction/History/history.json`, newest first. A record is
+  `~/Library/Application Support/Junction/History/history.json`, newest first. During a USB
+  stream, `checkpointStream` writes the would-be record (outcome failed, layer and Z in the
+  note) to `History/usb-print-in-progress.json` every 10 s; `recordHistory` deletes it, and
+  `PrintHistory` adds a leftover one at launch (Junction crashed or was killed mid-print).
+  Quitting with an active host job asks first (`applicationShouldTerminate`) and cancels the
+  job before quitting. A record is
   added once per print by `recordHistory` on finish (`markFinished`), stop (Stop button,
   "Not SD printing" mid-print, USB cancel) and USB failure; never for simulations. Table
   with search, totals, "vs. slicer", Print Again (adds the G-code back to the queue with
@@ -475,7 +480,7 @@ the app checks it every 2 s).
   `Junction-x.y.z.dmg` and publishes a GitHub Release with that version's changelog.
 - `CHANGELOG.md`, `docs/USER-GUIDE.md`, `docs/STORY.md` and `docs/ROADMAP.md` are bundled
   into the app and shown in About (with `docs/WHATS-NEW.md` for the What's New sheet).
-  `docs/SPEC.md` stays in the repository only. The tour video is bundled as `Junction-Tour.mp4`.
+  `docs/SPEC.md` stays in the repository only. The tour video is online, not bundled.
 
 ## 10. Non-goals (for now)
 

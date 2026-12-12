@@ -111,6 +111,7 @@ extension PrinterModel {
                 guard now.timeIntervalSince(lastUpdate) > 0.5 else { return }
                 lastUpdate = now
                 self?.updateSD(byte: prepared.sourceEnds[index], total: prepared.sourceBytes)
+                self?.checkpointStream(now: now)
             }
             updateSD(byte: 0, total: prepared.sourceBytes)
         }

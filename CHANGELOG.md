@@ -5,6 +5,18 @@ the release workflow copies that section into the GitHub Release notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Opening the tour video crashed Junction** (build 90 and later), which also stopped any
+  USB print. The tour now lives online (an unlisted YouTube video) and Watch the tour opens
+  it in your browser, so the app no longer plays video itself and is about 25 MB smaller.
+- **Quitting during a USB print or an upload asks first.** Stop Print and Quit stops the
+  print the same way the Stop button does (heaters off, nozzle lifted) before quitting.
+- **USB prints cut off by a crash are recorded.** While a USB print runs, Junction saves its
+  progress every 10 seconds; if Junction closes unexpectedly, the next launch adds the
+  print to History as failed with the layer and Z height it reached.
+- Closing the serial port no longer drops DTR (HUPCL is cleared), so quitting or a crash
+  can't reset boards that restart on DTR and kill an SD print.
+
 ### Added
 - **Getting Started cards.** The first time Junction opens, seven cards with hand-drawn
   sketches walk through setup: plug the printer in over USB with an empty SD card in it,
@@ -27,7 +39,7 @@ the release workflow copies that section into the GitHub Release notes.
 - **Bed mesh colour map.** Show mesh draws the `M420 V` grid from above, blue for low and
   red for high, with the lowest, highest and spread.
 - **The Junction tour video.** A narrated walk-through of Junction (about ten minutes)
-  is built into the app. Watch it from Help › Watch the Junction Tour, the Watch the tour
+  opens in your browser (it's an unlisted YouTube video). Watch it from Help › Watch the Junction Tour, the Watch the tour
   button in About, or the Junction Guide (⌘?).
 - **Delete hidden files from the SD card.** Delete all asks "Delete 12 files?" with a
   checkbox, **Also delete 35 hidden files (Mac Trash, ._ files, Spotlight)**, off unless

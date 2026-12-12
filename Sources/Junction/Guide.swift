@@ -45,7 +45,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .gettingStarted:
             return "Connect to the printer at the bottom of the sidebar. Junction then follows whatever is printing, and the toolbar has everything else."
         case .printMethods:
-            return "Putting a file on the printer's card and printing from there is the safe choice. Print over USB starts at once but needs the Mac awake the whole time."
+            return "Putting a file on the printer's card and printing from there is the safe choice. Print over USB starts at once but needs the Mac awake and Junction running the whole time."
         case .queue:
             return "The Print Queue shows what's ready on the printer's card, what still has to go on it, and files only on the card. Drag a row by its ≡ handle to reorder, or right-click › Move Up / Move Down; right-click to print, put on the card or remove."
         case .simulate:
