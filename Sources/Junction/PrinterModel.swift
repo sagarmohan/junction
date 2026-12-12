@@ -102,6 +102,12 @@ final class PrinterModel {
     var position: (x: Double, y: Double, z: Double)?
     var homedAxes: Set<String> = []
     var babystepTotal: Double = 0
+    /// BLTouch probe Z offset (M851 Z), read from M503; nil until the printer has said.
+    var probeOffsetZ: Double?
+    /// The probe offset was changed here and not yet saved with M500.
+    var probeOffsetUnsaved = false
+    /// Whether bed leveling is on (M420 S1), from M503 or M420 V.
+    var levelingActive: Bool?
     /// The reply to a report command (M115, M503, M420 V), shown in a sheet.
     var reportKind: ReportKind?
     var reportLines: [String] = []
@@ -423,6 +429,8 @@ final class PrinterModel {
                 reportLines.append(text)
             }
         }
+
+        parseBLTouchLine(line)
 
         // SD card file list (M20)
         if line.hasPrefix("Begin file list") { collectingFiles = []; return }

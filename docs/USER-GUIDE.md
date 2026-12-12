@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 89._
+_Last updated for version 0.6.0, build 90._
 
 ## Contents
 
@@ -23,6 +23,7 @@ _Last updated for version 0.6.0, build 89._
 - Print History and the done folder
 - The power-off check
 - Printer Control and the Console
+- The BLTouch
 - Settings
 - Keyboard shortcuts
 - Troubleshooting
@@ -362,7 +363,10 @@ idle printer is switched on.
 - **Extruder:** extrude and retract (the nozzle must be at least 180 °C).
 - **Filament change** and **live tuning** of speed, flow and Z offset during a print.
 - **SD printing:** list, start, pause, resume and stop SD prints.
-- **Leveling:** home and probe the bed with the BLTouch, show the bed mesh, save settings.
+- **BLTouch:** see and adjust the probe's **Z offset**, save it to the printer, and check
+  the probe (below).
+- **Bed mesh and settings:** home and probe the bed with the BLTouch (**Auto-level…**),
+  **Show mesh** as a colour map, save settings to the printer.
 
 Movement, extruding, leveling and starting prints are locked while a job is active.
 Risky actions ask for confirmation.
@@ -370,6 +374,33 @@ Risky actions ask for confirmation.
 The **Console** (⇧⌘K) shows everything sent to and received from the printer. You can type
 commands at the `>` prompt; read-only ones go straight away, anything else asks first.
 Firmware info, settings and bed mesh reports open in a sheet with a Copy button.
+
+## The BLTouch
+
+Junction is set up for a BLTouch probe. You don't need to level by hand: every print's
+start G-code heats the bed, homes Z with the probe, probes a fresh bed mesh (`G29`) and
+turns leveling on (`M420 S1`).
+
+The **BLTouch** card in Printer Control (⌘K) has two parts:
+
+- **Z offset** is the distance between the probe and the nozzle tip, read from the
+  printer when the window opens (**Refresh** reads it again). The buttons change it in
+  steps of 0.05 or 0.1 mm. More negative brings the nozzle closer to the bed: use it if
+  the first layer doesn't stick, and go the other way if the nozzle scrapes. The new
+  offset is used from the next homing, which every print does. It shows **Not saved**
+  until you press **Save…**, which writes it to the printer's memory (`M500`) so it
+  survives a restart. For a nudge during a print, use **Z offset** under Live tuning
+  instead.
+- **Probe** checks the pin. **Self-test** drops and lifts it 10 times; **Deploy** and
+  **Stow** drop and lift it once; **Reset alarm** clears a blinking red light (stow
+  afterwards). Only the pin moves. Keep the nozzle 10 mm or more above the bed first.
+
+**Show mesh** in the Bed mesh card draws the bed as a grid seen from above, back at the
+top: blue where the bed is low, red where it's high, with the spread between the lowest
+and highest point. A spread under about 0.2 mm is normal; much more and the bed may need
+its knobs adjusting.
+
+The BLTouch controls are locked while a print or upload is running.
 
 ## Settings
 

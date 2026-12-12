@@ -6,6 +6,12 @@ the release workflow copies that section into the GitHub Release notes.
 ## [Unreleased]
 
 ### Added
+- **BLTouch card in Printer Control.** Shows the probe's Z offset (read from `M503`),
+  adjusts it in 0.05 or 0.1 mm steps (`M851`), and saves it to the printer (`M500`, with
+  a "Not saved" reminder until you do). Probe buttons run the self-test, deploy and stow
+  the pin, and clear a BLTouch alarm (`M280`). Locked while a job is active.
+- **Bed mesh colour map.** Show mesh draws the `M420 V` grid from above, blue for low and
+  red for high, with the lowest, highest and spread.
 - **The Junction tour video.** A narrated walk-through of Junction (about ten minutes)
   is built into the app. Watch it from Help › Watch the Junction Tour, the Watch the tour
   button in About, or the Junction Guide (⌘?).
@@ -15,6 +21,8 @@ the release workflow copies that section into the GitHub Release notes.
   so empty hidden folders such as `.Trashes` may stay on the card; they take no space.
 
 ### Changed
+- The leveling card is now **Bed mesh and settings** and says that every print probes a
+  fresh mesh. Live tuning's Z offset (babystep) help says how to keep a change for later.
 - **Reordering the Print Queue is easier to find.** Rows show a ≡ drag handle. Right-click
   a file for Move to Top, Move Up, Move Down and Move to Bottom. The Print Queue window
   shows the selected file's place in its group with Move Up / Move Down buttons (⌥⌘↑ / ⌥⌘↓).
