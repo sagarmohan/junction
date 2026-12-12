@@ -29,7 +29,7 @@ PKG="build/Junction-${VERSION}.pkg"
 
 # --- Build the store flavour ---------------------------------------------------------
 SWIFT_FLAGS="-Xswiftc -DAPP_STORE" ./make-app.sh --no-install
-/usr/libexec/PlistBuddy -c "Add :JunctionAppGroup string ${APPLE_TEAM_ID}.com.junctionprint.junction" "$APP/Contents/Info.plist"
+
 
 source scripts/signing-keychain.sh
 

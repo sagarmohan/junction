@@ -1,4 +1,5 @@
 import Foundation
+import Security
 
 /// Which way this copy of Junction was distributed. The Mac App Store build is compiled
 /// with `-DAPP_STORE` (scripts/make-store-pkg.sh) and runs in the App Sandbox, so a few
@@ -14,9 +15,13 @@ enum Distribution {
     static let isAppStore = false
     #endif
 
-    /// The App Group shared with junction-mcp in the App Store build
-    /// (`<TEAM>.com.junctionprint.junction`, written into Info.plist at build time).
-    static var appGroup: String? {
-        Bundle.main.object(forInfoDictionaryKey: "JunctionAppGroup") as? String
-    }
+    /// The App Group folder shared with junction-mcp, when this copy is signed with an
+    /// App Group entitlement (the App Store build). nil in the download build.
+    /// junction-mcp works it out the same way (Sources/JunctionMCP/main.swift).
+    static let sharedFolder: URL? = {
+        guard let task = SecTaskCreateFromSelf(nil),
+              let value = SecTaskCopyValueForEntitlement(task, "com.apple.security.application-groups" as CFString, nil),
+              let group = (value as? [String])?.first else { return nil }
+        return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
+    }()
 }

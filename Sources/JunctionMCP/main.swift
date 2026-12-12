@@ -1,4 +1,5 @@
 import Foundation
+import Security
 
 // junction-mcp: a tiny MCP server that lets Claude (Claude Desktop, Claude Code) add
 // G-code files to Junction's print queue.
@@ -18,8 +19,21 @@ let serverVersion = "0.4.0"
 let maxFileBytes = 500 * 1024 * 1024
 let gcodeExtensions: Set<String> = ["gcode", "gco", "g"]
 
-let queueDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-    .appendingPathComponent("Junction/Queue", isDirectory: true)
+/// The App Group folder shared with Junction when this helper is signed with an App Group
+/// entitlement (the App Store build, where Claude starts it in its own sandbox).
+let sharedFolder: URL? = {
+    guard let task = SecTaskCreateFromSelf(nil),
+          let value = SecTaskCopyValueForEntitlement(task, "com.apple.security.application-groups" as CFString, nil),
+          let group = (value as? [String])?.first else { return nil }
+    return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
+}()
+/// True when running in the App Sandbox (App Store build): files outside the shared folder
+/// can't be read, so Claude must send G-code as text.
+let isSandboxed = ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil
+
+let queueDir = sharedFolder?.appendingPathComponent("Queue", isDirectory: true)
+    ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("Junction/Queue", isDirectory: true)
 let inboxDir = queueDir.appendingPathComponent("Inbox", isDirectory: true)
 let queueFile = queueDir.appendingPathComponent("queue.json")
 
@@ -134,6 +148,9 @@ func addToQueue(_ args: [String: Any]) throws -> String {
         let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
         guard gcodeExtensions.contains(url.pathExtension.lowercased()) else {
             throw ToolError(message: "\(url.lastPathComponent) isn't a .gcode, .gco or .g file.")
+        }
+        if isSandboxed && !FileManager.default.isReadableFile(atPath: url.path) {
+            throw ToolError(message: "Junction can't read files from other folders. Send the G-code text as `gcode` instead.")
         }
         let values = try? url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
         guard values?.isRegularFile == true, let size = values?.fileSize else {
