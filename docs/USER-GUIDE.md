@@ -414,7 +414,7 @@ Open Junction › Settings… (⌘,).
 | Section | What it does |
 |---|---|
 | Printer | Connect at launch and reconnect automatically. Delete files from the SD card after they print. |
-| Matching G-code | The sliced-files folder Junction searches for the file the printer is running. |
+| Matching G-code | The sliced-files folder Junction searches for the file the printer is running. It starts as Junction's own folder, where Junction's slicer saves; **Choose…** opens there, **Default** goes back to it, and **Show in Finder** opens it. |
 | Print queue | Show the queue folder. Move finished prints to the done folder, and choose that folder. |
 | Claude | Connection status and **Set Up…** for Connect to Claude. |
 | Slicer | Choose, install and test PrusaSlicer or OrcaSlicer. |

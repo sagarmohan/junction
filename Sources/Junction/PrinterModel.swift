@@ -129,7 +129,7 @@ final class PrinterModel {
     /// The file being read in the background, for a "Loading…" note.
     var loadingFileName: String?
     @ObservationIgnored private var loadingURL: URL?
-    /// Folder of sliced files; the one whose size matches the SD job is loaded automatically.
+    /// A sliced files folder the user chose in Settings; nil means `defaultWatchFolder`.
     var watchFolder: URL? = UserDefaults.standard.string(forKey: Keys.watchFolder).map { URL(fileURLWithPath: $0, isDirectory: true) } {
         didSet {
             UserDefaults.standard.set(watchFolder?.path, forKey: Keys.watchFolder)
@@ -137,6 +137,10 @@ final class PrinterModel {
             autoMatchFile()
         }
     }
+    /// Junction's own folder for sliced files, where its slicer saves G-code.
+    static let defaultWatchFolder = SlicerPaths.output
+    /// Folder of sliced files; the one whose size matches the SD job is loaded automatically.
+    var matchFolder: URL { watchFolder ?? Self.defaultWatchFolder }
     /// Set when the loaded file was picked automatically from the watch folder.
     var fileWasAutoMatched = false
     @ObservationIgnored private var lastAutoMatch = Date.distantPast
@@ -755,7 +759,7 @@ final class PrinterModel {
         lastAutoMatch = Date()
         // A file from the queue: uploaded by Junction, or copied to a card on the Mac.
         if matchQueueItem(sdTotal: total) { return }
-        guard let folder = watchFolder else { return }
+        let folder = matchFolder
         let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
         guard let items = try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]) else { return }

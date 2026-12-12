@@ -25,19 +25,24 @@ struct SettingsView: View {
             Section {
                 LabeledContent("Sliced files folder") {
                     HStack {
-                        Text(printer.watchFolder?.path(percentEncoded: false) ?? "None")
+                        Text(printer.matchFolder.path(percentEncoded: false))
                             .lineLimit(1).truncationMode(.middle)
                             .foregroundStyle(.secondary)
                         Button("Choose…") { chooseWatchFolder() }
                         if printer.watchFolder != nil {
-                            Button("Clear") { printer.watchFolder = nil }
+                            Button("Default") { printer.watchFolder = nil }
+                        }
+                        Button("Show in Finder") {
+                            let dir = printer.matchFolder
+                            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                            NSWorkspace.shared.activateFileViewerSelecting([dir])
                         }
                     }
                 }
             } header: {
                 Text("Matching G-code")
             } footer: {
-                Text("When a print is running from the SD card, Junction loads the file in this folder whose size matches it, to track layers and time.")
+                Text("When a print is running from the SD card, Junction loads the file in this folder whose size matches it, to track layers and time. Junction's own folder is the default, and Junction's slicer saves there; export from another slicer there too, or choose the folder you already use.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {
@@ -114,10 +119,12 @@ struct SettingsView: View {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
+        panel.canCreateDirectories = true
         panel.allowsMultipleSelection = false
-        panel.prompt = "Watch Folder"
+        panel.prompt = "Use Folder"
         panel.message = "Choose the folder you export sliced G-code to."
-        if let current = printer.watchFolder { panel.directoryURL = current }
+        try? FileManager.default.createDirectory(at: printer.matchFolder, withIntermediateDirectories: true)
+        panel.directoryURL = printer.matchFolder
         if panel.runModal() == .OK, let url = panel.url {
             printer.watchFolder = url
         }

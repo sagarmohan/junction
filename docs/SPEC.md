@@ -133,7 +133,8 @@ time and the 3D view still work.
   on a background task (`loadFile(_:completion:)`; the sidebar and print view show
   "Reading…"), and `GCodeCache` keeps the last 3 parses keyed by path, size and
   modification date, so queue files (read ahead by the queue) open instantly.
-- **Auto-match:** a chosen "sliced files" folder is scanned (at most every 15 s) for a
+- **Auto-match:** the "sliced files" folder (default `~/Library/Application Support/Junction/Slicing/Output`,
+  where Junction's slicer saves; Settings can choose another) is scanned (at most every 15 s) for a
   .gcode/.gco/.g file whose size equals the SD job's; the newest match is loaded.
 - **Dashboard:** progress ring, layer, remaining, started at (with "… ago" or "took …";
   "about" when estimated as now − elapsed because Junction joined mid-print; measured when
