@@ -184,7 +184,7 @@ time and the 3D view still work.
   once, then M20 L T checks the card and the report lists deleted, failed (with Marlin's
   message) and still-present files (`SDDeletionStatus` in the sidebar and Print Queue
   window; details also in the Console). Marlin can't delete folders, so empty hidden
-  folders stay; + adds files to the queue; Marketplace; dates from
+  folders stay; + adds files to the queue; Marketplace (only when turned on, header marked BETA); dates from
   the `0x…` FAT timestamp that `M20 T` adds on firmware that supports it, else the upload
   time Junction stored in `sdUploadDates`); Watching = tracked G-code; each section
   collapses, state kept in `sidebar.*Expanded`) with a collapsible connection row at the bottom showing status. Toolbar:
@@ -234,7 +234,8 @@ time and the 3D view still work.
   key. `showLaunchScreen` (default on).
 - **Settings window (⌘,):** auto-connect, delete files from the SD card after they print,
   sliced-files folder, queue folder, done folder (move finished prints, Choose…, Show in
-  Finder), Claude connection, slicer setup, Marketplace, appearance (launch screen, tips,
+  Finder), Claude connection, slicer setup, Model Marketplace (BETA badge; Show the Model
+  Marketplace switch, off by default, with its options below while on), appearance (launch screen, tips,
   show all tips again), default simulation speed.
 - **Printer Control window:** motion, temperature and fan, extruder, live tuning,
   leveling and settings; see section 4.
@@ -293,8 +294,12 @@ time and the 3D view still work.
   `claude mcp add --scope user junction <path>` (removing an older entry first); without
   the CLI it offers the command to copy. Status is read from those config files and
   `~/.claude.json`.
-- **Model Marketplace** (Printer → Model Marketplace…, ⇧⌘L, or Marketplace in the
-  sidebar): MakerWorld and Printables in Junction's own browser (WKWebView), one per site,
+- **Model Marketplace (Beta)** (Printer → Model Marketplace (Beta)…, ⇧⌘L, or Marketplace in the
+  sidebar). Hidden unless Settings › Model Marketplace › Show the Model Marketplace is on
+  (`marketplace.enabled`, default off); with it off the sidebar section and menu item are
+  gone, the window closes, and nothing else changes (Slice hand-off, downloads, favourites
+  kept). While shown, the sidebar header, the Settings header, the window title, the
+  window's toolbar and its Sites list carry an orange BETA badge (`BetaBadge`). Details: MakerWorld and Printables in Junction's own browser (WKWebView), one per site,
   each keeping its page and history. Sign-ins use the app's normal website data store, so
   they persist. Neither site has a public API and MakerWorld's terms forbid robots and
   scraping, so Junction never loads pages or files on its own: it only keeps files the user
@@ -377,7 +382,7 @@ source:)` or by posting `JunctionOpenModelForSlicing` with `url`, `name` and `so
 `filamentColor` (hex), `deleteSDAfterPrint` (default on: after a print Junction
 started from the sidebar or an upload finishes, and the job's size matches that file,
 send `M30 <name>` 3 s later; stopped jobs clear it), `slicerKind`, `slicerApp.prusa`, `slicerApp.orca`,
-`marketplace.site`, `marketplace.favorites`, `marketplace.recent` (JSON), `marketplace.autoSlice`,
+`marketplace.enabled` (default off), `marketplace.site`, `marketplace.favorites`, `marketplace.recent` (JSON), `marketplace.autoSlice`,
 `filamentFromGCode`, `moveFinishedToDone`, `doneFolderPath`, `showLaunchScreen`,
 `tips.allHidden`, `tip.dismissed.<topic>`, `sidebar.*Expanded`.
 

@@ -4,6 +4,12 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 91
+
+- **The Marketplace is now an optional Beta.** It's hidden unless you want it. To bring
+  it back, open Settings (⌘,) and turn on **Show the Model Marketplace**. It then shows
+  in the sidebar with a BETA tag. Your favourites and downloads are still there.
+
 ## Build 90
 
 - **BLTouch controls.** Printer Control has a new BLTouch card. It shows the probe's Z

@@ -18,7 +18,7 @@ _Last updated for version 0.6.0, build 90._
 - Four ways to print
 - Simulate
 - Slicing models
-- The Model Marketplace
+- The Model Marketplace (Beta)
 - Connecting Claude
 - Print History and the done folder
 - The power-off check
@@ -113,7 +113,7 @@ The top item in each group is next.
 
 - **Add prints** by pressing + or dragging .gcode files onto the main window or the Print
   Queue window, by slicing a model with Slice, by downloading G-code from the
-  Marketplace, or by asking Claude.
+  Marketplace (Beta), or by asking Claude.
 - **Reorder** by grabbing a row by its ≡ handle and dragging it up or down within its
   group, in the sidebar or the Print Queue window. Or right-click a file and choose
   **Move to Top**, **Move Up**, **Move Down** or **Move to Bottom**. In the Print Queue
@@ -258,7 +258,12 @@ extra step.
 If slicing fails, Junction shows the slicer's own message; **Show slicer output** has the
 full log.
 
-## The Model Marketplace
+## The Model Marketplace (Beta)
+
+The Marketplace is a Beta feature: it works, but it's still rough, so it's hidden at
+first. To use it, open Settings (⌘,) and turn on **Model Marketplace › Show the Model
+Marketplace**. It then appears in the sidebar and in the Printer menu, marked **BETA**.
+Turn the switch off to hide it again; your favourites and downloads stay.
 
 The Marketplace (⇧⌘L, or Marketplace in the sidebar) opens MakerWorld and Printables
 inside Junction. Each site keeps its own page and history, and sign-ins are remembered.
@@ -413,7 +418,7 @@ Open Junction › Settings… (⌘,).
 | Print queue | Show the queue folder. Move finished prints to the done folder, and choose that folder. |
 | Claude | Connection status and **Set Up…** for Connect to Claude. |
 | Slicer | Choose, install and test PrusaSlicer or OrcaSlicer. |
-| Marketplace | Open downloaded models in Slice straight away. |
+| Model Marketplace (Beta) | Show the Model Marketplace (off at first). While it's on: open downloaded models in Slice straight away, show the downloads folder, sign out of the sites. |
 | Appearance | Show the launch screen. Show tips, and **Show All Tips Again**. |
 | Simulation | Default Simulate speed: 60×, 300× or 1000×. |
 
@@ -436,7 +441,7 @@ for the full history in About. Help › **What's New in Junction** shows it agai
 | ⇧⌘K | Console |
 | ⌘Y | Print History |
 | ⇧⌘S | Slice |
-| ⇧⌘L | Model Marketplace |
+| ⇧⌘L | Model Marketplace (when turned on in Settings) |
 | ⌘, | Settings |
 | ⌘? | Junction Guide (short help) |
 

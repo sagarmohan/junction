@@ -12,6 +12,8 @@ release notes. Several of these ideas came from a wish list my son and I wrote.
 
 ## Software, later
 
+- **Marketplace out of Beta.** Rework the Model Marketplace so browsing and downloading
+  feel smoother, then turn it on for everyone and drop the Beta tag.
 - **Thingiverse in the Model Marketplace**, alongside MakerWorld and Printables.
 - **More than one printer.** Add several printers, each with its own connection, and
   split one queue across them.
