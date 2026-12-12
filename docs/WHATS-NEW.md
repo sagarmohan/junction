@@ -4,7 +4,7 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
-## Build 100
+## Build 101
 
 - **Settings fits on screen.** Settings is now split into tabs: General, Printer, Print
   Queue, Slicer, Claude and Marketplace. Each tab scrolls if it needs to, so the slicer's
