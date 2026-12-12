@@ -5,6 +5,17 @@ the release workflow copies that section into the GitHub Release notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Opening the tour video crashed Junction** (build 90 and later), which also stopped any
+  USB print. The app now links AVKit and plays the video in AppKit's player view.
+- **Quitting during a USB print or an upload asks first.** Stop Print and Quit stops the
+  print the same way the Stop button does (heaters off, nozzle lifted) before quitting.
+- **USB prints cut off by a crash are recorded.** While a USB print runs, Junction saves its
+  progress every 10 seconds; if Junction closes unexpectedly, the next launch adds the
+  print to History as failed with the layer and Z height it reached.
+- Closing the serial port no longer drops DTR (HUPCL is cleared), so quitting or a crash
+  can't reset boards that restart on DTR and kill an SD print.
+
 ### Added
 - **Getting Started cards.** The first time Junction opens, seven cards with hand-drawn
   sketches walk through setup: plug the printer in over USB with an empty SD card in it,

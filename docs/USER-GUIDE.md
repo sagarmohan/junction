@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 109._
+_Last updated for version 0.6.0, build 110._
 
 ## Contents
 
@@ -193,8 +193,11 @@ confirmation for Put on card and print also offers this option.
 
 Junction sends the G-code line by line as the printer works, with checksums and automatic
 resends, and keeps the Mac awake until it ends. It starts at once with no upload wait,
-but the Mac must stay on and connected for the whole print: a sleep, crash or loose cable
-stops it. Stopping a USB print turns the heaters off, lifts the nozzle and turns the
+but the Mac must stay on and connected for the whole print, and Junction must keep
+running: a sleep, crash, quit or loose cable stops it. If you quit Junction during a USB
+print, it asks first, and **Stop Print and Quit** stops the print properly before quitting.
+If Junction closes unexpectedly, the next time it opens, History lists the print as
+failed with the layer and height it reached. Stopping a USB print turns the heaters off, lifts the nozzle and turns the
 motors off. Find it in the right-click menu, or under **More** in the Print Queue window.
 
 ### SD card in a Mac card reader
@@ -356,6 +359,9 @@ and select a print to:
 - **Print Again**, which puts its G-code back in the Print Queue (it never starts by itself),
 - **Show in Finder**,
 - **Remove** it from History.
+
+If Junction closed unexpectedly during a USB print, the print shows as failed the next time
+Junction opens, with the layer and height (Z) it reached.
 
 A start time marked ≈ is estimated, because Junction connected after the print began.
 

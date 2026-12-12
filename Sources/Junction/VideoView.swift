@@ -12,7 +12,7 @@ struct VideoView: View {
     var body: some View {
         Group {
             if let player {
-                VideoPlayer(player: player)
+                PlayerView(player: player)
             } else {
                 ContentUnavailableView(
                     "Video not available",
@@ -27,6 +27,24 @@ struct VideoView: View {
             player?.play()
         }
         .onDisappear { player?.pause() }
+    }
+}
+
+/// AppKit's AVPlayerView. SwiftUI's VideoPlayer lives in a separate overlay library
+/// (_AVKit_SwiftUI) that a SwiftPM-built app can't load reliably: it crashed Junction
+/// (build 90) as soon as the video window opened.
+private struct PlayerView: NSViewRepresentable {
+    let player: AVPlayer
+
+    func makeNSView(context: Context) -> AVPlayerView {
+        let view = AVPlayerView()
+        view.controlsStyle = .floating
+        view.player = player
+        return view
+    }
+
+    func updateNSView(_ view: AVPlayerView, context: Context) {
+        if view.player !== player { view.player = player }
     }
 }
 

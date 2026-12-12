@@ -212,7 +212,12 @@ time and the 3D view still work.
 - **Print History** (window `history`, ⌘Y, toolbar): `PrintHistory` stores `PrintRecord`s
   (name, start/end, whether the start was measured, outcome finished/stopped/failed, SD
   card or USB, progress, layers, slicer estimate, filament, G-code path, note) in
-  `~/Library/Application Support/Junction/History/history.json`, newest first. A record is
+  `~/Library/Application Support/Junction/History/history.json`, newest first. During a USB
+  stream, `checkpointStream` writes the would-be record (outcome failed, layer and Z in the
+  note) to `History/usb-print-in-progress.json` every 10 s; `recordHistory` deletes it, and
+  `PrintHistory` adds a leftover one at launch (Junction crashed or was killed mid-print).
+  Quitting with an active host job asks first (`applicationShouldTerminate`) and cancels the
+  job before quitting. A record is
   added once per print by `recordHistory` on finish (`markFinished`), stop (Stop button,
   "Not SD printing" mid-print, USB cancel) and USB failure; never for simulations. Table
   with search, totals, "vs. slicer", Print Again (adds the G-code back to the queue with
