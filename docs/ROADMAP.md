@@ -102,6 +102,9 @@ the store version.
   build number that always goes up.
 - **Blocker: testing without a printer.** Reviewers won't have an Ender 3 V2. Review notes
   explain Simulate, with the tour video and a short clip of a real print.
+- **Blocker: version 1.0.** The first store release is Junction 1.0: set `VERSION` to
+  1.0.0 when the store build is cut. Build numbers keep counting up, and earlier releases
+  stay under their 0.x headings in the release notes.
 - **Blocker: the store listing.** A name that isn't taken in the store, screenshots,
   description, keywords, support and privacy links, an age rating, and a price of Free
   (no accounts, licence keys or in-app purchases). Other companies'
