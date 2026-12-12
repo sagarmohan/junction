@@ -247,8 +247,8 @@ time and the 3D view still work.
   the newest when nothing was recorded) instead of the launch screen, and the build is
   recorded. Help › What's New in Junction shows it again.
 - **Getting Started:** `GettingStarted.swift`. Seven cards in a sheet (640×600): welcome,
-  plug in USB + empty SD card, connect, slicer, print from the queue, Claude (optional),
-  ready. Shown at launch only on a fresh install (`gettingStarted.seen` false and no
+  plug in USB + empty SD card, connect, ask Claude (the novice path: Claude makes the
+  G-code, no slicing), print from the queue, slice your own (optional), ready. Shown at launch only on a fresh install (`gettingStarted.seen` false and no
   `whatsNew.lastSeenBuild`), in place of the launch screen and What's New, which is then
   marked seen. Help › Getting Started reopens it. Next/Back, arrow keys, the dots, Skip and
   Esc; card buttons open Settings › Slicer (`SettingsLink` after `SettingsTab.slicer.select()`), the Print Queue, Connect to Claude,
