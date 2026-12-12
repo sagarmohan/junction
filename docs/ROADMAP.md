@@ -106,6 +106,13 @@ the store version.
   description, keywords, support and privacy links, an age rating, and a price of Free
   (no accounts, licence keys or in-app purchases). Other companies'
   product names only say what Junction works with ("for the Creality Ender 3 V2").
+- **Blocker: a sample print for reviewers.** A small sliced cube built into the app and
+  shown in the Queue as a sample, so Simulate works with no printer and no files.
+- **Blocker: support page and privacy policy** on a small public website, with a
+  contact address made just for Junction.
+- **Nice to have: Send Feedback** in the Help menu, and Apple's rating prompt after the
+  third successful print (store version only, never during a print).
+- **Nice to have: a TestFlight round** with 5 to 10 Ender 3 V2 owners before going public.
 - **Nice to have: a safety note** at first connect (Junction heats and moves a real
   machine, so stay nearby), Universal builds for Intel Macs, and translations.
 
