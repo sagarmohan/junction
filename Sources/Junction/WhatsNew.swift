@@ -96,7 +96,7 @@ struct WhatsNewSheet: View {
             HStack {
                 Button("All Release Notes…") {
                     onClose()
-                    openWindow(id: "about")
+                    AboutWindow.open(.releaseNotes, openWindow)
                 }
                 Spacer()
                 Button("Continue") { onClose() }

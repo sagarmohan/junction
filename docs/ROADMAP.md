@@ -1,7 +1,7 @@
 # Future features
 
 Only what isn't built yet, roughly in order. Everything that has shipped is in the
-release notes. Several of these ideas came from a wish list my son and I wrote.
+release notes. Have an idea? Send it from Help › Send Feedback.
 
 ## Next
 
@@ -54,8 +54,8 @@ the store version.
 - **Blocker: publish the first signed release.** Signing and notarisation now run in the
   Release workflow. After the first signed release, drop the "Open Anyway" steps from the
   README and User Guide.
-- **Blocker: work with anyone's Ender 3 V2.** No fixed serial port name, a printer profile
-  (bed size, firmware) in place of built-in values, and no personal names in the app.
+- **Blocker: work with anyone's Ender 3 V2 3D Printer.** No fixed serial port name, and a printer
+  profile (bed size, firmware) in place of built-in values.
 - **Nice to have: update check** for the download version, pointing at the latest release.
 - **Nice to have: a licence for Junction** and a public support page.
 
@@ -90,13 +90,14 @@ the store version.
   sites in the user's own browser are fine, and downloaded files can still be dragged
   into Slice or the queue.
 - **Blocker: privacy.** A privacy policy at a public web address, linked from the app and
-  the store listing. A privacy manifest (`PrivacyInfo.xcprivacy`) for the "required reason"
+  the store listing. Send Feedback only opens an email the user sends themselves, so it
+  doesn't change the "Data not collected" answer. A privacy manifest (`PrivacyInfo.xcprivacy`) for the "required reason"
   APIs Junction uses (UserDefaults, file dates). App Privacy answers: "Data not collected".
 - **Blocker: store packaging.** App Store provisioning profile, Mac App Distribution and
   Mac Installer Distribution certificates, a signed .pkg uploaded from CI,
   `LSApplicationCategoryType`, the export-compliance flag (standard HTTPS only), and a
   build number that always goes up.
-- **Blocker: testing without a printer.** Reviewers won't have an Ender 3 V2. Review notes
+- **Blocker: testing without a printer.** Reviewers won't have an Ender 3 V2 3D Printer. Review notes
   explain Simulate, with the tour video and a short clip of a real print.
 - **Blocker: version 1.0.** The first store release is Junction 1.0: set `VERSION` to
   1.0.0 when the store build is cut. Build numbers keep counting up, and earlier releases
@@ -105,16 +106,14 @@ the store version.
   company's product name, which App Review can reject without that company's approval
   (guidelines 4.1(c) and 5.2.1). Fallback: "Junction: 3D Print with AI".
 - **Blocker: the store listing.** A name that isn't taken in the store, screenshots,
-  description, keywords, support and privacy links, an age rating, and a price of Free
+  description, keywords, support and privacy links (the support address is also where
+  Send Feedback goes), Junction's App Store ID in Rate Junction, an age rating,
+  and a price of Free
   (no accounts, licence keys or in-app purchases). Other companies'
-  product names only say what Junction works with ("for the Creality Ender 3 V2").
+  product names only say what Junction works with ("for the Creality Ender 3 V2 3D Printer").
 - **Blocker: a sample print for reviewers.** A small sliced cube built into the app and
   shown in the Queue as a sample, so Simulate works with no printer and no files.
-- **Blocker: support page and privacy policy** on a small public website, with a
-  contact address made just for Junction.
-- **Nice to have: Send Feedback** in the app, and Apple's rating prompt after the first
-  couple of successful prints, plus a Rate Junction button in About (store version only,
-  never during a print).
+- **Blocker: support page and privacy policy** on a small public website.
 - **Nice to have: a safety note** at first connect (Junction heats and moves a real
   machine, so stay nearby), Universal builds for Intel Macs, and translations.
 
@@ -137,7 +136,7 @@ the store version.
 
 ## Not planned
 
-- **Multi-colour (AMS-style) printing.** The Ender 3 V2 has one extruder; it would need
+- **Multi-colour (AMS-style) printing.** The Ender 3 V2 3D Printer has one extruder; it would need
   a hardware add-on that isn't worth it on this printer.
 - **Lidar first-layer scanning.** Needs hardware the Ender doesn't have; the BLTouch mesh
   covers bed levelling.

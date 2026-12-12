@@ -5,13 +5,13 @@ release._
 
 ## 1. Purpose
 
-Junction is a native macOS companion for a Creality Ender 3 V2 running Marlin. It watches
+Junction is a native macOS companion for a Creality Ender 3 V2 3D Printer running Marlin. It watches
 prints that were started from the printer's SD card over USB and shows progress, layer,
 time remaining, finish time, filament used and temperatures, with a 3D view of the
 print. It keeps a print queue that Claude can add files to, and prints from it by
 uploading to the printer's SD card or streaming over USB. On its own it only sends
 read-only commands; the Control and Queue windows send motion, heating and print commands
-when Sagar presses a button and confirms.
+when the user presses a button and confirms.
 
 ## 2. Platform
 
@@ -25,9 +25,9 @@ when Sagar presses a button and confirms.
 
 ## 3. Hardware assumptions
 
-- Ender 3 V2 with BLTouch and direct drive, Marlin firmware.
+- Ender 3 V2 3D Printer with BLTouch and direct drive, Marlin firmware.
 - USB serial through a CH340 chip at 115200 baud, 8N1, no flow control. It appears as
-  `/dev/cu.usbserial-*` (usually `cu.usbserial-1320`).
+  `/dev/cu.usbserial-*` (for example `cu.usbserial-110`).
 - Opening the port doesn't reset the board, so connecting mid-print is safe.
 - Bed: 220 × 220 mm.
 
@@ -158,15 +158,31 @@ time and the 3D view still work.
   temperatures. Closing the window keeps Junction running there.
 - **Notifications:** print finished, stopped early, connection lost mid-print, printer
   error. The same alert isn't repeated within a minute. Not sent for simulations.
-- **About window:** release notes, the User Guide, the story, this spec and future
-  features. `AboutWindow.open(_:_:)` opens it at a section. Its header has a
-  **Watch the tour** button.
-- **Tour video:** a narrated walk-through (`docs/junction-professional-voiceover.mp4`,
-  about 24.6 MB, 9 m 48 s, H.264/AAC), bundled as `Junction-Tour.mp4` and played with
-  AVKit's `VideoPlayer` in its own window (`VideoView.swift`, window id `video`). Opened
-  from Help → Watch the Junction Tour, About's header and the Guide window's sidebar.
-  It pauses when the window closes. Kept in git as a normal file (not LFS).
-- **User Guide:** `docs/USER-GUIDE.md`, bundled and shown in About › User guide and by
+- **About window:** tabs in this order: User Guide (the default), The Story, Release
+  Notes, Future Features. This spec isn't bundled or shown in the app. `AboutWindow.open(_:_:)`
+  opens it at a section (What's New's All Release Notes… opens Release Notes). Its header
+  has **Watch the tour**, **Rate Junction** and **Send feedback** buttons.
+- **Send Feedback** (`Feedback.swift`, window id `feedback`, Help › Send Feedback… and
+  About): pick Something's wrong / An idea / A question, write a message, and choose
+  **Include app and Mac version** (on; Junction version and build, macOS version, Mac
+  model identifier) and **Include the recent printer log** (off; the last 200 Console
+  lines with the home folder shown as `~`, previewable). **Open in Mail** composes the
+  email with `NSSharingService(.composeEmail)`, falling back to a `mailto:` link, then
+  to copying it. Junction itself sends nothing, so it works in the App Sandbox and
+  collects no data. Address: `Feedback.address`, junction@sagarmohan.com.
+- **Rating prompt** (`RatingPrompt.swift`): each real print that finishes (not a
+  simulation) adds to `successfulPrintCount`. From the second one, Junction calls
+  `SKStoreReviewController.requestReview()` once per app version
+  (`ratingPromptVersion`), 3 s after Junction is next the active app. Apple decides
+  whether the prompt appears (at most three times a year, App Store copies only).
+  **Rate Junction** in About opens the App Store review page when
+  `RatingPrompt.appStoreID` is set, otherwise asks StoreKit.
+- **Tour video:** a narrated walk-through (source `docs/junction-professional-voiceover.mp4`,
+  about 24.6 MB, 9 m 48 s), hosted as an unlisted YouTube video. `VideoWindow.url` in
+  `VideoView.swift` holds the link; Help → Watch the Junction Tour, About's header, the
+  Guide window's sidebar and Getting Started open it in the default browser. Not bundled:
+  build 90's in-app SwiftUI `VideoPlayer` aborted the app (AVKit wasn't linked).
+- **User Guide:** `docs/USER-GUIDE.md`, bundled and shown in About › User Guide and by
   Help → Junction User Guide (and "Full User Guide" in the Guide window). One `##`
   section per feature, written for the public. Updated with every build that changes
   something a user sees, and its "Last updated" line bumped.
@@ -196,7 +212,12 @@ time and the 3D view still work.
 - **Print History** (window `history`, ⌘Y, toolbar): `PrintHistory` stores `PrintRecord`s
   (name, start/end, whether the start was measured, outcome finished/stopped/failed, SD
   card or USB, progress, layers, slicer estimate, filament, G-code path, note) in
-  `~/Library/Application Support/Junction/History/history.json`, newest first. A record is
+  `~/Library/Application Support/Junction/History/history.json`, newest first. During a USB
+  stream, `checkpointStream` writes the would-be record (outcome failed, layer and Z in the
+  note) to `History/usb-print-in-progress.json` every 10 s; `recordHistory` deletes it, and
+  `PrintHistory` adds a leftover one at launch (Junction crashed or was killed mid-print).
+  Quitting with an active host job asks first (`applicationShouldTerminate`) and cancels the
+  job before quitting. A record is
   added once per print by `recordHistory` on finish (`markFinished`), stop (Stop button,
   "Not SD printing" mid-print, USB cancel) and USB failure; never for simulations. Table
   with search, totals, "vs. slicer", Print Again (adds the G-code back to the queue with
@@ -230,14 +251,30 @@ time and the 3D view still work.
   `whatsNew.lastSeenBuild` and there are newer sections, a sheet shows them (up to 6; only
   the newest when nothing was recorded) instead of the launch screen, and the build is
   recorded. Help › What's New in Junction shows it again.
+- **Getting Started:** `GettingStarted.swift`. Seven cards in a sheet (640×600): welcome,
+  plug in USB + empty SD card, connect, ask Claude (the novice path: Claude makes the
+  G-code, no slicing), print from the queue, slice your own (optional), ready. Shown at launch only on a fresh install (`gettingStarted.seen` false and no
+  `whatsNew.lastSeenBuild`), in place of the launch screen and What's New, which is then
+  marked seen. Help › Getting Started reopens it. Next/Back, arrow keys, the dots, Skip and
+  Esc; card buttons open Settings › Slicer (`SettingsLink` after `SettingsTab.slicer.select()`), the Print Queue, Connect to Claude,
+  the tour and the Guide. The sketches: plain SVG in `design/getting-started/`, turned by
+  `scripts/sketch-art.py` into wobbled point lists in `GettingStartedArt.swift`, drawn by
+  `SketchArt.swift` (Canvas, two pen passes, light and dark colours, small looping slide
+  and blink animations, still under Reduce Motion). A generic bed-slinger printer, no
+  maker's branding.
 - **Launch screen:** an overlay on the main window once per launch with the icon, name,
   version and "Simplifying 3D printing for the masses"; fades after 2.2 s or on a click or
   key. `showLaunchScreen` (default on).
-- **Settings window (⌘,):** auto-connect, delete files from the SD card after they print,
-  sliced-files folder, queue folder, done folder (move finished prints, Choose…, Show in
-  Finder), Claude connection, slicer setup, Model Marketplace (BETA badge; Show the Model
-  Marketplace switch, off by default, with its options below while on), appearance (launch screen, tips,
-  show all tips again), default simulation speed.
+- **Settings window (⌘,):** a `TabView` of six panes, each a grouped `Form` 560 pt wide
+  with a fixed height (240–560 pt) that scrolls when its content is taller, so no pane can
+  outgrow the screen. The selected tab is stored in `settings.tab` (`SettingsTab`);
+  Slice's "change in Settings" link sets it to Slicer and calls `openSettings`.
+  General: appearance (launch screen, tips, show all tips again), default simulation speed.
+  Printer: auto-connect, delete files from the SD card after they print, sliced-files
+  folder. Print Queue: next file on the card, queue folder, done folder (move finished
+  prints, Choose…, Show in Finder). Slicer: slicer setup. Claude: connection status and
+  Set Up…. Marketplace: BETA; Show the Model Marketplace switch, off by default, with its
+  options below while on.
 - **Printer Control window:** motion, temperature and fan, extruder, live tuning,
   leveling and settings; see section 4.
 - **Console window:** terminal style (green on black) log of everything sent and
@@ -296,7 +333,7 @@ time and the 3D view still work.
   the CLI it offers the command to copy. Status is read from those config files and
   `~/.claude.json`.
 - **Model Marketplace (Beta)** (Printer → Model Marketplace (Beta)…, ⇧⌘L, or Marketplace in the
-  sidebar). Hidden unless Settings › Model Marketplace › Show the Model Marketplace is on
+  sidebar). Hidden unless Settings › Marketplace › Show the Model Marketplace is on
   (`marketplace.enabled`, default off); with it off the sidebar section and menu item are
   gone, the window closes, and nothing else changes (Slice hand-off, downloads, favourites
   kept). While shown, the sidebar header, the Settings header, the window title, the
@@ -385,7 +422,7 @@ started from the sidebar or an upload finishes, and the job's size matches that 
 send `M30 <name>` 3 s later; stopped jobs clear it), `slicerKind`, `slicerApp.prusa`, `slicerApp.orca`,
 `marketplace.enabled` (default off), `marketplace.site`, `marketplace.favorites`, `marketplace.recent` (JSON), `marketplace.autoSlice`,
 `filamentFromGCode`, `moveFinishedToDone`, `doneFolderPath`, `showLaunchScreen`,
-`tips.allHidden`, `tip.dismissed.<topic>`, `sidebar.*Expanded`.
+`tips.allHidden`, `tip.dismissed.<topic>`, `sidebar.*Expanded`, `successfulPrintCount`, `ratingPromptVersion`.
 
 The queue lives in `~/Library/Application Support/Junction/Queue/`: `queue.json` (the
 ordered items; written only by the app), `Files/` (a copy of each item's G-code) and
@@ -406,6 +443,8 @@ the app checks it every 2 s).
 | `Notifier.swift` | Notifications |
 | `AboutView.swift` | About window and a small Markdown renderer |
 | `VideoView.swift` | Tour video window (AVKit) |
+| `Feedback.swift` | Send Feedback window (pre-filled email) |
+| `RatingPrompt.swift` | App Store rating prompt and Rate Junction |
 | `PrinterControl.swift` | Control commands, locks, SD file list |
 | `ControlPanelView.swift` | Printer Control window |
 | `SettingsView.swift` | Settings window |
@@ -429,6 +468,8 @@ the app checks it every 2 s).
 | `HistoryView.swift` | Print History window |
 | `Guide.swift` | Guide topics, tip cards, Guide window |
 | `LaunchScreen.swift` | Launch screen |
+| `GettingStarted.swift` | Getting Started cards and Help menu item |
+| `SketchArt.swift`, `GettingStartedArt.swift` | Sketch drawing and the generated card art |
 | `JunctionMCP/main.swift` | `junction-mcp`, the MCP server for Claude |
 
 ## 9. Build and release
@@ -437,8 +478,9 @@ the app checks it every 2 s).
   The version comes from `VERSION`; the build number is the git commit count.
 - GitHub Actions builds every push on macOS. "Run workflow" on the Release action builds
   `Junction-x.y.z.dmg` and publishes a GitHub Release with that version's changelog.
-- `CHANGELOG.md`, `docs/USER-GUIDE.md`, `docs/STORY.md`, `docs/SPEC.md` and `docs/ROADMAP.md` are bundled into
-  the app and shown in About. The tour video is bundled as `Junction-Tour.mp4`.
+- `CHANGELOG.md`, `docs/USER-GUIDE.md`, `docs/STORY.md` and `docs/ROADMAP.md` are bundled
+  into the app and shown in About (with `docs/WHATS-NEW.md` for the What's New sheet).
+  `docs/SPEC.md` stays in the repository only. The tour video is online, not bundled.
 
 ## 10. Non-goals (for now)
 

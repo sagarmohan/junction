@@ -71,6 +71,7 @@ final class PrinterModel {
     /// The queue item being printed, so it can move to the done folder when it finishes.
     var currentQueueItemID: UUID?
     @ObservationIgnored private var historyLogged = false
+    @ObservationIgnored private var lastCheckpoint = Date.distantPast
     /// Set when a heater was asked to heat but didn't warm up: the printer's mains power is
     /// probably off and the board is running on USB power alone.
     var powerWarning: String?
@@ -683,12 +684,45 @@ final class PrinterModel {
     func recordHistory(_ outcome: PrintRecord.Outcome, note: String? = nil) {
         guard !historyLogged, connection != .simulating, let total = sdTotal, total > 0 else { return }
         historyLogged = true
+        PrintHistory.clearCheckpoint()
+        var record = makeRecord(outcome, note: note)
+        let queueItem = currentQueueItemID.flatMap { id in PrintQueue.shared.items.first { $0.id == id } }
+        if outcome == .finished, let item = queueItem,
+           UserDefaults.standard.object(forKey: "moveFinishedToDone") as? Bool ?? true,
+           let moved = PrintHistory.moveToDone(item) {
+            record.gcodePath = moved.path
+            if file?.url == PrintQueue.shared.url(of: item) {
+                UserDefaults.standard.set(moved.path, forKey: Keys.lastFile)
+            }
+        }
+        currentQueueItemID = nil
+        PrintHistory.shared.add(record)
+        if outcome == .finished { RatingPrompt.printSucceeded() }
+    }
+
+    /// Saves where a USB print has got to, every few seconds. A USB print stops if Junction
+    /// quits or crashes, so on the next launch this becomes a history entry that says which
+    /// layer and height it reached (what a manual resume needs).
+    func checkpointStream(now: Date = Date()) {
+        guard hostJob?.mode == .stream, !historyLogged, now.timeIntervalSince(lastCheckpoint) > 10 else { return }
+        lastCheckpoint = now
+        var record = makeRecord(.failed, note: nil)
+        record.endedAt = now
+        let layer = record.layersDone ?? 0
+        let z = file.flatMap { f in layer >= 1 && layer <= f.layerHeights.count ? f.layerHeights[layer - 1] : nil }
+        record.note = "Junction closed during this USB print, so it stopped. "
+            + (layer > 0 ? "It was on layer \(layer)" + (z.map { String(format: " (Z %.2f mm)", $0) } ?? "") + "."
+                         : "It hadn't started the first layer.")
+        PrintHistory.saveCheckpoint(record)
+    }
+
+    private func makeRecord(_ outcome: PrintRecord.Outcome, note: String?) -> PrintRecord {
         let now = Date()
         let matched = file != nil && fileMatchesPrint ? file : nil
         let queueItem = currentQueueItemID.flatMap { id in PrintQueue.shared.items.first { $0.id == id } }
         let name = matched?.name.replacingOccurrences(of: ".gcode", with: "")
             ?? queueItem?.name ?? junctionSDJob?.name ?? "Print from the SD card"
-        var record = PrintRecord(
+        return PrintRecord(
             id: UUID(), name: name,
             startedAt: startedAt ?? now, endedAt: now, startMeasured: measuredStart != nil,
             outcome: outcome,
@@ -701,16 +735,6 @@ final class PrinterModel {
             filamentMM: matched != nil ? filamentUsedMM : nil,
             gcodePath: matched?.url.path ?? queueItem.map { PrintQueue.shared.url(of: $0).path },
             note: note)
-        if outcome == .finished, let item = queueItem,
-           UserDefaults.standard.object(forKey: "moveFinishedToDone") as? Bool ?? true,
-           let moved = PrintHistory.moveToDone(item) {
-            record.gcodePath = moved.path
-            if file?.url == PrintQueue.shared.url(of: item) {
-                UserDefaults.standard.set(moved.path, forKey: Keys.lastFile)
-            }
-        }
-        currentQueueItemID = nil
-        PrintHistory.shared.add(record)
     }
 
     // MARK: - Events (notifications hook in here)

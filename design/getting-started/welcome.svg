@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <rect class="paper" x="34" y="66" width="132" height="88" rx="7"/>
+  <rect class="soft" x="42" y="74" width="116" height="70" rx="2"/>
+  <circle class="fine" cx="74" cy="109" r="18"/>
+  <path class="warmline" d="M74 91 A18 18 0 1 1 57 115"/>
+  <line class="ink" x1="104" y1="96" x2="148" y2="96"/>
+  <line class="fine" x1="104" y1="108" x2="140" y2="108"/>
+  <line class="fine" x1="104" y1="120" x2="146" y2="120"/>
+  <line class="fine" x1="104" y1="130" x2="132" y2="130"/>
+  <path class="paper" d="M22 154 L178 154 L170 166 L30 166 Z"/>
+  <line class="fine" x1="88" y1="158" x2="112" y2="158"/>
+  <path class="ink" d="M172 162 C 196 172, 205 214, 230 212 C 246 210, 250 192, 249 174"/>
+  <g transform="translate(236,40) scale(0.72)" data-include="printer"/>
+  <rect class="paper" x="245.5" y="164" width="7" height="10" rx="1"/>
+  <g data-anim="blink 1.6"><circle class="accent" cx="211" cy="197" r="4"/></g>
+</svg>

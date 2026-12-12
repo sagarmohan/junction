@@ -1,15 +1,16 @@
 # Junction User Guide
 
-Junction is a Mac app for the Creality Ender 3 V2. It connects over the printer's USB
+Junction is a Mac app for the Creality Ender 3 V2 3D Printer. It connects over the printer's USB
 cable, shows what the printer is doing, keeps a queue of prints, and can send prints to
 the printer. This guide covers everything in Junction 0.6. For short help on one topic,
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 90._
+_Last updated for version 0.6.0, build 111._
 
 ## Contents
 
+- Getting Started
 - The Junction tour
 - Before you start
 - Connecting to the printer
@@ -25,23 +26,48 @@ _Last updated for version 0.6.0, build 90._
 - Printer Control and the Console
 - The BLTouch
 - Settings
+- About Junction
+- Feedback and ratings
 - Keyboard shortcuts
 - Troubleshooting
 
 ---
+
+## Getting Started
+
+The first time you open Junction, a set of **Getting Started** cards walks you through
+setup, each with a sketch:
+
+1. **Welcome**: what Junction does.
+2. **Plug in the printer and add an SD card**: connect the printer to the Mac with a USB
+   data cable, switch it on, and push an empty microSD card into the printer's card slot.
+3. **Connect to the printer**: choose the `usbserial-…` port and press **Connect**.
+4. **Ask Claude for something to print**: the easiest way to start. Claude designs a
+   model and sends ready-to-print G-code to your Print Queue, with no slicing needed.
+   **Connect to Claude…** sets it up. Claude can't start a print; you press Print.
+5. **Print from the queue**: Junction puts the file on the card, then prints from it.
+   **Open Print Queue** opens the queue.
+6. **Slice your own models (optional)**: for model files of your own. **Set Up Slicer…**
+   opens Settings › Slicer, where you pick PrusaSlicer or OrcaSlicer and Junction
+   downloads it. You don't need a slicer to print what Claude makes.
+7. **You're ready to print**: **Watch the Tour** or **Open the Guide**.
+
+Use **Next** and **Back**, the arrow keys, or the dots to move between cards. **Skip** or
+Esc closes them. Open them again any time from **Help › Getting Started**. People
+updating from an earlier build see What's New instead.
 
 ## The Junction tour
 
 A narrated video, about ten minutes long, walks through Junction: connecting, watching a
 print, the Print Queue and the ways to print. Open it from **Help › Watch the Junction
 Tour**, the **Watch the tour** button at the top of the About window, or **Watch the tour**
-in the Junction Guide (⌘?). It plays in its own window with the usual play, pause and
-full-screen controls, and it's built into the app, so it works offline.
+in the Junction Guide (⌘?). It opens on YouTube in your web browser, so you need to be
+online to watch it.
 
 ## Before you start
 
 - **Mac:** macOS 14 Sonoma or later, Apple silicon or Intel.
-- **Printer:** a Creality Ender 3 V2 running Marlin firmware, connected with a USB cable.
+- **Printer:** a Creality Ender 3 V2 3D Printer running Marlin firmware, connected with a USB cable.
   Junction is set up for a BLTouch and a 220 × 220 mm bed.
 - **First launch:** builds aren't notarised yet, so macOS may block the first launch. Open
   System Settings › Privacy & Security and press **Open Anyway** next to Junction.
@@ -128,7 +154,7 @@ The top item in each group is next.
 The printer can't write to its card while it's printing from it, so uploads wait until
 the printer is free. To keep work lined up, put files on the card between prints (Upload
 all to card), and leave **Put the next file on the card when a print finishes** on (in
-the Print Queue window and Settings › Print queue): when a print ends, Junction copies the
+the Print Queue window and Settings › Print Queue): when a print ends, Junction copies the
 next waiting file while you clear the bed.
 
 Junction reads the card when it connects and after every upload, print and delete; the
@@ -167,8 +193,11 @@ confirmation for Put on card and print also offers this option.
 
 Junction sends the G-code line by line as the printer works, with checksums and automatic
 resends, and keeps the Mac awake until it ends. It starts at once with no upload wait,
-but the Mac must stay on and connected for the whole print: a sleep, crash or loose cable
-stops it. Stopping a USB print turns the heaters off, lifts the nozzle and turns the
+but the Mac must stay on and connected for the whole print, and Junction must keep
+running: a sleep, crash, quit or loose cable stops it. If you quit Junction during a USB
+print, it asks first, and **Stop Print and Quit** stops the print properly before quitting.
+If Junction closes unexpectedly, the next time it opens, History lists the print as
+failed with the layer and height it reached. Stopping a USB print turns the heaters off, lifts the nozzle and turns the
 motors off. Find it in the right-click menu, or under **More** in the Print Queue window.
 
 ### SD card in a Mac card reader
@@ -223,7 +252,7 @@ Use it to check the layers, the time and the 3D view before you print.
 Nothing is sent to the printer, temperatures are made up, and simulations aren't
 recorded in History. While a real print is running the button reads "Printer in use".
 If the printer is connected, Junction steps away from it during the simulation and
-reconnects afterwards. Set the default speed in Settings › Simulation.
+reconnects afterwards. Set the default speed in Settings › General.
 
 ## Slicing models
 
@@ -276,7 +305,7 @@ PrusaSlicer" links). Junction keeps the file, unpacks zips, and shows a card:
 - **Add to Print Queue** for G-code.
 
 Star a page with ☆ to keep it under Favorites. The sidebar also lists your last 30
-downloads. Settings › Marketplace can open downloaded models in Slice straight away.
+downloads. The Marketplace tab in Settings can open downloaded models in Slice straight away.
 
 Junction never browses or downloads on its own; it only keeps files you download. Respect
 each site's terms and each model's licence. Google sign-in may refuse to work inside an
@@ -316,9 +345,9 @@ not in your folders:
 3. Within a couple of seconds Junction moves it into **Queue/Files** and it appears in the
    Print Queue, marked as coming from Claude.
 4. When the print finishes, the file is deleted from the printer's card and the G-code
-   moves to the **Done** folder (Settings › Print queue). Print History can put it back.
+   moves to the **Done** folder (Settings › Print Queue). Print History can put it back.
 
-Settings › Print queue shows these folders and opens them in Finder.
+Settings › Print Queue shows these folders and opens them in Finder.
 
 ## Print History and the done folder
 
@@ -331,14 +360,17 @@ and select a print to:
 - **Show in Finder**,
 - **Remove** it from History.
 
+If Junction closed unexpectedly during a USB print, the print shows as failed the next time
+Junction opens, with the layer and height (Z) it reached.
+
 A start time marked ≈ is estimated, because Junction connected after the print began.
 
 When a queue print finishes, its G-code moves to the **done folder** and leaves the Print Queue.
-Choose the folder, or turn this off, in Settings › Print queue.
+Choose the folder, or turn this off, in Settings › Print Queue.
 
 ## The power-off check
 
-The Ender 3 V2's control board can run on USB power alone. With the printer's power switch
+The Ender 3 V2 3D Printer's control board can run on USB power alone. With the printer's power switch
 off, it still answers Junction but can't heat. Junction watches for this: when a heater
 is asked to warm and hasn't risen within 40 seconds, or the printer restarts within a few
 seconds of being asked to heat (on USB power alone, switching a heater on usually makes
@@ -409,18 +441,17 @@ The BLTouch controls are locked while a print or upload is running.
 
 ## Settings
 
-Open Junction › Settings… (⌘,).
+Open Junction › Settings… (⌘,). Settings has six tabs along the top. Each one scrolls if
+it holds more than fits, and Settings opens on the tab you used last.
 
-| Section | What it does |
+| Tab | What it does |
 |---|---|
-| Printer | Connect at launch and reconnect automatically. Delete files from the SD card after they print. |
-| Matching G-code | The sliced-files folder Junction searches for the file the printer is running. It starts as Junction's own folder, where Junction's slicer saves; **Choose…** opens there, **Default** goes back to it, and **Show in Finder** opens it. |
-| Print queue | Show the queue folder. Move finished prints to the done folder, and choose that folder. |
+| General | **Appearance:** show the launch screen, show tips, and **Show All Tips Again**. **Simulation:** default Simulate speed, 60×, 300× or 1000×. |
+| Printer | **Connection:** connect at launch and reconnect automatically. **SD card:** delete files from the card after they print. **Matching G-code:** the sliced-files folder Junction searches for the file the printer is running. It starts as Junction's own folder, where Junction's slicer saves; **Choose…** opens there, **Default** goes back to it, and **Show in Finder** opens it. |
+| Print Queue | Put the next file on the card when a print finishes. Show the queue folder. Move finished prints to the done folder, and choose that folder. |
+| Slicer | Choose, install and test PrusaSlicer or OrcaSlicer. Slice's **change in Settings** link opens this tab. |
 | Claude | Connection status and **Set Up…** for Connect to Claude. |
-| Slicer | Choose, install and test PrusaSlicer or OrcaSlicer. |
-| Model Marketplace (Beta) | Show the Model Marketplace (off at first). While it's on: open downloaded models in Slice straight away, show the downloads folder, sign out of the sites. |
-| Appearance | Show the launch screen. Show tips, and **Show All Tips Again**. |
-| Simulation | Default Simulate speed: 60×, 300× or 1000×. |
+| Marketplace (Beta) | Show the Model Marketplace (off at first). While it's on: open downloaded models in Slice straight away, show the downloads folder, sign out of the sites. |
 
 The print view's colour is set in the 3D view itself: **Filament** draws the model in
 one colour (green by default, or pick your own, or tick **From G-code** to use the
@@ -431,6 +462,32 @@ colour the slicer wrote), and **Line type** colours walls, infill and supports s
 The first time you open a new build of Junction, a **What's New** window lists what changed
 since the build you used last. Press **Continue** to carry on, or **All Release Notes…**
 for the full history in About. Help › **What's New in Junction** shows it again any time.
+
+## About Junction
+
+Junction › **About Junction** opens a window with four tabs: **User Guide** (this guide),
+**The Story** (why Junction exists), **Release Notes** (every change, newest first) and
+**Future Features** (what isn't built yet). Its header has **Watch the tour**, **Rate
+Junction** and **Send feedback**.
+
+## Feedback and ratings
+
+**Send feedback.** Help › **Send Feedback…** (also in About and the Junction Guide) opens a
+short form. Pick **Something's wrong**, **An idea** or **A question** and write your
+message. Two boxes decide what goes with it:
+
+- **Include app and Mac version** (on): Junction's version and build, your macOS version
+  and your Mac's model, such as `Mac14,2`. No names or serial numbers.
+- **Include the recent printer log** (off): the last 200 lines from the Console, mostly
+  temperatures, progress and SD card file names. Press **Preview** to read it first.
+
+**Open in Mail** puts it all in a new email in your mail app, so you can read or change it
+before you send it. Junction doesn't send anything itself. No mail app? **Copy** copies the
+message and the address to paste anywhere.
+
+**Rating Junction.** After your second successful print, macOS may ask once whether you'd
+like to rate Junction on the App Store. You can ignore it, and it won't ask again for that
+version. You can also rate it any time with **Rate Junction** in About.
 
 ## Keyboard shortcuts
 

@@ -12,11 +12,69 @@ struct SettingsView: View {
     @AppStorage("tips.allHidden") private var tipsHidden = false
     @AppStorage("doneFolderPath") private var doneFolderPath = ""
 
+    @AppStorage(SettingsTab.storageKey) private var tab: SettingsTab = .general
+
     var body: some View {
-        @Bindable var printer = printer
+        TabView(selection: $tab) {
+            general
+                .settingsPane(height: 340)
+                .tabItem { Label("General", systemImage: "gearshape") }
+                .tag(SettingsTab.general)
+            printerPane
+                .settingsPane(height: 420)
+                .tabItem { Label("Printer", systemImage: "printer") }
+                .tag(SettingsTab.printer)
+            queuePane
+                .settingsPane(height: 380)
+                .tabItem { Label("Print Queue", systemImage: "list.bullet.rectangle") }
+                .tag(SettingsTab.queue)
+            Form { SlicerSetupSection() }
+                .settingsPane(height: 560)
+                .tabItem { Label("Slicer", systemImage: "square.stack.3d.up") }
+                .tag(SettingsTab.slicer)
+            claudePane
+                .settingsPane(height: 240)
+                .tabItem { Label("Claude", systemImage: "sparkles") }
+                .tag(SettingsTab.claude)
+            Form { MarketplaceSettingsSection() }
+                .settingsPane(height: 340)
+                .tabItem { Label("Marketplace", systemImage: "bag") }
+                .tag(SettingsTab.marketplace)
+        }
+    }
+
+    // MARK: Panes
+
+    private var general: some View {
         Form {
-            Section("Printer") {
+            Section("Appearance") {
+                Toggle("Show the launch screen", isOn: $showLaunchScreen)
+                Toggle("Show tips", isOn: Binding(get: { !tipsHidden }, set: { tipsHidden = !$0 }))
+                Button("Show All Tips Again") { Tips.resetAll() }
+            }
+            Section {
+                Picker("Default speed", selection: $simSpeed) {
+                    Text("60×").tag(60.0)
+                    Text("300×").tag(300.0)
+                    Text("1000×").tag(1000.0)
+                }
+                .pickerStyle(.segmented)
+            } header: {
+                Text("Simulation")
+            } footer: {
+                Text("How fast Simulate plays a file back when no printer is printing.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var printerPane: some View {
+        @Bindable var printer = printer
+        return Form {
+            Section("Connection") {
                 Toggle("Connect at launch and reconnect automatically", isOn: $printer.autoConnect)
+            }
+            Section("SD card") {
                 Toggle(isOn: $deleteSDAfterPrint) {
                     Text("Delete files from the SD card after they print")
                     Text("Only files Junction started or uploaded, and only when the print finishes. Stopped or failed prints are kept.")
@@ -24,19 +82,20 @@ struct SettingsView: View {
             }
             Section {
                 LabeledContent("Sliced files folder") {
-                    HStack {
-                        Text(printer.matchFolder.path(percentEncoded: false))
-                            .lineLimit(1).truncationMode(.middle)
-                            .foregroundStyle(.secondary)
-                        Button("Choose…") { chooseWatchFolder() }
-                        if printer.watchFolder != nil {
-                            Button("Default") { printer.watchFolder = nil }
-                        }
-                        Button("Show in Finder") {
-                            let dir = printer.matchFolder
-                            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-                            NSWorkspace.shared.activateFileViewerSelecting([dir])
-                        }
+                    Text(printer.matchFolder.path(percentEncoded: false))
+                        .lineLimit(1).truncationMode(.middle)
+                        .foregroundStyle(.secondary)
+                }
+                HStack {
+                    Spacer()
+                    if printer.watchFolder != nil {
+                        Button("Default") { printer.watchFolder = nil }
+                    }
+                    Button("Choose…") { chooseWatchFolder() }
+                    Button("Show in Finder") {
+                        let dir = printer.matchFolder
+                        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                        NSWorkspace.shared.activateFileViewerSelecting([dir])
                     }
                 }
             } header: {
@@ -45,30 +104,46 @@ struct SettingsView: View {
                 Text("When a print is running from the SD card, Junction loads the file in this folder whose size matches it, to track layers and time. Junction's own folder is the default, and Junction's slicer saves there; export from another slicer there too, or choose the folder you already use.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+        }
+    }
+
+    private var queuePane: some View {
+        Form {
             Section {
-                LabeledContent("Queue folder") {
-                    HStack {
-                        Text(PrintQueue.queueDir.path(percentEncoded: false))
-                            .lineLimit(1).truncationMode(.middle)
-                            .foregroundStyle(.secondary)
-                        Button("Show in Finder") {
-                            NSWorkspace.shared.activateFileViewerSelecting([PrintQueue.queueDir])
-                        }
-                    }
-                }
                 Toggle("Put the next file on the card when a print finishes", isOn: Binding(
                     get: { PrintQueue.shared.autoUploadNext },
                     set: { PrintQueue.shared.autoUploadNext = $0 }))
+                LabeledContent("Queue folder") {
+                    Text(PrintQueue.queueDir.path(percentEncoded: false))
+                        .lineLimit(1).truncationMode(.middle)
+                        .foregroundStyle(.secondary)
+                }
+                HStack {
+                    Spacer()
+                    Button("Show in Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting([PrintQueue.queueDir])
+                    }
+                }
+            } header: {
+                Text("Print queue")
+            } footer: {
+                Text("The queue folder keeps queued prints, including files Claude sends.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section {
                 Toggle("Move finished prints to the done folder", isOn: $moveFinishedToDone)
-                LabeledContent("Done folder") {
-                    HStack {
+                Group {
+                    LabeledContent("Done folder") {
                         Text(PrintHistory.doneDir.path(percentEncoded: false))
                             .lineLimit(1).truncationMode(.middle)
                             .foregroundStyle(.secondary)
-                        Button("Choose…") { chooseDoneFolder() }
+                    }
+                    HStack {
+                        Spacer()
                         if !doneFolderPath.isEmpty {
                             Button("Default") { doneFolderPath = "" }
                         }
+                        Button("Choose…") { chooseDoneFolder() }
                         Button("Show in Finder") {
                             let dir = PrintHistory.doneDir
                             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -78,12 +153,17 @@ struct SettingsView: View {
                 }
                 .disabled(!moveFinishedToDone)
             } header: {
-                Text("Print queue")
+                Text("When a print finishes")
             } footer: {
-                Text("The queue folder keeps queued prints, including files Claude sends. When a queued print finishes, its G-code leaves the Print Queue and moves to the done folder; Print History can put it back.")
+                Text("A finished queue print leaves the Print Queue and its G-code moves to the done folder. Print History can put it back.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Section("Claude") {
+        }
+    }
+
+    private var claudePane: some View {
+        Form {
+            Section {
                 LabeledContent("Connection") {
                     HStack {
                         ClaudeConnectionStatus()
@@ -93,26 +173,13 @@ struct SettingsView: View {
                         }
                     }
                 }
-            }
-            SlicerSetupSection()
-            MarketplaceSettingsSection()
-            Section("Appearance") {
-                Toggle("Show the launch screen", isOn: $showLaunchScreen)
-                Toggle("Show tips", isOn: Binding(get: { !tipsHidden }, set: { tipsHidden = !$0 }))
-                Button("Show All Tips Again") { Tips.resetAll() }
-            }
-            Section("Simulation") {
-                Picker("Default speed", selection: $simSpeed) {
-                    Text("60×").tag(60.0)
-                    Text("300×").tag(300.0)
-                    Text("1000×").tag(1000.0)
-                }
-                .pickerStyle(.segmented)
+            } header: {
+                Text("Claude")
+            } footer: {
+                Text("Connect Claude so it can add G-code to your Print Queue. Claude can never start a print; only you can.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
-        .frame(width: 520)
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func chooseWatchFolder() {
@@ -142,5 +209,26 @@ struct SettingsView: View {
         if panel.runModal() == .OK, let url = panel.url {
             doneFolderPath = url.path
         }
+    }
+}
+
+/// The Settings window's tabs. Stored so it reopens on the last tab, and so other windows
+/// (Slice's "change in Settings") can open it on the right one.
+enum SettingsTab: String {
+    case general, printer, queue, slicer, claude, marketplace
+    static let storageKey = "settings.tab"
+
+    /// Opens Settings on this tab.
+    func select() {
+        UserDefaults.standard.set(rawValue, forKey: Self.storageKey)
+    }
+}
+
+private extension View {
+    /// Every pane is the same width and a fixed, modest height; a grouped Form scrolls
+    /// when its content is taller, so nothing is cut off on any display.
+    func settingsPane(height: CGFloat) -> some View {
+        formStyle(.grouped)
+            .frame(width: 560, height: height)
     }
 }

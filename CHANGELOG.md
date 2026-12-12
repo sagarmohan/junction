@@ -5,7 +5,33 @@ the release workflow copies that section into the GitHub Release notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Opening the tour video crashed Junction** (build 90 and later), which also stopped any
+  USB print. The tour now lives online (an unlisted YouTube video) and Watch the tour opens
+  it in your browser, so the app no longer plays video itself and is about 25 MB smaller.
+- **Quitting during a USB print or an upload asks first.** Stop Print and Quit stops the
+  print the same way the Stop button does (heaters off, nozzle lifted) before quitting.
+- **USB prints cut off by a crash are recorded.** While a USB print runs, Junction saves its
+  progress every 10 seconds; if Junction closes unexpectedly, the next launch adds the
+  print to History as failed with the layer and Z height it reached.
+- Closing the serial port no longer drops DTR (HUPCL is cleared), so quitting or a crash
+  can't reset boards that restart on DTR and kill an SD print.
+
 ### Added
+- **Getting Started cards.** The first time Junction opens, seven cards with hand-drawn
+  sketches walk through setup: plug the printer in over USB with an empty SD card in it,
+  connect, ask Claude for something to print (the easiest start, no slicing needed),
+  print from the queue (on the card, then print), and optionally slice your own models.
+  Buttons on the cards open Connect to Claude, the Print Queue, Settings › Slicer, the
+  tour video and the Guide. Reopen them from Help › Getting Started. On a fresh install
+  they take the place of the launch screen and What's New.
+- **Send Feedback.** Help › Send Feedback… (also in About and the Junction Guide) opens a
+  short form for a problem, an idea or a question. It opens a pre-filled email in your
+  mail app, with your app and Mac version (on by default) and the recent printer log
+  (off unless you tick it, with a preview). Junction sends nothing itself.
+- **Rate Junction.** After your second successful print, macOS may ask once per version
+  whether you'd like to rate Junction on the App Store. Rate Junction in About does it
+  any time.
 - **BLTouch card in Printer Control.** Shows the probe's Z offset (read from `M503`),
   adjusts it in 0.05 or 0.1 mm steps (`M851`), and saves it to the printer (`M500`, with
   a "Not saved" reminder until you do). Probe buttons run the self-test, deploy and stow
@@ -13,7 +39,7 @@ the release workflow copies that section into the GitHub Release notes.
 - **Bed mesh colour map.** Show mesh draws the `M420 V` grid from above, blue for low and
   red for high, with the lowest, highest and spread.
 - **The Junction tour video.** A narrated walk-through of Junction (about ten minutes)
-  is built into the app. Watch it from Help › Watch the Junction Tour, the Watch the tour
+  opens in your browser (it's an unlisted YouTube video). Watch it from Help › Watch the Junction Tour, the Watch the tour
   button in About, or the Junction Guide (⌘?).
 - **Delete hidden files from the SD card.** Delete all asks "Delete 12 files?" with a
   checkbox, **Also delete 35 hidden files (Mac Trash, ._ files, Spotlight)**, off unless
@@ -21,16 +47,28 @@ the release workflow copies that section into the GitHub Release notes.
   so empty hidden folders such as `.Trashes` may stay on the card; they take no space.
 
 ### Changed
+- **About has a new order.** Its tabs are now User Guide (shown first), The Story,
+  Release Notes and Future Features. The Spec tab is gone; the full spec stays with the
+  source code.
+- **Ready for other people's printers.** Personal details and names were taken out of the
+  app, The Story, Future Features and the release notes, and the print view's reset
+  button now says "Back to the default green". The printer is called the "Ender 3 V2 3D
+  Printer" throughout the app, its documents and the Claude connection.
 - **New app ID for public release.** Junction's bundle ID is now
   `com.junctionprint.junction`. Your settings are copied over the first time it opens.
   macOS may ask again to allow notifications, and Marketplace sites may ask you to sign
   in again.
+- **Settings now has tabs and fits any screen.** It was one long page that could run past
+  the bottom of the display with no way to scroll, hiding the slicer's Test it step.
+  Settings now has General, Printer, Print Queue, Slicer, Claude and Marketplace tabs, like
+  other Mac apps. Each tab is a modest size and scrolls if its content is taller. Settings
+  reopens on the last tab you used, and Slice's "change in Settings" link opens the Slicer tab.
 - **The sliced files folder now defaults to Junction's own folder** instead of None
   (`~/Library/Application Support/Junction/Slicing/Output`, where Junction's slicer saves).
-  In Settings › Matching G-code, **Choose…** opens there instead of Downloads, **Default**
+  In Settings › Printer › Matching G-code, **Choose…** opens there instead of Downloads, **Default**
   goes back to it, and **Show in Finder** opens it.
 - **The Model Marketplace is now an optional Beta, off by default.** Turn it on in
-  Settings › Model Marketplace › Show the Model Marketplace. While it's on, it appears in
+  Settings › Marketplace › Show the Model Marketplace. While it's on, it appears in
   the sidebar and the Printer menu (⇧⌘L) with a BETA badge, and its window is marked
   Beta too. Turning it off hides it again and closes its window; favourites, downloads
   and sign-ins stay.
@@ -144,14 +182,14 @@ the release workflow copies that section into the GitHub Release notes.
 - **OrcaSlicer slicing** failed with "run found error, exit". Orca only sets up its
   printer profiles the first time its app is opened, so Settings › Slicer now says when
   that's still needed, with Open OrcaSlicer and Check again buttons. Junction also points
-  Orca at its data folder and uses the right PLA profile for the Ender 3 V2.
+  Orca at its data folder and uses the right PLA profile for the Ender 3 V2 3D Printer.
 - Slicer errors now show the slicer's own explanation instead of a generic last line.
 
 ## [0.5.0] - 2026-12-08
 
 ### Added
 - **Slicing** (toolbar Slice button, Printer → Slice a Model…, ⇧⌘S). Drop in an STL, 3MF
-  or OBJ and it appears on the Ender 3 V2's bed. Rotate it in quarter turns, scale it,
+  or OBJ and it appears on the Ender 3 V2 3D Printer's bed. Rotate it in quarter turns, scale it,
   or remove it, and add more models. A short settings panel covers layer height, walls,
   infill and pattern, supports, skirt or brim, nozzle and bed temperatures and speed.
   Presets (Standard, Fine, Draft, Strong) can be changed and saved under your own names.
@@ -178,7 +216,7 @@ the release workflow copies that section into the GitHub Release notes.
     system files such as the Mac's hidden Trash folder left out; right-click to print), and **Watching** (the G-code Junction tracks). Each section
     collapses from its header and remembers how you left it.
   - The printer connection is one row at the bottom of the sidebar showing its status
-    ("Connected · usbserial-1320"). Click it to expand the port picker, Connect and
+    ("Connected · usbserial-110"). Click it to expand the port picker, Connect and
     auto-connect.
   - Open G-code, Simulate (with a speed menu), Control, Queue and Console are in the
     window toolbar.
@@ -350,7 +388,7 @@ the release workflow copies that section into the GitHub Release notes.
 ## [0.1.1] - 2026-12-08
 
 ### Changed
-- Renamed the app from End Game to Junction (window title, bundle id `com.sagarmohan.junction`).
+- Renamed the app from End Game to Junction (window title and bundle ID).
 - `./make-app.sh` now builds `build/Junction.app` and installs it in `/Applications`
   (`--no-install` to skip).
 
