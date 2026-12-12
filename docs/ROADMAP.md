@@ -58,8 +58,6 @@ the store version.
 - **Blocker: notarise and staple** each .dmg in the Release workflow, so the first launch
   no longer needs "Open Anyway". Then drop the "Open Anyway" steps from the README and
   User Guide.
-- **Blocker: a permanent bundle ID.** Pick it before the first public build: it can't
-  change once the app is in the store, and changing it later would lose people's settings.
 - **Blocker: work with anyone's Ender 3 V2.** No fixed serial port name, a printer profile
   (bed size, firmware) in place of built-in values, and no personal names in the app.
 - **Nice to have: update check** for the download version, pointing at the latest release.
