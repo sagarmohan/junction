@@ -159,6 +159,7 @@ struct GettingStartedSheet: View {
         switch action {
         case .slicerSettings:
             SettingsLink { Text("Set Up Slicer…") }
+                .simultaneousGesture(TapGesture().onEnded { SettingsTab.slicer.select() })
         case .printQueue:
             Button("Open Print Queue") { openWindow(id: "queue") }
         case .claude:

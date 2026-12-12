@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 107._
+_Last updated for version 0.6.0, build 108._
 
 ## Contents
 
@@ -42,7 +42,7 @@ setup, each with a sketch:
 2. **Plug in the printer and add an SD card**: connect the printer to the Mac with a USB
    data cable, switch it on, and push an empty microSD card into the printer's card slot.
 3. **Connect to the printer**: choose the `usbserial-…` port and press **Connect**.
-4. **Set up a slicer**: **Set Up Slicer…** opens Settings, where you pick PrusaSlicer or
+4. **Set up a slicer**: **Set Up Slicer…** opens Settings › Slicer, where you pick PrusaSlicer or
    OrcaSlicer and Junction downloads it.
 5. **Print from the queue**: Junction puts the file on the card, then prints from it.
    **Open Print Queue** opens the queue.

@@ -4,7 +4,7 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
-## Build 107
+## Build 108
 
 - **Getting Started cards.** New to Junction? Seven short cards, each with a hand-drawn
   sketch, show how to set up: plug in the USB cable, add an empty SD card, connect, set

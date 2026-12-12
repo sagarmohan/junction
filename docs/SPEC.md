@@ -251,7 +251,7 @@ time and the 3D view still work.
   ready. Shown at launch only on a fresh install (`gettingStarted.seen` false and no
   `whatsNew.lastSeenBuild`), in place of the launch screen and What's New, which is then
   marked seen. Help › Getting Started reopens it. Next/Back, arrow keys, the dots, Skip and
-  Esc; card buttons open Settings (`SettingsLink`), the Print Queue, Connect to Claude,
+  Esc; card buttons open Settings › Slicer (`SettingsLink` after `SettingsTab.slicer.select()`), the Print Queue, Connect to Claude,
   the tour and the Guide. The sketches: plain SVG in `design/getting-started/`, turned by
   `scripts/sketch-art.py` into wobbled point lists in `GettingStartedArt.swift`, drawn by
   `SketchArt.swift` (Canvas, two pen passes, light and dark colours, small looping slide
