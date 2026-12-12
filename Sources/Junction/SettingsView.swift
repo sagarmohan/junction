@@ -36,10 +36,12 @@ struct SettingsView: View {
                 .settingsPane(height: 240)
                 .tabItem { Label("Claude", systemImage: "sparkles") }
                 .tag(SettingsTab.claude)
-            Form { MarketplaceSettingsSection() }
-                .settingsPane(height: 340)
-                .tabItem { Label("Marketplace", systemImage: "bag") }
-                .tag(SettingsTab.marketplace)
+            if Marketplace.isAvailable {
+                Form { MarketplaceSettingsSection() }
+                    .settingsPane(height: 340)
+                    .tabItem { Label("Marketplace", systemImage: "bag") }
+                    .tag(SettingsTab.marketplace)
+            }
         }
     }
 

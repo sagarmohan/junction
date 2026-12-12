@@ -378,7 +378,7 @@ struct MarketplaceMenuButton: View {
     @AppStorage(Marketplace.enabledKey) private var enabled = false
 
     var body: some View {
-        if enabled {
+        if enabled && Marketplace.isAvailable {
             Button("Model Marketplace (Beta)…") {
                 openWindow(id: "marketplace")
                 NSApp.activate(ignoringOtherApps: true)

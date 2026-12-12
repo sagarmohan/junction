@@ -7,6 +7,9 @@ import AppKit
 enum GuideTopic: String, CaseIterable, Identifiable {
     case gettingStarted, printMethods, queue, simulate, history, sdCard, slicing, marketplace, claude, power
 
+    /// Topics listed in the Guide. The App Store build has no Marketplace.
+    static var shown: [GuideTopic] { allCases.filter { $0 != .marketplace || Marketplace.isAvailable } }
+
     var id: String { rawValue }
 
     var title: String {
@@ -95,7 +98,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("Ready on the card", "Queued files already on the printer's card. Print starts them straight away, with no copying."),
                 .step("Waiting to go on the card", "Queued files not on the card yet. Put on card copies one without printing; Upload all to card copies them all, one after another. Print over USB is in the right-click menu."),
                 .step("Only on the card", "Files on the card that aren't in the queue, such as ones copied on another computer. Print them, or delete them to tidy up (⌘-click or ⇧-click to pick several)."),
-                .step("Add prints", "Press + or drag .gcode files in, slice a model with Slice, download from the Marketplace (Beta), or ask Claude (it can add files but never start a print)."),
+                .step("Add prints", "Press + or drag .gcode files in, slice a model with Slice\(Marketplace.isAvailable ? ", download from the Marketplace (Beta)" : ""), or ask Claude (it can add files but never start a print)."),
                 .step("Order", "Drag a row by its ≡ handle, or right-click › Move Up / Move Down (⌥⌘↑ / ⌥⌘↓ in the Print Queue window). The top one in each group is next."),
                 .step("Next file on the card", "When a print finishes, Junction can put the next waiting file on the card while you clear the bed. Turn this on or off in the Print Queue window or Settings › Print Queue."),
                 .step("Check card", "Junction reads the card when it connects and after every upload, print and delete. The refresh button reads it again."),
@@ -125,8 +128,10 @@ enum GuideTopic: String, CaseIterable, Identifiable {
             ]
         case .slicing:
             return [
-                .text("Junction doesn't include a slicer. In Settings › Slicer, pick PrusaSlicer (recommended) or OrcaSlicer and let Junction download and install it."),
-                .step("Add models", "Open Slice (⇧⌘S) and drop in STL, 3MF or OBJ files, or press Open in Slice on a Marketplace download."),
+                .text(Distribution.isAppStore
+                      ? "Junction doesn't include a slicer. In Settings › Slicer, pick PrusaSlicer (recommended) or OrcaSlicer, then download it from its website."
+                      : "Junction doesn't include a slicer. In Settings › Slicer, pick PrusaSlicer (recommended) or OrcaSlicer and let Junction download and install it."),
+                .step("Add models", "Open Slice (⇧⌘S) and drop in STL, 3MF or OBJ files\(Marketplace.isAvailable ? ", or press Open in Slice on a Marketplace download" : "")."),
                 .step("Settings", "Pick a preset (Standard, Fine, Draft, Strong) and adjust layer height, walls, infill, supports, adhesion, temperatures and speed. Save your own presets."),
                 .step("Slice", "Slice and add to queue puts the G-code in the Print Queue, ready to print."),
                 .text("OrcaSlicer must be opened once before Junction can use it: in its setup choose Creality › Ender-3 V2, then quit it. PrusaSlicer needs no extra step."),
@@ -260,7 +265,7 @@ struct GuideView: View {
     var body: some View {
         @Bindable var state = state
         NavigationSplitView {
-            List(GuideTopic.allCases, selection: $state.topic) { t in
+            List(GuideTopic.shown, selection: $state.topic) { t in
                 Label(t.title, systemImage: t.systemImage).tag(t)
             }
             .safeAreaInset(edge: .bottom) {

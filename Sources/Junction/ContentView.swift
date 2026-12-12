@@ -111,7 +111,7 @@ struct ContentView: View {
                 }
             }
 
-            if marketplaceEnabled {
+            if marketplaceEnabled && Marketplace.isAvailable {
                 Section(isExpanded: $marketplaceExpanded) {
                     MarketplaceSidebarRow()
                 } header: {
