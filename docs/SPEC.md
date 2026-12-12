@@ -208,7 +208,7 @@ time and the 3D view still work.
   40 s (re-armed after each rise). On USB power the board usually browns out and reboots
   as soon as a heater switches on, which also clears its targets, so a Marlin boot
   (`isBootLine`: "start", possibly garbled, "HMI_flag.language", "echo:Marlin") within
-  15 s of a heat command (`isHeatCommand`: M104/M140/M109/M190 above 0) counts too. Either
+  10 s of a heat command (`isHeatCommand`: M104/M140/M109/M190 above 0) counts too. Either
   way `powerWarning` is set (red `PowerWarningBanner` in the main and Control windows,
   notification), and Junction sends M108 + M524 for an SD print waiting to
   heat, cancels a USB print, records it as failed in History, and sends M104 S0 and

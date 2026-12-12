@@ -82,7 +82,7 @@ final class PrinterModel {
     /// browns out and reboots the moment a heater switches on, so a reboot soon after this
     /// also means the power looks off.
     @ObservationIgnored private var lastHeatCommandAt: Date?
-    static let rebootAfterHeatWindow: TimeInterval = 15
+    static let rebootAfterHeatWindow: TimeInterval = 10
     @ObservationIgnored private var lastBootSeenAt: Date?
     /// How long the finished print took (measured if we watched it from the start, else estimated).
     var totalPrintSeconds: Double?
