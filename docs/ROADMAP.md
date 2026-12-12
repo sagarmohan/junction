@@ -105,6 +105,9 @@ the store version.
 - **Blocker: version 1.0.** The first store release is Junction 1.0: set `VERSION` to
   1.0.0 when the store build is cut. Build numbers keep counting up, and earlier releases
   stay under their 0.x headings in the release notes.
+- **Blocker: the app name.** The store name "Junction: 3D Print from Claude" uses another
+  company's product name, which App Review can reject without that company's approval
+  (guidelines 4.1(c) and 5.2.1). Fallback: "Junction: 3D Print with AI".
 - **Blocker: the store listing.** A name that isn't taken in the store, screenshots,
   description, keywords, support and privacy links, an age rating, and a price of Free
   (no accounts, licence keys or in-app purchases). Other companies'
