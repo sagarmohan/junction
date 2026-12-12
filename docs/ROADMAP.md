@@ -1,7 +1,7 @@
 # Future features
 
 Only what isn't built yet, roughly in order. Everything that has shipped is in the
-release notes. Several of these ideas came from a wish list my son and I wrote.
+release notes. Have an idea? Send it from Help › Send Feedback.
 
 ## Next
 
@@ -58,8 +58,8 @@ the store version.
 - **Blocker: notarise and staple** each .dmg in the Release workflow, so the first launch
   no longer needs "Open Anyway". Then drop the "Open Anyway" steps from the README and
   User Guide.
-- **Blocker: work with anyone's Ender 3 V2.** No fixed serial port name, a printer profile
-  (bed size, firmware) in place of built-in values, and no personal names in the app.
+- **Blocker: work with anyone's Ender 3 V2.** No fixed serial port name, and a printer
+  profile (bed size, firmware) in place of built-in values.
 - **Nice to have: update check** for the download version, pointing at the latest release.
 - **Nice to have: a licence for Junction** and a public support page.
 
@@ -94,7 +94,8 @@ the store version.
   sites in the user's own browser are fine, and downloaded files can still be dragged
   into Slice or the queue.
 - **Blocker: privacy.** A privacy policy at a public web address, linked from the app and
-  the store listing. A privacy manifest (`PrivacyInfo.xcprivacy`) for the "required reason"
+  the store listing. Send Feedback only opens an email the user sends themselves, so it
+  doesn't change the "Data not collected" answer. A privacy manifest (`PrivacyInfo.xcprivacy`) for the "required reason"
   APIs Junction uses (UserDefaults, file dates). App Privacy answers: "Data not collected".
 - **Blocker: store packaging.** App Store provisioning profile, Mac App Distribution and
   Mac Installer Distribution certificates, a signed .pkg uploaded from CI,
@@ -103,7 +104,9 @@ the store version.
 - **Blocker: testing without a printer.** Reviewers won't have an Ender 3 V2. Review notes
   explain Simulate, with the tour video and a short clip of a real print.
 - **Blocker: the store listing.** A name that isn't taken in the store, screenshots,
-  description, keywords, support and privacy links, an age rating, and a price of Free
+  description, keywords, support and privacy links (the support address is also where
+  Send Feedback goes), Junction's App Store ID in Rate Junction, an age rating,
+  and a price of Free
   (no accounts, licence keys or in-app purchases). Other companies'
   product names only say what Junction works with ("for the Creality Ender 3 V2").
 - **Nice to have: a safety note** at first connect (Junction heats and moves a real

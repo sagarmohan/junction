@@ -2,7 +2,7 @@
 
 <img src="docs/icon.png" width="128" alt="Junction icon">
 
-(Formerly End Game.) Version 0.1.1.
+Version 0.6.0.
 
 A small companion Mac app for the Ender 3 V2. It watches a print over USB and shows
 progress, layer, time remaining, finish time, filament used and temperatures.
@@ -16,11 +16,10 @@ If the file you load isn't the same size as the one printing, it warns you.
 
 ## Build and install
 
-Requires macOS 14+ and Xcode (or the Command Line Tools). The code lives in
-`~/Development/Junction`.
+Requires macOS 14+ and Xcode (or the Command Line Tools).
 
 ```bash
-cd ~/Development/Junction
+cd Junction              # your clone of this repository
 git pull                 # get the latest changes
 ./make-app.sh            # builds and installs /Applications/Junction.app
 ```
@@ -80,12 +79,13 @@ Claude can add, list and remove queue items. Only you can start a print.
 - `Sources/Junction/ToolpathScene.swift`: the 3D print view (SceneKit)
 - `Sources/Junction/MenuBar.swift`: menu bar status
 - `Sources/Junction/Notifier.swift`: notifications
-- `Sources/Junction/AboutView.swift`: About window (release notes, story, spec, future features)
-- `docs/`: `STORY.md`, `SPEC.md`, `ROADMAP.md`, shown in the About window
+- `Sources/Junction/AboutView.swift`: About window (User Guide, The Story, Release Notes, Future Features)
+- `Sources/Junction/Feedback.swift`: Help › Send Feedback (a pre-filled email)
+- `Sources/Junction/RatingPrompt.swift`: the App Store rating prompt and Rate Junction
+- `docs/`: `USER-GUIDE.md`, `STORY.md`, `ROADMAP.md` (shown in About), `SPEC.md` (the full spec, repo only)
 - `ender3v2_bltouch_dd_pla.ini`: PrusaSlicer profile (BLTouch, direct drive, PLA), with
   remaining-time hints (`M73`) turned on so ETAs are exact for future slices
 
 ## Roadmap
 
-See `CHANGELOG.md` for what's shipped. Next: app icon, MQTT events to House Agent,
-then printing over USB from the app (v0.4).
+See `CHANGELOG.md` for what's shipped and `docs/ROADMAP.md` for what's next.

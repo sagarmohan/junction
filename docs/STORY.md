@@ -1,10 +1,6 @@
 # Why Junction exists
 
-_Last updated: build 78, version 0.6.0 (9 December 2026). Refreshed every 10 builds or
-with each major feature._
-
-> **Draft.** Written with Claude from how the project went; I'll put the rest in my own
-> words before release.
+_Last updated: build BUILDNO, version 0.6.0 (12 December 2026)._
 
 ## The gap
 
@@ -48,11 +44,14 @@ Once Junction could watch, it was obvious what it should do next:
 - **Go from idea to print in one place:** find a model on MakerWorld or Printables, slice
   it with a free slicer Junction sets up for you, and send it to the queue.
 - **Remember and explain:** a history of every print, tips that explain each choice as you
-  make it, and a check that notices when the printer's power is off even though the
-  computer still answers.
+  make it, a narrated tour, and a check that notices when the printer's power is off even
+  though the computer still answers.
+- **Look after the bed:** BLTouch controls for the probe's Z offset and a colour map of
+  the bed's shape.
 
-My son and I wrote a wish list for what our printer should do. Most of it is now in
-Junction, and the rest is on the roadmap.
+It started as a wish list of what an Ender should be able to do. Most of it is now in
+Junction, and the rest is on the roadmap. If something's missing for you, Help › Send
+Feedback tells me.
 
 ## What it's for
 
@@ -60,5 +59,5 @@ Junction, and the rest is on the roadmap.
 board, a new hobby or a cloud account to tell you how your print is going. It should be as
 easy as the newest machines, from the computer you already have.
 
-Junction stays small and native, and it never puts a print at risk. See **Future features**
+Junction stays small and native, and it never puts a print at risk. See **Future Features**
 for what's next.

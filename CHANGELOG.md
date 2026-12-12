@@ -6,6 +6,13 @@ the release workflow copies that section into the GitHub Release notes.
 ## [Unreleased]
 
 ### Added
+- **Send Feedback.** Help › Send Feedback… (also in About and the Junction Guide) opens a
+  short form for a problem, an idea or a question. It opens a pre-filled email in your
+  mail app, with your app and Mac version (on by default) and the recent printer log
+  (off unless you tick it, with a preview). Junction sends nothing itself.
+- **Rate Junction.** After your second successful print, macOS may ask once per version
+  whether you'd like to rate Junction on the App Store. Rate Junction in About does it
+  any time.
 - **BLTouch card in Printer Control.** Shows the probe's Z offset (read from `M503`),
   adjusts it in 0.05 or 0.1 mm steps (`M851`), and saves it to the printer (`M500`, with
   a "Not saved" reminder until you do). Probe buttons run the self-test, deploy and stow
@@ -21,6 +28,12 @@ the release workflow copies that section into the GitHub Release notes.
   so empty hidden folders such as `.Trashes` may stay on the card; they take no space.
 
 ### Changed
+- **About has a new order.** Its tabs are now User Guide (shown first), The Story,
+  Release Notes and Future Features. The Spec tab is gone; the full spec stays with the
+  source code.
+- **Ready for other people's printers.** Personal details and names were taken out of the
+  app, The Story, Future Features and the release notes, and the print view's reset
+  button now says "Back to the default green".
 - **New app ID for public release.** Junction's bundle ID is now
   `com.junctionprint.junction`. Your settings are copied over the first time it opens.
   macOS may ask again to allow notifications, and Marketplace sites may ask you to sign
@@ -183,7 +196,7 @@ the release workflow copies that section into the GitHub Release notes.
     system files such as the Mac's hidden Trash folder left out; right-click to print), and **Watching** (the G-code Junction tracks). Each section
     collapses from its header and remembers how you left it.
   - The printer connection is one row at the bottom of the sidebar showing its status
-    ("Connected · usbserial-1320"). Click it to expand the port picker, Connect and
+    ("Connected · usbserial-110"). Click it to expand the port picker, Connect and
     auto-connect.
   - Open G-code, Simulate (with a speed menu), Control, Queue and Console are in the
     window toolbar.
@@ -355,7 +368,7 @@ the release workflow copies that section into the GitHub Release notes.
 ## [0.1.1] - 2026-12-08
 
 ### Changed
-- Renamed the app from End Game to Junction (window title, bundle id `com.sagarmohan.junction`).
+- Renamed the app from End Game to Junction (window title and bundle ID).
 - `./make-app.sh` now builds `build/Junction.app` and installs it in `/Applications`
   (`--no-install` to skip).
 

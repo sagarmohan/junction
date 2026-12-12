@@ -112,5 +112,5 @@ shows them again.
 - **Power check.** If a heater is told to heat but doesn't warm up, Junction says the
   printer's power looks off, turns the heaters off and stops the print that was waiting.
 - **Upload to SD only** has its own button in the Queue window and the sidebar.
-- The print view stays Bambu green unless you pick a colour, or tick *From G-code*.
+- The print view stays the default green unless you pick a colour, or tick *From G-code*.
 - The launch screen reads "Simplifying 3D printing for the masses".

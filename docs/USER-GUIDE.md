@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 101._
+_Last updated for version 0.6.0, build BUILDNO._
 
 ## Contents
 
@@ -25,6 +25,8 @@ _Last updated for version 0.6.0, build 101._
 - Printer Control and the Console
 - The BLTouch
 - Settings
+- About Junction
+- Feedback and ratings
 - Keyboard shortcuts
 - Troubleshooting
 
@@ -430,6 +432,32 @@ colour the slicer wrote), and **Line type** colours walls, infill and supports s
 The first time you open a new build of Junction, a **What's New** window lists what changed
 since the build you used last. Press **Continue** to carry on, or **All Release Notes…**
 for the full history in About. Help › **What's New in Junction** shows it again any time.
+
+## About Junction
+
+Junction › **About Junction** opens a window with four tabs: **User Guide** (this guide),
+**The Story** (why Junction exists), **Release Notes** (every change, newest first) and
+**Future Features** (what isn't built yet). Its header has **Watch the tour**, **Rate
+Junction** and **Send feedback**.
+
+## Feedback and ratings
+
+**Send feedback.** Help › **Send Feedback…** (also in About and the Junction Guide) opens a
+short form. Pick **Something's wrong**, **An idea** or **A question** and write your
+message. Two boxes decide what goes with it:
+
+- **Include app and Mac version** (on): Junction's version and build, your macOS version
+  and your Mac's model, such as `Mac14,2`. No names or serial numbers.
+- **Include the recent printer log** (off): the last 200 lines from the Console, mostly
+  temperatures, progress and SD card file names. Press **Preview** to read it first.
+
+**Open in Mail** puts it all in a new email in your mail app, so you can read or change it
+before you send it. Junction doesn't send anything itself. No mail app? **Copy** copies the
+message and the address to paste anywhere.
+
+**Rating Junction.** After your second successful print, macOS may ask once whether you'd
+like to rate Junction on the App Store. You can ignore it, and it won't ask again for that
+version. You can also rate it any time with **Rate Junction** in About.
 
 ## Keyboard shortcuts
 

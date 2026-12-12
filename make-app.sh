@@ -28,7 +28,7 @@ cp Resources/AppIcon.icns Resources/MenuBarIconTemplate.png Resources/MenuBarIco
 cp ender3v2_bltouch_dd_pla.ini "$APP/Contents/Resources/"
 # Narrated tour video (About › Watch the tour, Help › Watch the Junction Tour)
 cp docs/junction-professional-voiceover.mp4 "$APP/Contents/Resources/Junction-Tour.mp4"
-cp CHANGELOG.md docs/WHATS-NEW.md docs/USER-GUIDE.md docs/STORY.md docs/SPEC.md docs/ROADMAP.md "$APP/Contents/Resources/"
+cp CHANGELOG.md docs/WHATS-NEW.md docs/USER-GUIDE.md docs/STORY.md docs/ROADMAP.md "$APP/Contents/Resources/"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

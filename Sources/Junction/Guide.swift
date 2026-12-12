@@ -270,6 +270,9 @@ struct GuideView: View {
                     Button { AboutWindow.open(.userGuide, openWindow) } label: {
                         Label("Full User Guide", systemImage: "book")
                     }
+                    Button { openWindow(id: "feedback") } label: {
+                        Label("Send feedback", systemImage: "envelope")
+                    }
                 }
                 .buttonStyle(.link)
                 .padding(10)
