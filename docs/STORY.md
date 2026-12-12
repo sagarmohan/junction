@@ -1,6 +1,6 @@
 # Why Junction exists
 
-_Last updated: build BUILDNO, version 0.6.0 (12 December 2026)._
+_Last updated: build 103, version 0.6.0 (12 December 2026)._
 
 ## The gap
 
