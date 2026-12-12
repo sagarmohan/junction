@@ -1,7 +1,7 @@
 # Future features
 
 Only what isn't built yet, roughly in order. Everything that has shipped is in the
-release notes. Several of these ideas came from a wish list my son and I wrote.
+release notes. Have an idea? Send it from Help › Send Feedback.
 
 ## Next
 
@@ -39,7 +39,81 @@ release notes. Several of these ideas came from a wish list my son and I wrote.
   temperatures and time left, with notifications and a watch complication.
 - **Smart-home events.** Optional MQTT messages for print started, progress, finished
   and failed, so the rest of the house can react.
-- **Signed and notarised builds**, so the first launch doesn't need "Open Anyway".
+
+## App Store readiness
+
+What's left before Junction goes to other people: first as a signed download, then on
+the Mac App Store. **Blocker** means Apple (or macOS) won't accept the app without it.
+**Nice to have** would make the release better but won't stop it.
+
+### Step 1: a signed, notarised download
+
+No App Sandbox here, so every feature keeps working. It ships first and stays alongside
+the store version.
+
+- **Blocker: publish the first signed release.** Signing and notarisation now run in the
+  Release workflow. After the first signed release, drop the "Open Anyway" steps from the
+  README and User Guide.
+- **Blocker: work with anyone's Ender 3 V2 3D Printer.** No fixed serial port name, and a printer
+  profile (bed size, firmware) in place of built-in values.
+- **Nice to have: update check** for the download version, pointing at the latest release.
+- **Nice to have: a licence for Junction** and a public support page.
+
+### Step 2: the Mac App Store
+
+- **Blocker: App Sandbox.** Every store app and its helpers are sandboxed. USB printing
+  needs the serial-device entitlement (`com.apple.security.device.serial`), which Apple's
+  developer support says is fine for store apps. Network access is needed for slicer
+  links and the Marketplace. Test a real print end to end under the sandbox.
+- **Blocker: folders the user picks.** The sliced files folder and the done folder must be
+  kept as security-scoped bookmarks when they're outside Junction's own folder, or access
+  is lost after a restart. An SD card in a Mac card reader needs a one-time "allow" for
+  the card before Junction can copy to it and eject it.
+- **Blocker: no slicer installer.** Store apps may not download or install other apps
+  (guideline 2.4.5). The store version links to the PrusaSlicer and OrcaSlicer download
+  pages and finds a slicer the user installed themselves.
+- **Blocker: slicing in the sandbox.** A sandboxed app can run a slicer from
+  /Applications, but the slicer inherits the sandbox and App Review may treat it as
+  running another app (guideline 2.5.2). Plan: try it, and if review objects, fall back to
+  "Open in PrusaSlicer" and pick up the exported G-code from the sliced files folder.
+  The slicers' AGPL licence is fine while they stay separate programs.
+- **Blocker: Connect to Claude without touching Claude's files.** A sandboxed app can't
+  edit Claude's settings or run the `claude` command. Ship a Claude desktop extension
+  (.mcpb) the user opens with one click, plus a copy-and-paste command for Claude Code.
+- **Blocker: share the queue with `junction-mcp`.** When Claude starts the helper, it runs
+  in its own sandbox. Move the queue into a shared App Group folder (Claude already sends
+  G-code as text, so the helper doesn't need to read files elsewhere). Ask Apple first
+  whether a helper started by another app is acceptable.
+- **Blocker: leave the embedded Marketplace out of the store version** until MakerWorld
+  and Printables give written permission (guideline 5.2.2). It's already an optional
+  Beta, off by default, so the store build compiles it out. Plain links that open the
+  sites in the user's own browser are fine, and downloaded files can still be dragged
+  into Slice or the queue.
+- **Blocker: privacy.** A privacy policy at a public web address, linked from the app and
+  the store listing. Send Feedback only opens an email the user sends themselves, so it
+  doesn't change the "Data not collected" answer. A privacy manifest (`PrivacyInfo.xcprivacy`) for the "required reason"
+  APIs Junction uses (UserDefaults, file dates). App Privacy answers: "Data not collected".
+- **Blocker: store packaging.** App Store provisioning profile, Mac App Distribution and
+  Mac Installer Distribution certificates, a signed .pkg uploaded from CI,
+  `LSApplicationCategoryType`, the export-compliance flag (standard HTTPS only), and a
+  build number that always goes up.
+- **Blocker: testing without a printer.** Reviewers won't have an Ender 3 V2 3D Printer. Review notes
+  explain Simulate, with the tour video and a short clip of a real print.
+- **Blocker: version 1.0.** The first store release is Junction 1.0: set `VERSION` to
+  1.0.0 when the store build is cut. Build numbers keep counting up, and earlier releases
+  stay under their 0.x headings in the release notes.
+- **Blocker: the app name.** The store name "Junction: 3D Print from Claude" uses another
+  company's product name, which App Review can reject without that company's approval
+  (guidelines 4.1(c) and 5.2.1). Fallback: "Junction: 3D Print with AI".
+- **Blocker: the store listing.** A name that isn't taken in the store, screenshots,
+  description, keywords, support and privacy links (the support address is also where
+  Send Feedback goes), Junction's App Store ID in Rate Junction, an age rating,
+  and a price of Free
+  (no accounts, licence keys or in-app purchases). Other companies'
+  product names only say what Junction works with ("for the Creality Ender 3 V2 3D Printer").
+- **Blocker: support page and privacy policy** on a small public website.
+- **Nice to have: a safety note** at first connect (Junction heats and moves a real
+  machine, so stay nearby), Universal builds for Intel Macs, and translations.
 
 ## Needs new hardware
 
@@ -60,7 +134,7 @@ release notes. Several of these ideas came from a wish list my son and I wrote.
 
 ## Not planned
 
-- **Multi-colour (AMS-style) printing.** The Ender 3 V2 has one extruder; it would need
+- **Multi-colour (AMS-style) printing.** The Ender 3 V2 3D Printer has one extruder; it would need
   a hardware add-on that isn't worth it on this printer.
 - **Lidar first-layer scanning.** Needs hardware the Ender doesn't have; the BLTouch mesh
   covers bed levelling.

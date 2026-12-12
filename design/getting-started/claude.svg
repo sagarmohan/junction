@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <path class="paper" d="M24 46 C 24 36, 32 30, 42 30 L 162 30 C 172 30, 180 36, 180 46 L 180 112 C 180 122, 172 128, 162 128 L 70 128 L 46 150 L 50 128 L 42 128 C 32 128, 24 122, 24 112 Z"/>
+  <text x="38" y="56" font-size="11">“Make me a 20 mm</text>
+  <text x="38" y="72" font-size="11">calibration cube and</text>
+  <text x="38" y="88" font-size="11">add it to my queue”</text>
+  <g transform="translate(150,104)">
+    <path class="warmline" d="M0 -12 L0 12 M-12 0 L12 0 M-8 -8 L8 8 M-8 8 L8 -8"/>
+  </g>
+  <path class="ink" d="M190 92 C 204 84, 216 84, 228 92"/>
+  <path class="ink" d="M222 84 L230 93 L220 98"/>
+  <rect class="paper" x="240" y="34" width="140" height="150" rx="8"/>
+  <text x="252" y="54" font-size="12" font-weight="bold">Print Queue</text>
+  <line class="fine" x1="240" y1="62" x2="380" y2="62"/>
+  <rect class="soft" x="250" y="72" width="120" height="22" rx="4"/>
+  <line class="fine" x1="258" y1="83" x2="320" y2="83"/>
+  <rect class="soft" x="250" y="100" width="120" height="22" rx="4"/>
+  <line class="fine" x1="258" y1="111" x2="330" y2="111"/>
+  <g data-anim="slide 30 0 3.2">
+    <rect class="accent" x="250" y="128" width="120" height="22" rx="4"/>
+    <text x="258" y="143" font-size="10">cube_20mm.gcode</text>
+  </g>
+  <rect class="warm" x="304" y="158" width="66" height="20" rx="5"/>
+  <text x="337" y="172" font-size="11" text-anchor="middle" font-weight="bold">Print</text>
+  <text x="200" y="214" font-size="13" text-anchor="middle">Claude can add files. Only you press Print.</text>
+</svg>

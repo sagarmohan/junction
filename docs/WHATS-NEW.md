@@ -4,6 +4,43 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 111
+
+- **Fixed: opening the tour video crashed Junction.** If a print was running over USB,
+  the crash stopped it. The tour is now online: Watch the tour opens it in your browser,
+  and Junction is about 25 MB smaller.
+- **Quitting during a USB print asks first.** A USB print stops if Junction quits, so
+  Junction now asks before quitting, and stops the print properly (heaters off, nozzle
+  lifted) if you go ahead. Prints on the SD card aren't affected: they keep going without
+  Junction.
+- **A USB print cut off by a crash shows in History.** It's listed as failed, with the
+  layer and height it reached.
+
+## Build 109
+
+- **Getting Started cards.** New to Junction? Seven short cards, each with a hand-drawn
+  sketch, show how to set up: plug in the USB cable, add an empty SD card, connect, ask
+  Claude for something to print, and print it. Slicing your own models is there too, as
+  an option. They open by themselves the first time Junction
+  is installed. To see them now, choose **Help › Getting Started**.
+
+## Build 103
+
+- **Send feedback.** Help › Send Feedback… opens a short form for a problem, an idea or a
+  question, then puts it in a new email for you to send. You choose whether to add your
+  app and Mac version and the recent printer log.
+- **Rate Junction.** A new button in About. After your second successful print, macOS may
+  also ask once whether you'd like to rate Junction.
+- **About has a new order.** User Guide comes first, then The Story, Release Notes and
+  Future Features. The Spec tab is gone.
+- Junction now calls the printer the **Ender 3 V2 3D Printer** throughout.
+
+## Build 101
+
+- **Settings fits on screen.** Settings is now split into tabs: General, Printer, Print
+  Queue, Slicer, Claude and Marketplace. Each tab scrolls if it needs to, so the slicer's
+  **Test it** button is never cut off. Settings remembers the tab you used last.
+
 ## Build 92
 
 - **Sliced files have a home.** Settings › Matching G-code now uses Junction's own folder
@@ -106,5 +143,5 @@ shows them again.
 - **Power check.** If a heater is told to heat but doesn't warm up, Junction says the
   printer's power looks off, turns the heaters off and stops the print that was waiting.
 - **Upload to SD only** has its own button in the Queue window and the sidebar.
-- The print view stays Bambu green unless you pick a colour, or tick *From G-code*.
+- The print view stays the default green unless you pick a colour, or tick *From G-code*.
 - The launch screen reads "Simplifying 3D printing for the masses".

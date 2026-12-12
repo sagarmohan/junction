@@ -16,7 +16,7 @@ enum PrintViewColors: String, CaseIterable, Identifiable {
     static let defaultFilamentHex = "#00AE42"
 
     /// The colour to draw a file in: the slicer's filament colour when the file has one and
-    /// following it is on, otherwise the colour picked by hand (Bambu green by default).
+    /// following it is on, otherwise the colour picked by hand (green #00AE42 by default).
     static func filamentRGB(for file: GCodeFile?, manualHex: String, followGCode: Bool) -> RGB {
         if followGCode, let hex = file?.filamentColorHex, let rgb = ColorMath.rgb(hex: hex) { return rgb }
         return ColorMath.rgb(hex: manualHex) ?? (0, 0.68, 0.26)
@@ -411,7 +411,7 @@ struct PrintPreviewCard: View {
                             Button("Reset") { filamentHex = PrintViewColors.defaultFilamentHex }
                                 .controlSize(.small)
                                 .disabled(usesGCodeColor)
-                                .help("Back to Bambu green")
+                                .help("Back to the default green")
                         }
                         Picker("Colours", selection: $colors) {
                             ForEach(PrintViewColors.allCases) { Text($0.rawValue).tag($0) }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- junction-mcp in the Mac App Store build. Claude starts it, so it has its own sandbox
+     (not inherited from Junction) and reaches the queue through the shared App Group. -->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.app-sandbox</key><true/>
+  <key>com.apple.security.application-groups</key>
+  <array><string>__TEAM_ID__.com.junctionprint.junction</string></array>
+</dict>
+</plist>

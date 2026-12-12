@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <circle class="dashed" cx="120" cy="128" r="106"/>
+  <line class="dashed" x1="196" y1="54" x2="287" y2="144"/>
+  <line class="dashed" x1="214" y1="178" x2="282" y2="160"/>
+  <g transform="translate(282,62) scale(0.5)" data-include="printer"/>
+  <circle class="dashed" cx="292" cy="146" r="13"/>
+  <path class="paper" d="M36 112 L206 112 L226 96 L56 96 Z"/>
+  <rect class="paper" x="36" y="112" width="170" height="70" rx="3"/>
+  <line class="fine" x1="48" y1="170" x2="196" y2="170"/>
+  <rect class="dark" x="60" y="133" width="52" height="7" rx="2"/>
+  <rect class="paper" x="148" y="130" width="30" height="14" rx="2"/>
+  <path class="paper" d="M141 131 L177 131 L157 147 L121 147 Z"/>
+  <path class="soft" d="M177 131 L177 151 L157 167 L157 147 Z"/>
+  <rect class="paper" x="121" y="147" width="36" height="20" rx="2"/>
+  <line class="fine" x1="133" y1="157" x2="145" y2="157"/>
+  <path class="ink" d="M139 167 C 136 190, 150 206, 176 226"/>
+  <g data-anim="slide -16 12.8 3.4">
+    <path class="warm" d="M66 137 L102 137 L78 156 L42 156 Z"/>
+    <path class="paper" d="M42 156 L78 156 L78 158.5 L42 158.5 Z"/>
+    <line class="fine" x1="62" y1="146" x2="86" y2="146"/>
+    <g transform="translate(60,158) rotate(-38.66) scale(0.62)">
+      <rect class="soft" x="-112" y="-20" width="22" height="46" rx="4"/>
+      <path class="paper" d="M-90 -14 C -78 -24, -56 -22, -44 -16 L -8 -12 C -1 -11, 0 -1, -7 -1 L -36 -2 C -30 4, -22 6, -6 8 C 1 9, 0 18, -8 18 L -40 17 C -44 24, -48 26, -54 28 C -66 32, -80 28, -90 22 Z"/>
+      <line class="fine" x1="-44" y1="-16" x2="-36" y2="-2"/>
+      <path class="fine" d="M-40 17 C -46 15, -50 10, -52 4"/>
+      <path class="fine" d="M-16 -11 C -14 -8, -14 -4, -16 -2"/>
+    </g>
+  </g>
+  <text x="30" y="80" font-size="14" class="warmline">empty SD card</text>
+  <path class="fine" d="M64 86 C 58 100, 60 112, 72 128"/>
+  <path class="fine" d="M66 120 L72 128 L74 118"/>
+  <text x="180" y="232" font-size="14">USB cable</text>
+</svg>

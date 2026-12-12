@@ -71,7 +71,9 @@ struct SlicerSetupSection: View {
                     Text(app.path(percentEncoded: false)).font(.caption).foregroundStyle(.secondary)
                         .lineLimit(1).truncationMode(.middle)
                 } else {
-                    Text("Junction downloads the official release from GitHub, checks its signature and copies it to Applications.")
+                    Text(Distribution.isAppStore
+                         ? "Download \(integration.kind.name) from its website and install it, then press Check again."
+                         : "Junction downloads the official release from GitHub, checks its signature and copies it to Applications.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 if integration.needsFirstLaunch {
@@ -90,8 +92,15 @@ struct SlicerSetupSection: View {
                     Label(message, systemImage: "xmark.octagon.fill").foregroundStyle(.red).font(.caption)
                 }
                 HStack {
-                    Button(integration.isReady ? "Download the latest" : "Download and install") {
-                        installer.install(integration.kind)
+                    if Distribution.isAppStore {
+                        Button("Get \(integration.kind.name)…") { NSWorkspace.shared.open(integration.kind.downloadPage) }
+                        if !integration.isReady {
+                            Button("Check again") { integration.refresh() }
+                        }
+                    } else {
+                        Button(integration.isReady ? "Download the latest" : "Download and install") {
+                            installer.install(integration.kind)
+                        }
                     }
                     Button("Use one I already have…") { chooseApp() }
                 }
@@ -102,7 +111,7 @@ struct SlicerSetupSection: View {
     @ViewBuilder
     private var testStep: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Slices a 20 mm cube with the Ender 3 V2 profile. Nothing is sent to the printer.")
+            Text("Slices a 20 mm cube with the Ender 3 V2 3D Printer profile. Nothing is sent to the printer.")
                 .font(.caption).foregroundStyle(.secondary)
             switch integration.test {
             case .running:

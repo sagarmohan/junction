@@ -70,6 +70,37 @@ final class PrintHistory {
             decoder.dateDecodingStrategy = .iso8601
             records = (try? decoder.decode([PrintRecord].self, from: data)) ?? []
         }
+        recoverCheckpoint()
+    }
+
+    // MARK: - USB print checkpoint
+
+    /// Where a running USB print last got to. Removed when the print ends normally, so if it's
+    /// still here at launch, Junction quit or crashed mid-print.
+    static let checkpointFile = historyDir.appendingPathComponent("usb-print-in-progress.json")
+
+    static func saveCheckpoint(_ record: PrintRecord) {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        guard let data = try? encoder.encode(record) else { return }
+        try? data.write(to: checkpointFile, options: .atomic)
+    }
+
+    static func clearCheckpoint() {
+        try? FileManager.default.removeItem(at: checkpointFile)
+    }
+
+    private func recoverCheckpoint() {
+        guard let data = try? Data(contentsOf: Self.checkpointFile) else { return }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        if let record = try? decoder.decode(PrintRecord.self, from: data),
+           !records.contains(where: { $0.id == record.id }) {
+            records.insert(record, at: 0)
+            records.sort { $0.endedAt > $1.endedAt }
+            save()
+        }
+        Self.clearCheckpoint()
     }
 
     func add(_ record: PrintRecord) {
@@ -121,10 +152,7 @@ final class PrintHistory {
 
     /// Where finished queue prints go. Settings › Print queue can choose another folder.
     static var doneDir: URL {
-        if let path = UserDefaults.standard.string(forKey: "doneFolderPath"), !path.isEmpty {
-            return URL(fileURLWithPath: path, isDirectory: true)
-        }
-        return defaultDoneDir
+        FolderAccess.restore(key: "doneFolderPath") ?? defaultDoneDir
     }
 
     /// Moves a finished queue item's G-code into the done folder and takes it out of the

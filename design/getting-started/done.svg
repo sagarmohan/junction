@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <g transform="translate(110,52) scale(0.8)" data-include="printer"/>
+  <g data-anim="blink 2.2">
+    <path class="fine" d="M80 40 L72 32 M82 60 L70 60 M300 48 L310 40 M304 70 L316 70"/>
+  </g>
+  <circle class="accent" cx="322" cy="118" r="24"/>
+  <path class="ink" d="M310 118 L319 128 L336 108"/>
+  <text x="200" y="228" font-size="14" text-anchor="middle">Help › Junction Guide any time (⌘?)</text>
+</svg>

@@ -1,15 +1,14 @@
 import SwiftUI
 import AppKit
 
-/// The About window: release notes, the user guide, the story, the spec and future features, read from
+/// The About window: the user guide, the story, release notes and future features, read from
 /// Markdown files bundled into the app.
 struct AboutView: View {
     enum Section: String, CaseIterable, Identifiable {
-        case releaseNotes = "Release notes"
-        case userGuide = "User guide"
-        case story = "The story"
-        case spec = "Spec"
-        case future = "Future features"
+        case userGuide = "User Guide"
+        case story = "The Story"
+        case releaseNotes = "Release Notes"
+        case future = "Future Features"
 
         var id: String { rawValue }
 
@@ -18,7 +17,6 @@ struct AboutView: View {
             case .releaseNotes: return "CHANGELOG"
             case .userGuide: return "USER-GUIDE"
             case .story: return "STORY"
-            case .spec: return "SPEC"
             case .future: return "ROADMAP"
             }
         }
@@ -60,10 +58,16 @@ struct AboutView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Junction").font(.title.weight(.semibold))
                 Text(AboutView.versionText).font(.callout).foregroundStyle(.secondary)
-                Text("A companion for the Ender 3 V2").font(.callout).foregroundStyle(.secondary)
+                Text("A companion for the Ender 3 V2 3D Printer").font(.callout).foregroundStyle(.secondary)
             }
             Spacer()
-            WatchVideoButton()
+            VStack(alignment: .trailing, spacing: 6) {
+                WatchVideoButton()
+                HStack(spacing: 6) {
+                    RateButton()
+                    FeedbackButton()
+                }
+            }
         }
     }
 
@@ -88,7 +92,7 @@ struct AboutView: View {
 @Observable
 final class AboutWindow {
     static let shared = AboutWindow()
-    var section: AboutView.Section = .releaseNotes
+    var section: AboutView.Section = .userGuide
 
     static func open(_ section: AboutView.Section, _ openWindow: OpenWindowAction) {
         shared.section = section
@@ -102,7 +106,7 @@ struct AboutMenuButton: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("About Junction") { AboutWindow.open(.releaseNotes, openWindow) }
+        Button("About Junction") { AboutWindow.open(.userGuide, openWindow) }
     }
 }
 

@@ -7,6 +7,9 @@ import AppKit
 enum GuideTopic: String, CaseIterable, Identifiable {
     case gettingStarted, printMethods, queue, simulate, history, sdCard, slicing, marketplace, claude, power
 
+    /// Topics listed in the Guide. The App Store build has no Marketplace.
+    static var shown: [GuideTopic] { allCases.filter { $0 != .marketplace || Marketplace.isAvailable } }
+
     var id: String { rawValue }
 
     var title: String {
@@ -45,7 +48,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .gettingStarted:
             return "Connect to the printer at the bottom of the sidebar. Junction then follows whatever is printing, and the toolbar has everything else."
         case .printMethods:
-            return "Putting a file on the printer's card and printing from there is the safe choice. Print over USB starts at once but needs the Mac awake the whole time."
+            return "Putting a file on the printer's card and printing from there is the safe choice. Print over USB starts at once but needs the Mac awake and Junction running the whole time."
         case .queue:
             return "The Print Queue shows what's ready on the printer's card, what still has to go on it, and files only on the card. Drag a row by its ≡ handle to reorder, or right-click › Move Up / Move Down; right-click to print, put on the card or remove."
         case .simulate:
@@ -70,11 +73,12 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         switch self {
         case .gettingStarted:
             return [
-                .text("Junction watches and drives the Ender 3 V2 over its USB cable."),
+                .text("Junction watches and drives the Ender 3 V2 3D Printer over its USB cable."),
                 .step("Connect", "Open the connection row at the bottom of the sidebar, pick the printer's port (usbserial…) and press Connect. Turn on auto-connect in Settings so it reconnects by itself."),
                 .step("Watch a print", "Start a print from the printer's screen or from Junction. Junction shows progress, layer, time left, temperatures and a 3D view. Load the same G-code (or set a sliced-files folder in Settings) so it can track layers and time."),
                 .step("Print from the Mac", "Add G-code to the Print Queue, by dragging it in, slicing a model or downloading one. Put it on the printer's card, then print it from the sidebar or the Print Queue window."),
                 .step("Control", "Control (⌘K) homes, moves, heats, levels and tunes. The BLTouch card sets the probe's Z offset and tests the probe. Movement is locked while a print is running."),
+                .text("To see the setup cards again, with their sketches, choose Help › Getting Started."),
             ]
         case .printMethods:
             return [
@@ -85,7 +89,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                         "Junction sends the G-code line by line while it prints. It starts straight away with no upload wait, but the Mac must stay awake and connected for the whole print: a sleep, crash or loose cable stops the print. Good for short prints and calibration pieces."),
                 .choice("Copy to an SD card in the Mac", "Very big files",
                         "If the printer's card is in a reader on the Mac, Junction copies the file at full speed and ejects the card. Put it back in the printer and start it from the printer's screen. Junction still follows the print over USB."),
-                .text("Put on card copies the file without starting it. It moves to Ready on the card, where Print starts it at once. Upload all to card puts every waiting file on the card while the printer is free, and Junction can put the next one on by itself after each print (Settings › Print queue)."),
+                .text("Put on card copies the file without starting it. It moves to Ready on the card, where Print starts it at once. Upload all to card puts every waiting file on the card while the printer is free, and Junction can put the next one on by itself after each print (Settings › Print Queue)."),
                 .text("The printer can't write to its card while it's printing from it, so uploads wait until the printer is free."),
             ]
         case .queue:
@@ -94,11 +98,11 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("Ready on the card", "Queued files already on the printer's card. Print starts them straight away, with no copying."),
                 .step("Waiting to go on the card", "Queued files not on the card yet. Put on card copies one without printing; Upload all to card copies them all, one after another. Print over USB is in the right-click menu."),
                 .step("Only on the card", "Files on the card that aren't in the queue, such as ones copied on another computer. Print them, or delete them to tidy up (⌘-click or ⇧-click to pick several)."),
-                .step("Add prints", "Press + or drag .gcode files in, slice a model with Slice, download from the Marketplace (Beta), or ask Claude (it can add files but never start a print)."),
+                .step("Add prints", "Press + or drag .gcode files in, slice a model with Slice\(Marketplace.isAvailable ? ", download from the Marketplace (Beta)" : ""), or ask Claude (it can add files but never start a print)."),
                 .step("Order", "Drag a row by its ≡ handle, or right-click › Move Up / Move Down (⌥⌘↑ / ⌥⌘↓ in the Print Queue window). The top one in each group is next."),
-                .step("Next file on the card", "When a print finishes, Junction can put the next waiting file on the card while you clear the bed. Turn this on or off in the Print Queue window or Settings › Print queue."),
+                .step("Next file on the card", "When a print finishes, Junction can put the next waiting file on the card while you clear the bed. Turn this on or off in the Print Queue window or Settings › Print Queue."),
                 .step("Check card", "Junction reads the card when it connects and after every upload, print and delete. The refresh button reads it again."),
-                .step("When it's done", "A finished queue print leaves the Print Queue, its file is deleted from the card (Settings › Printer) and its G-code moves to the done folder (Settings › Print queue). Print History can put it back."),
+                .step("When it's done", "A finished queue print leaves the Print Queue, its file is deleted from the card (Settings › Printer) and its G-code moves to the done folder (Settings › Print Queue). Print History can put it back."),
             ]
         case .simulate:
             return [
@@ -106,12 +110,13 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("Start", "Press Simulate for the default speed, or use its menu for 60×, 300× or 1000×. If the printer is connected Junction steps away from it and reconnects when the simulation ends."),
                 .step("Watch", "The progress ring, layer, time left and 3D view behave as in a real print, using the slicer's own timing. Temperatures are made up."),
                 .step("Stop", "Press Stop Simulation at any time. Nothing is ever sent to the printer."),
+                .step("No file yet?", "Choose Help › Try a Sample Print to play a built-in 20 mm cube at 300×."),
             ]
         case .history:
             return [
                 .text("History (⌘Y) lists every print that finished, stopped or failed while Junction was connected, with when it started, how long it took against the slicer's estimate, and the filament it used. Simulations aren't recorded."),
                 .step("Print again", "Select a print and press Print Again to put its G-code back in the Print Queue. It never starts by itself."),
-                .step("Done folder", "When a print from the queue finishes, its G-code moves to the done folder and leaves the Print Queue. Choose the folder, or turn this off, in Settings › Print queue."),
+                .step("Done folder", "When a print from the queue finishes, its G-code moves to the done folder and leaves the Print Queue. Choose the folder, or turn this off, in Settings › Print Queue."),
                 .text("A start time marked ≈ was worked out from progress, because Junction connected after the print began."),
             ]
         case .sdCard:
@@ -124,15 +129,17 @@ enum GuideTopic: String, CaseIterable, Identifiable {
             ]
         case .slicing:
             return [
-                .text("Junction doesn't include a slicer. In Settings › Slicer, pick PrusaSlicer (recommended) or OrcaSlicer and let Junction download and install it."),
-                .step("Add models", "Open Slice (⇧⌘S) and drop in STL, 3MF or OBJ files, or press Open in Slice on a Marketplace download."),
+                .text(Distribution.isAppStore
+                      ? "Junction doesn't include a slicer. In Settings › Slicer, pick PrusaSlicer (recommended) or OrcaSlicer, then download it from its website."
+                      : "Junction doesn't include a slicer. In Settings › Slicer, pick PrusaSlicer (recommended) or OrcaSlicer and let Junction download and install it."),
+                .step("Add models", "Open Slice (⇧⌘S) and drop in STL, 3MF or OBJ files\(Marketplace.isAvailable ? ", or press Open in Slice on a Marketplace download" : "")."),
                 .step("Settings", "Pick a preset (Standard, Fine, Draft, Strong) and adjust layer height, walls, infill, supports, adhesion, temperatures and speed. Save your own presets."),
                 .step("Slice", "Slice and add to queue puts the G-code in the Print Queue, ready to print."),
                 .text("OrcaSlicer must be opened once before Junction can use it: in its setup choose Creality › Ender-3 V2, then quit it. PrusaSlicer needs no extra step."),
             ]
         case .marketplace:
             return [
-                .text("The Marketplace is a Beta feature and is off at first. Turn it on in Settings › Model Marketplace › Show the Model Marketplace; it then appears in the sidebar and the Printer menu, marked BETA."),
+                .text("The Marketplace is a Beta feature and is off at first. Turn it on in Settings › Marketplace › Show the Model Marketplace; it then appears in the sidebar and the Printer menu, marked BETA."),
                 .text("The Marketplace (⇧⌘L) shows MakerWorld and Printables in Junction's own browser. Sign-ins are remembered. Junction never browses or downloads on its own; it keeps only the files you download."),
                 .step("Download", "Use the site's own download button, or its Open in Bambu Studio or PrusaSlicer link. Junction unpacks zips and finds the models."),
                 .step("Use it", "Open in Slice sends STL, 3MF and OBJ models to Slice. Add to Print Queue puts G-code in the queue."),
@@ -259,7 +266,7 @@ struct GuideView: View {
     var body: some View {
         @Bindable var state = state
         NavigationSplitView {
-            List(GuideTopic.allCases, selection: $state.topic) { t in
+            List(GuideTopic.shown, selection: $state.topic) { t in
                 Label(t.title, systemImage: t.systemImage).tag(t)
             }
             .safeAreaInset(edge: .bottom) {
@@ -269,6 +276,9 @@ struct GuideView: View {
                     }
                     Button { AboutWindow.open(.userGuide, openWindow) } label: {
                         Label("Full User Guide", systemImage: "book")
+                    }
+                    Button { openWindow(id: "feedback") } label: {
+                        Label("Send feedback", systemImage: "envelope")
                     }
                 }
                 .buttonStyle(.link)

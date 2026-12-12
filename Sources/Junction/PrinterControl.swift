@@ -98,7 +98,7 @@ struct SDFile: Identifiable, Hashable {
     }
 }
 
-/// Printer control: every command here is sent only when Sagar presses a button in the
+/// Printer control: every command here is sent only when the user presses a button in the
 /// Control window. Motion, homing, extrusion and leveling are refused while a job is on
 /// the SD card (printing or paused); live tuning, temperatures and pause/resume/stop are not.
 extension PrinterModel {
@@ -242,7 +242,7 @@ extension PrinterModel {
     }
 
     /// Deletes files from the printer's SD card (M30, one per file), then lists the card
-    /// again and reports. Only when Sagar presses Delete and confirms; refused during a print
+    /// again and reports. Only when the user presses Delete and confirms; refused during a print
     /// or upload.
     ///
     /// Each M30 goes out only after the previous one is complete: Marlin's "File deleted" or
