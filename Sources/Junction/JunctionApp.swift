@@ -94,7 +94,7 @@ struct JunctionApp: App {
         }
         .windowResizability(.contentMinSize)
 
-        Window("Model Marketplace", id: "marketplace") {
+        Window("Model Marketplace (Beta)", id: "marketplace") {
             MarketplaceView()
         }
         .windowResizability(.contentMinSize)

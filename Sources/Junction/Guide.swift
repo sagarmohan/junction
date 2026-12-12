@@ -57,7 +57,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .slicing:
             return "Drop in an STL, 3MF or OBJ, pick a preset, and Slice turns it into G-code for the Ender and adds it to the queue."
         case .marketplace:
-            return "Browse MakerWorld and Printables inside Junction. Downloaded models open in Slice, and G-code goes to the Print Queue."
+            return "Beta, off until you turn it on in Settings. Browse MakerWorld and Printables inside Junction. Downloaded models open in Slice, and G-code goes to the Print Queue."
         case .claude:
             return "Connect Claude so it can add G-code to your queue. Claude can never start a print; only you can."
         case .power:
@@ -94,7 +94,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("Ready on the card", "Queued files already on the printer's card. Print starts them straight away, with no copying."),
                 .step("Waiting to go on the card", "Queued files not on the card yet. Put on card copies one without printing; Upload all to card copies them all, one after another. Print over USB is in the right-click menu."),
                 .step("Only on the card", "Files on the card that aren't in the queue, such as ones copied on another computer. Print them, or delete them to tidy up (⌘-click or ⇧-click to pick several)."),
-                .step("Add prints", "Press + or drag .gcode files in, slice a model with Slice, download from the Marketplace, or ask Claude (it can add files but never start a print)."),
+                .step("Add prints", "Press + or drag .gcode files in, slice a model with Slice, download from the Marketplace (Beta), or ask Claude (it can add files but never start a print)."),
                 .step("Order", "Drag a row by its ≡ handle, or right-click › Move Up / Move Down (⌥⌘↑ / ⌥⌘↓ in the Print Queue window). The top one in each group is next."),
                 .step("Next file on the card", "When a print finishes, Junction can put the next waiting file on the card while you clear the bed. Turn this on or off in the Print Queue window or Settings › Print queue."),
                 .step("Check card", "Junction reads the card when it connects and after every upload, print and delete. The refresh button reads it again."),
@@ -132,6 +132,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
             ]
         case .marketplace:
             return [
+                .text("The Marketplace is a Beta feature and is off at first. Turn it on in Settings › Model Marketplace › Show the Model Marketplace; it then appears in the sidebar and the Printer menu, marked BETA."),
                 .text("The Marketplace (⇧⌘L) shows MakerWorld and Printables in Junction's own browser. Sign-ins are remembered. Junction never browses or downloads on its own; it keeps only the files you download."),
                 .step("Download", "Use the site's own download button, or its Open in Bambu Studio or PrusaSlicer link. Junction unpacks zips and finds the models."),
                 .step("Use it", "Open in Slice sends STL, 3MF and OBJ models to Slice. Add to Print Queue puts G-code in the queue."),

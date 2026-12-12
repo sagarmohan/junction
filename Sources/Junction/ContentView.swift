@@ -22,6 +22,7 @@ struct ContentView: View {
     @AppStorage("connectionExpanded") private var connectionExpanded = false
     @AppStorage("sidebar.upNextExpanded") private var upNextExpanded = true
     @AppStorage("sidebar.marketplaceExpanded") private var marketplaceExpanded = true
+    @AppStorage(Marketplace.enabledKey) private var marketplaceEnabled = false
     @AppStorage("sidebar.watchingExpanded") private var watchingExpanded = true
 
     /// How many SD card rows show before the section scrolls on its own.
@@ -109,8 +110,15 @@ struct ContentView: View {
                 }
             }
 
-            Section("Marketplace", isExpanded: $marketplaceExpanded) {
-                MarketplaceSidebarRow()
+            if marketplaceEnabled {
+                Section(isExpanded: $marketplaceExpanded) {
+                    MarketplaceSidebarRow()
+                } header: {
+                    HStack(spacing: 6) {
+                        Text("Marketplace")
+                        BetaBadge()
+                    }
+                }
             }
 
             Section("Watching", isExpanded: $watchingExpanded) {

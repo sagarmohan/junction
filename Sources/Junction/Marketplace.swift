@@ -76,6 +76,10 @@ struct MarketplaceDownload: Codable, Identifiable, Equatable {
 final class Marketplace {
     static let shared = Marketplace()
 
+    /// UserDefaults key for Settings › Model Marketplace › Show the Model Marketplace.
+    /// Off by default: the Marketplace is a Beta feature (Sagar, 2026-12-12).
+    nonisolated static let enabledKey = "marketplace.enabled"
+
     static let downloadsDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("Junction/Marketplace/Downloads", isDirectory: true)
     nonisolated static let sliceExtensions: Set<String> = ["stl", "3mf", "obj"]
