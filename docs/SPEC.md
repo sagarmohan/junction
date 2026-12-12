@@ -213,8 +213,12 @@ time and the 3D view still work.
 - **Power check:** the board runs on USB 5 V with the printer's mains off, so it answers
   but can't heat. `checkHeaters()` runs on every temperature report: when a heater's
   target is above 40 °C and more than 8 °C above its reading, it must rise 2 °C within
-  40 s (re-armed after each rise). If not, `powerWarning` is set (red banner on the
-  dashboard, notification), and Junction sends M108 + M524 for an SD print waiting to
+  40 s (re-armed after each rise). On USB power the board usually browns out and reboots
+  as soon as a heater switches on, which also clears its targets, so a Marlin boot
+  (`isBootLine`: "start", possibly garbled, "HMI_flag.language", "echo:Marlin") within
+  10 s of a heat command (`isHeatCommand`: M104/M140/M109/M190 above 0) counts too. Either
+  way `powerWarning` is set (red `PowerWarningBanner` in the main and Control windows,
+  notification), and Junction sends M108 + M524 for an SD print waiting to
   heat, cancels a USB print, records it as failed in History, and sends M104 S0 and
   M140 S0. "Heating failed", "Printer halted" and "MINTEMP" lines set a similar warning.
   Cleared when a heater warms, on dismiss, or on disconnect. With no heater target the

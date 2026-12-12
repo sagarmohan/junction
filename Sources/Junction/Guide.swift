@@ -61,7 +61,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .claude:
             return "Connect Claude so it can add G-code to your queue. Claude can never start a print; only you can."
         case .power:
-            return "If a heater doesn't warm within 40 seconds, the printer is probably on USB power only. Junction turns the heaters off and stops the job."
+            return "If a heater doesn't warm within 40 seconds, or the printer restarts as soon as it's asked to heat, it's probably on USB power only. Junction turns the heaters off and stops the job."
         }
     }
 
@@ -148,9 +148,9 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .power:
             return [
                 .text("The printer's board can run on USB power alone with the power switch off. It still answers, but it can't heat."),
-                .step("What Junction does", "When a heater should be warming and hasn't risen within 40 seconds, Junction shows a red banner and a notification, turns the heaters off and stops the job. The print is recorded as failed in History."),
+                .step("What Junction does", "When a heater should be warming and hasn't risen within 40 seconds, or the printer restarts within 10 seconds of being asked to heat (on USB power alone it usually does, and you may hear the probe click), Junction shows a red banner in the main and Printer Control windows and a notification, turns the heaters off and stops the job. The print is recorded as failed in History."),
                 .step("What to do", "Turn the printer on and start again. The banner clears when a heater warms or when you dismiss it."),
-                .text("Junction can only notice this while a heater has a target, so it can't tell whether an idle printer is on."),
+                .text("Junction can only notice this while a heater has a target, so it can't tell whether an idle printer is on. Junction never heats the printer just to test. Switching the printer on doesn't trigger the warning."),
             ]
         }
     }

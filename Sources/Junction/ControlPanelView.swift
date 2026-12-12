@@ -29,6 +29,7 @@ struct ControlPanelView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                PowerWarningBanner()
                 statusBanner
                 Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
                     GridRow {

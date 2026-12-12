@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 84._
+_Last updated for version 0.6.0, build 89._
 
 ## Contents
 
@@ -334,10 +334,17 @@ Choose the folder, or turn this off, in Settings › Print queue.
 
 The Ender 3 V2's control board can run on USB power alone. With the printer's power switch
 off, it still answers Junction but can't heat. Junction watches for this: when a heater
-is asked to warm and hasn't risen within 40 seconds, Junction shows a red **Printer power
-looks off** banner and a notification, turns the heaters off, and stops the job (a USB
+is asked to warm and hasn't risen within 40 seconds, or the printer restarts within a few
+seconds of being asked to heat (on USB power alone, switching a heater on usually makes
+the board brown out and reboot, and you may hear a click or two), Junction shows a red
+**Printer power looks off** banner in the main and Printer Control windows and a
+notification, turns the heaters off, and stops the job (a USB
 print is cancelled, and an SD print waiting to heat is aborted). The print is recorded as
 failed in History.
+
+Junction never heats the printer just to test, so it only notices while a heater has
+been asked to heat. Switching the printer on also restarts it, but that doesn't count,
+because Junction hadn't just asked it to heat.
 
 Turn the printer on and start again. The banner clears once a heater warms, when you
 dismiss it, or when you disconnect. Junction also warns when the printer itself reports

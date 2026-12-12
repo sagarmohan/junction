@@ -671,21 +671,7 @@ struct ContentView: View {
                 } else {
                     TipCard(.gettingStarted)
                 }
-                if let warning = printer.powerWarning {
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: "powerplug.fill").font(.title2).foregroundStyle(.red)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Printer power looks off").font(.headline)
-                            Text(warning).font(.callout).foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer(minLength: 0)
-                        Button("Dismiss") { printer.powerWarning = nil }
-                    }
-                    .padding(12)
-                    .background(Color.red.opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.red.opacity(0.35)))
-                }
+                PowerWarningBanner()
                 if printer.finished {
                     Label(finishedBanner, systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.green)
@@ -948,5 +934,28 @@ enum HeatColor {
         return Color(red: ca.redComponent + (cb.redComponent - ca.redComponent) * t,
                      green: ca.greenComponent + (cb.greenComponent - ca.greenComponent) * t,
                      blue: ca.blueComponent + (cb.blueComponent - ca.blueComponent) * t)
+    }
+}
+
+/// Shown in the main and Control windows when the printer's power looks off.
+struct PowerWarningBanner: View {
+    @Environment(PrinterModel.self) private var printer
+
+    var body: some View {
+        if let warning = printer.powerWarning {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "powerplug.fill").font(.title2).foregroundStyle(.red)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Printer power looks off").font(.headline)
+                    Text(warning).font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Button("Dismiss") { printer.powerWarning = nil }
+            }
+            .padding(12)
+            .background(Color.red.opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.red.opacity(0.35)))
+        }
     }
 }

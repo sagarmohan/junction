@@ -4,6 +4,14 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 89
+
+- **The power-off warning now works when you preheat.** With the printer switched off,
+  the board restarts the moment it's asked to heat, so the old 40-second check never got
+  to finish. Junction now treats a restart right after a heat command as "Printer power
+  looks off". Switching the printer on doesn't count. The warning also shows in the
+  Printer Control window. Junction never heats the printer just to test.
+
 ## Build 84
 
 - **Delete all clears the whole card.** Junction now waits for the printer to finish each
