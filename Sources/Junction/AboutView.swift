@@ -58,7 +58,7 @@ struct AboutView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Junction").font(.title.weight(.semibold))
                 Text(AboutView.versionText).font(.callout).foregroundStyle(.secondary)
-                Text("A companion for the Ender 3 V2").font(.callout).foregroundStyle(.secondary)
+                Text("A companion for the Ender 3 V2 3D Printer").font(.callout).foregroundStyle(.secondary)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 6) {

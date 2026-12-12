@@ -4,7 +4,7 @@
 
 Version 0.6.0.
 
-A small companion Mac app for the Ender 3 V2. It watches a print over USB and shows
+A small companion Mac app for the Ender 3 V2 3D Printer. It watches a print over USB and shows
 progress, layer, time remaining, finish time, filament used and temperatures.
 
 ## How it works

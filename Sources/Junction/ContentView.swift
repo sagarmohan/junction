@@ -572,7 +572,7 @@ struct ContentView: View {
                 HStack(spacing: 8) {
                     Circle().fill(statusColor).frame(width: 8, height: 8)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Ender 3 V2").font(.callout.weight(.medium))
+                        Text("Ender 3 V2 3D Printer").font(.callout.weight(.medium))
                         Text(connectionSummary).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }

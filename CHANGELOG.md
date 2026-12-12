@@ -33,7 +33,8 @@ the release workflow copies that section into the GitHub Release notes.
   source code.
 - **Ready for other people's printers.** Personal details and names were taken out of the
   app, The Story, Future Features and the release notes, and the print view's reset
-  button now says "Back to the default green".
+  button now says "Back to the default green". The printer is called the "Ender 3 V2 3D
+  Printer" throughout the app, its documents and the Claude connection.
 - **New app ID for public release.** Junction's bundle ID is now
   `com.junctionprint.junction`. Your settings are copied over the first time it opens.
   macOS may ask again to allow notifications, and Marketplace sites may ask you to sign
@@ -162,14 +163,14 @@ the release workflow copies that section into the GitHub Release notes.
 - **OrcaSlicer slicing** failed with "run found error, exit". Orca only sets up its
   printer profiles the first time its app is opened, so Settings › Slicer now says when
   that's still needed, with Open OrcaSlicer and Check again buttons. Junction also points
-  Orca at its data folder and uses the right PLA profile for the Ender 3 V2.
+  Orca at its data folder and uses the right PLA profile for the Ender 3 V2 3D Printer.
 - Slicer errors now show the slicer's own explanation instead of a generic last line.
 
 ## [0.5.0] - 2026-12-08
 
 ### Added
 - **Slicing** (toolbar Slice button, Printer → Slice a Model…, ⇧⌘S). Drop in an STL, 3MF
-  or OBJ and it appears on the Ender 3 V2's bed. Rotate it in quarter turns, scale it,
+  or OBJ and it appears on the Ender 3 V2 3D Printer's bed. Rotate it in quarter turns, scale it,
   or remove it, and add more models. A short settings panel covers layer height, walls,
   infill and pattern, supports, skirt or brim, nozzle and bed temperatures and speed.
   Presets (Standard, Fine, Draft, Strong) can be changed and saved under your own names.

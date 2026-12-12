@@ -6,7 +6,7 @@ _Last updated: build 103, version 0.6.0 (12 December 2026)._
 
 I own two kinds of 3D printer. One is a modern, connected machine: it tells me from
 anywhere how a print is going, how long is left and whether something went wrong. The
-other is a Creality Ender 3 V2, one of the most popular printers ever made, and it tells
+other is a Creality Ender 3 V2 3D Printer, one of the most popular printers ever made, and it tells
 me almost nothing unless I walk over and read its small screen. Prints start from an SD
 card. There's no network connection, no reliable time remaining, and no way to know that
 a long print has finished or failed.

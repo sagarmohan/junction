@@ -13,6 +13,7 @@ shows them again.
   also ask once whether you'd like to rate Junction.
 - **About has a new order.** User Guide comes first, then The Story, Release Notes and
   Future Features. The Spec tab is gone.
+- Junction now calls the printer the **Ender 3 V2 3D Printer** throughout.
 
 ## Build 101
 

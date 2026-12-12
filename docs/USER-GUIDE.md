@@ -1,6 +1,6 @@
 # Junction User Guide
 
-Junction is a Mac app for the Creality Ender 3 V2. It connects over the printer's USB
+Junction is a Mac app for the Creality Ender 3 V2 3D Printer. It connects over the printer's USB
 cable, shows what the printer is doing, keeps a queue of prints, and can send prints to
 the printer. This guide covers everything in Junction 0.6. For short help on one topic,
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
@@ -43,7 +43,7 @@ full-screen controls, and it's built into the app, so it works offline.
 ## Before you start
 
 - **Mac:** macOS 14 Sonoma or later, Apple silicon or Intel.
-- **Printer:** a Creality Ender 3 V2 running Marlin firmware, connected with a USB cable.
+- **Printer:** a Creality Ender 3 V2 3D Printer running Marlin firmware, connected with a USB cable.
   Junction is set up for a BLTouch and a 220 × 220 mm bed.
 - **First launch:** builds aren't notarised yet, so macOS may block the first launch. Open
   System Settings › Privacy & Security and press **Open Anyway** next to Junction.
@@ -340,7 +340,7 @@ Choose the folder, or turn this off, in Settings › Print Queue.
 
 ## The power-off check
 
-The Ender 3 V2's control board can run on USB power alone. With the printer's power switch
+The Ender 3 V2 3D Printer's control board can run on USB power alone. With the printer's power switch
 off, it still answers Junction but can't heat. Junction watches for this: when a heater
 is asked to warm and hasn't risen within 40 seconds, or the printer restarts within a few
 seconds of being asked to heat (on USB power alone, switching a heater on usually makes

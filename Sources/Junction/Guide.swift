@@ -70,7 +70,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         switch self {
         case .gettingStarted:
             return [
-                .text("Junction watches and drives the Ender 3 V2 over its USB cable."),
+                .text("Junction watches and drives the Ender 3 V2 3D Printer over its USB cable."),
                 .step("Connect", "Open the connection row at the bottom of the sidebar, pick the printer's port (usbserial…) and press Connect. Turn on auto-connect in Settings so it reconnects by itself."),
                 .step("Watch a print", "Start a print from the printer's screen or from Junction. Junction shows progress, layer, time left, temperatures and a 3D view. Load the same G-code (or set a sliced-files folder in Settings) so it can track layers and time."),
                 .step("Print from the Mac", "Add G-code to the Print Queue, by dragging it in, slicing a model or downloading one. Put it on the printer's card, then print it from the sidebar or the Print Queue window."),

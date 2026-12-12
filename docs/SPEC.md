@@ -5,7 +5,7 @@ release._
 
 ## 1. Purpose
 
-Junction is a native macOS companion for a Creality Ender 3 V2 running Marlin. It watches
+Junction is a native macOS companion for a Creality Ender 3 V2 3D Printer running Marlin. It watches
 prints that were started from the printer's SD card over USB and shows progress, layer,
 time remaining, finish time, filament used and temperatures, with a 3D view of the
 print. It keeps a print queue that Claude can add files to, and prints from it by
@@ -25,7 +25,7 @@ when the user presses a button and confirms.
 
 ## 3. Hardware assumptions
 
-- Ender 3 V2 with BLTouch and direct drive, Marlin firmware.
+- Ender 3 V2 3D Printer with BLTouch and direct drive, Marlin firmware.
 - USB serial through a CH340 chip at 115200 baud, 8N1, no flow control. It appears as
   `/dev/cu.usbserial-*` (for example `cu.usbserial-110`).
 - Opening the port doesn't reset the board, so connecting mid-print is safe.
