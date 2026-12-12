@@ -6,6 +6,12 @@ the release workflow copies that section into the GitHub Release notes.
 ## [Unreleased]
 
 ### Added
+- **Getting Started cards.** The first time Junction opens, seven cards with hand-drawn
+  sketches walk through setup: plug the printer in over USB with an empty SD card in it,
+  connect, set up a slicer, print from the queue (on the card, then print), and connect
+  Claude. Buttons on the cards open Settings, the Print Queue, Connect to Claude, the
+  tour video and the Guide. Reopen them from Help › Getting Started. On a fresh install
+  they take the place of the launch screen and What's New.
 - **Send Feedback.** Help › Send Feedback… (also in About and the Junction Guide) opens a
   short form for a problem, an idea or a question. It opens a pre-filled email in your
   mail app, with your app and Mac version (on by default) and the recent printer log

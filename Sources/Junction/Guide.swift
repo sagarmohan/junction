@@ -75,6 +75,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("Watch a print", "Start a print from the printer's screen or from Junction. Junction shows progress, layer, time left, temperatures and a 3D view. Load the same G-code (or set a sliced-files folder in Settings) so it can track layers and time."),
                 .step("Print from the Mac", "Add G-code to the Print Queue, by dragging it in, slicing a model or downloading one. Put it on the printer's card, then print it from the sidebar or the Print Queue window."),
                 .step("Control", "Control (⌘K) homes, moves, heats, levels and tunes. The BLTouch card sets the probe's Z offset and tests the probe. Movement is locked while a print is running."),
+                .text("To see the setup cards again, with their sketches, choose Help › Getting Started."),
             ]
         case .printMethods:
             return [
