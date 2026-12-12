@@ -11,7 +11,7 @@
   <line class="fine" x1="36" y1="96" x2="108" y2="96"/>
   <line class="fine" x1="24" y1="190" x2="136" y2="190"/>
   <g data-anim="blink 1.4"><circle class="accent" cx="40" cy="209" r="5"/></g>
-  <text x="52" y="205" font-size="11" font-weight="bold">Ender 3 V2</text>
+  <text x="50" y="205" font-size="8" font-weight="bold">Ender 3 V2 3D Printer</text>
   <text x="52" y="219" font-size="9">Connected</text>
   <circle class="fine" cx="230" cy="96" r="38"/>
   <path class="warmline" d="M230 58 A38 38 0 1 1 194 108"/>

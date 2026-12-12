@@ -33,9 +33,9 @@ enum GettingStarted {
 
     static let cards: [Card] = [
         Card(id: "welcome", art: .welcome, title: "Welcome to Junction",
-             body: "Junction connects your Mac to your Ender 3 V2 over a USB cable. It shows each print as it happens, keeps a queue of what to print next and puts files on the printer for you. Setup takes a few minutes."),
+             body: "Junction connects your Mac to your Ender 3 V2 3D Printer over a USB cable. It shows each print as it happens, keeps a queue of what to print next and puts files on the printer for you. Setup takes a few minutes."),
         Card(id: "ready", art: .ready, title: "Plug in the printer and add an SD card",
-             body: "Connect the printer to your Mac with a USB cable and switch the printer on. Then push an empty SD card all the way into the printer's card slot. The Ender 3 V2 takes a microSD card.",
+             body: "Connect the printer to your Mac with a USB cable and switch the printer on. Then push an empty SD card all the way into the printer's card slot. The Ender 3 V2 3D Printer takes a microSD card.",
              tips: ["Use a data cable. A charge-only cable won't show up as a port.",
                     "Junction copies each print onto the card, so the print keeps going even if your Mac sleeps."]),
         Card(id: "connect", art: .connect, title: "Connect to the printer",
