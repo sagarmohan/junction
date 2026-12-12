@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 82._
+_Last updated for version 0.6.0, build 84._
 
 ## Contents
 
