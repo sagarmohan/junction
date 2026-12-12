@@ -51,13 +51,9 @@ the Mac App Store. **Blocker** means Apple (or macOS) won't accept the app witho
 No App Sandbox here, so every feature keeps working. It ships first and stays alongside
 the store version.
 
-- **Blocker: certificates and keys.** A Developer ID Application certificate and an App
-  Store Connect API key, stored as encrypted GitHub secrets.
-- **Blocker: sign with the hardened runtime.** Sign `junction-mcp` first, then the app,
-  with the hardened runtime and a timestamp, in place of today's ad-hoc signature.
-- **Blocker: notarise and staple** each .dmg in the Release workflow, so the first launch
-  no longer needs "Open Anyway". Then drop the "Open Anyway" steps from the README and
-  User Guide.
+- **Blocker: publish the first signed release.** Signing and notarisation now run in the
+  Release workflow. After the first signed release, drop the "Open Anyway" steps from the
+  README and User Guide.
 - **Blocker: work with anyone's Ender 3 V2.** No fixed serial port name, a printer profile
   (bed size, firmware) in place of built-in values, and no personal names in the app.
 - **Nice to have: update check** for the download version, pointing at the latest release.
