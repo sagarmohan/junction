@@ -4,6 +4,13 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 92
+
+- **Sliced files have a home.** Settings › Matching G-code now uses Junction's own folder
+  instead of None, and **Choose…** opens there rather than Downloads. Export G-code there
+  and Junction finds the file the printer is running. **Show in Finder** opens it, and
+  **Default** puts it back after you pick another folder.
+
 ## Build 91
 
 - **The Marketplace is now an optional Beta.** It's hidden unless you want it. To bring

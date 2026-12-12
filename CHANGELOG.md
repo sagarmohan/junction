@@ -21,6 +21,10 @@ the release workflow copies that section into the GitHub Release notes.
   so empty hidden folders such as `.Trashes` may stay on the card; they take no space.
 
 ### Changed
+- **The sliced files folder now defaults to Junction's own folder** instead of None
+  (`~/Library/Application Support/Junction/Slicing/Output`, where Junction's slicer saves).
+  In Settings › Matching G-code, **Choose…** opens there instead of Downloads, **Default**
+  goes back to it, and **Show in Finder** opens it.
 - **The Model Marketplace is now an optional Beta, off by default.** Turn it on in
   Settings › Model Marketplace › Show the Model Marketplace. While it's on, it appears in
   the sidebar and the Printer menu (⇧⌘L) with a BETA badge, and its window is marked
