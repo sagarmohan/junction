@@ -69,6 +69,7 @@ struct JunctionApp: App {
             CommandGroup(replacing: .help) {
                 GettingStartedMenuButton()
                 GuideMenuButton()
+                SamplePrintMenuButton()
                 VideoMenuButton()
                 WhatsNewMenuButton()
                 Divider()

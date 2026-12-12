@@ -27,6 +27,8 @@ cp Resources/AppIcon.icns Resources/MenuBarIconTemplate.png Resources/MenuBarIco
 # Documents shown in the About window
 # Base Ender 3 V2 slicing profile, used by the Slice window
 cp ender3v2_bltouch_dd_pla.ini "$APP/Contents/Resources/"
+# Sample print for Help › Try a Sample Print (a 20 mm cube, Ender 3 V2 profile)
+cp Resources/samples/Sample-20mm-cube.gcode "$APP/Contents/Resources/"
 # Privacy manifest: no data collected; reasons for the required-reason APIs used
 cp Resources/PrivacyInfo.xcprivacy "$APP/Contents/Resources/"
 cp CHANGELOG.md docs/WHATS-NEW.md docs/USER-GUIDE.md docs/STORY.md docs/ROADMAP.md "$APP/Contents/Resources/"

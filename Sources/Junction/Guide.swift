@@ -110,6 +110,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("Start", "Press Simulate for the default speed, or use its menu for 60×, 300× or 1000×. If the printer is connected Junction steps away from it and reconnects when the simulation ends."),
                 .step("Watch", "The progress ring, layer, time left and 3D view behave as in a real print, using the slicer's own timing. Temperatures are made up."),
                 .step("Stop", "Press Stop Simulation at any time. Nothing is ever sent to the printer."),
+                .step("No file yet?", "Choose Help › Try a Sample Print to play a built-in 20 mm cube at 300×."),
             ]
         case .history:
             return [

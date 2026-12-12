@@ -18,6 +18,8 @@ the release workflow copies that section into the GitHub Release notes.
   can't reset boards that restart on DTR and kill an SD print.
 
 ### Added
+- **Try a Sample Print** (Help menu). Plays a built-in 20 mm cube, sliced for the Ender 3 V2
+  3D Printer, in Simulate at 300×, so you can see the print view with no printer or files.
 - **Getting Started cards.** The first time Junction opens, seven cards with hand-drawn
   sketches walk through setup: plug the printer in over USB with an empty SD card in it,
   connect, ask Claude for something to print (the easiest start, no slicing needed),

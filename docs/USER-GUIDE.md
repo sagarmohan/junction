@@ -249,6 +249,9 @@ Use it to check the layers, the time and the 3D view before you print.
 2. Press **Simulate** in the toolbar, or pick a speed from its menu.
 3. Press **Stop Simulation** whenever you like.
 
+No G-code yet? Choose **Help › Try a Sample Print**. Junction loads a 20 mm cube sliced
+for the Ender 3 V2 3D Printer and plays it back at 300×.
+
 Nothing is sent to the printer, temperatures are made up, and simulations aren't
 recorded in History. While a real print is running the button reads "Printer in use".
 If the printer is connected, Junction steps away from it during the simulation and
