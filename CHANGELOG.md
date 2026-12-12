@@ -25,12 +25,17 @@ the release workflow copies that section into the GitHub Release notes.
   `com.junctionprint.junction`. Your settings are copied over the first time it opens.
   macOS may ask again to allow notifications, and Marketplace sites may ask you to sign
   in again.
+- **Settings now has tabs and fits any screen.** It was one long page that could run past
+  the bottom of the display with no way to scroll, hiding the slicer's Test it step.
+  Settings now has General, Printer, Print Queue, Slicer, Claude and Marketplace tabs, like
+  other Mac apps. Each tab is a modest size and scrolls if its content is taller. Settings
+  reopens on the last tab you used, and Slice's "change in Settings" link opens the Slicer tab.
 - **The sliced files folder now defaults to Junction's own folder** instead of None
   (`~/Library/Application Support/Junction/Slicing/Output`, where Junction's slicer saves).
-  In Settings › Matching G-code, **Choose…** opens there instead of Downloads, **Default**
+  In Settings › Printer › Matching G-code, **Choose…** opens there instead of Downloads, **Default**
   goes back to it, and **Show in Finder** opens it.
 - **The Model Marketplace is now an optional Beta, off by default.** Turn it on in
-  Settings › Model Marketplace › Show the Model Marketplace. While it's on, it appears in
+  Settings › Marketplace › Show the Model Marketplace. While it's on, it appears in
   the sidebar and the Printer menu (⇧⌘L) with a BETA badge, and its window is marked
   Beta too. Turning it off hides it again and closes its window; favourites, downloads
   and sign-ins stay.

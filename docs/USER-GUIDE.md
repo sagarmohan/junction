@@ -128,7 +128,7 @@ The top item in each group is next.
 The printer can't write to its card while it's printing from it, so uploads wait until
 the printer is free. To keep work lined up, put files on the card between prints (Upload
 all to card), and leave **Put the next file on the card when a print finishes** on (in
-the Print Queue window and Settings › Print queue): when a print ends, Junction copies the
+the Print Queue window and Settings › Print Queue): when a print ends, Junction copies the
 next waiting file while you clear the bed.
 
 Junction reads the card when it connects and after every upload, print and delete; the
@@ -223,7 +223,7 @@ Use it to check the layers, the time and the 3D view before you print.
 Nothing is sent to the printer, temperatures are made up, and simulations aren't
 recorded in History. While a real print is running the button reads "Printer in use".
 If the printer is connected, Junction steps away from it during the simulation and
-reconnects afterwards. Set the default speed in Settings › Simulation.
+reconnects afterwards. Set the default speed in Settings › General.
 
 ## Slicing models
 
@@ -276,7 +276,7 @@ PrusaSlicer" links). Junction keeps the file, unpacks zips, and shows a card:
 - **Add to Print Queue** for G-code.
 
 Star a page with ☆ to keep it under Favorites. The sidebar also lists your last 30
-downloads. Settings › Marketplace can open downloaded models in Slice straight away.
+downloads. The Marketplace tab in Settings can open downloaded models in Slice straight away.
 
 Junction never browses or downloads on its own; it only keeps files you download. Respect
 each site's terms and each model's licence. Google sign-in may refuse to work inside an
@@ -316,9 +316,9 @@ not in your folders:
 3. Within a couple of seconds Junction moves it into **Queue/Files** and it appears in the
    Print Queue, marked as coming from Claude.
 4. When the print finishes, the file is deleted from the printer's card and the G-code
-   moves to the **Done** folder (Settings › Print queue). Print History can put it back.
+   moves to the **Done** folder (Settings › Print Queue). Print History can put it back.
 
-Settings › Print queue shows these folders and opens them in Finder.
+Settings › Print Queue shows these folders and opens them in Finder.
 
 ## Print History and the done folder
 
@@ -334,7 +334,7 @@ and select a print to:
 A start time marked ≈ is estimated, because Junction connected after the print began.
 
 When a queue print finishes, its G-code moves to the **done folder** and leaves the Print Queue.
-Choose the folder, or turn this off, in Settings › Print queue.
+Choose the folder, or turn this off, in Settings › Print Queue.
 
 ## The power-off check
 
@@ -409,18 +409,17 @@ The BLTouch controls are locked while a print or upload is running.
 
 ## Settings
 
-Open Junction › Settings… (⌘,).
+Open Junction › Settings… (⌘,). Settings has six tabs along the top. Each one scrolls if
+it holds more than fits, and Settings opens on the tab you used last.
 
-| Section | What it does |
+| Tab | What it does |
 |---|---|
-| Printer | Connect at launch and reconnect automatically. Delete files from the SD card after they print. |
-| Matching G-code | The sliced-files folder Junction searches for the file the printer is running. It starts as Junction's own folder, where Junction's slicer saves; **Choose…** opens there, **Default** goes back to it, and **Show in Finder** opens it. |
-| Print queue | Show the queue folder. Move finished prints to the done folder, and choose that folder. |
+| General | **Appearance:** show the launch screen, show tips, and **Show All Tips Again**. **Simulation:** default Simulate speed, 60×, 300× or 1000×. |
+| Printer | **Connection:** connect at launch and reconnect automatically. **SD card:** delete files from the card after they print. **Matching G-code:** the sliced-files folder Junction searches for the file the printer is running. It starts as Junction's own folder, where Junction's slicer saves; **Choose…** opens there, **Default** goes back to it, and **Show in Finder** opens it. |
+| Print Queue | Put the next file on the card when a print finishes. Show the queue folder. Move finished prints to the done folder, and choose that folder. |
+| Slicer | Choose, install and test PrusaSlicer or OrcaSlicer. Slice's **change in Settings** link opens this tab. |
 | Claude | Connection status and **Set Up…** for Connect to Claude. |
-| Slicer | Choose, install and test PrusaSlicer or OrcaSlicer. |
-| Model Marketplace (Beta) | Show the Model Marketplace (off at first). While it's on: open downloaded models in Slice straight away, show the downloads folder, sign out of the sites. |
-| Appearance | Show the launch screen. Show tips, and **Show All Tips Again**. |
-| Simulation | Default Simulate speed: 60×, 300× or 1000×. |
+| Marketplace (Beta) | Show the Model Marketplace (off at first). While it's on: open downloaded models in Slice straight away, show the downloads folder, sign out of the sites. |
 
 The print view's colour is set in the 3D view itself: **Filament** draws the model in
 one colour (green by default, or pick your own, or tick **From G-code** to use the

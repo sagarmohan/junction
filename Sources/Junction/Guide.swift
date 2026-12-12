@@ -85,7 +85,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                         "Junction sends the G-code line by line while it prints. It starts straight away with no upload wait, but the Mac must stay awake and connected for the whole print: a sleep, crash or loose cable stops the print. Good for short prints and calibration pieces."),
                 .choice("Copy to an SD card in the Mac", "Very big files",
                         "If the printer's card is in a reader on the Mac, Junction copies the file at full speed and ejects the card. Put it back in the printer and start it from the printer's screen. Junction still follows the print over USB."),
-                .text("Put on card copies the file without starting it. It moves to Ready on the card, where Print starts it at once. Upload all to card puts every waiting file on the card while the printer is free, and Junction can put the next one on by itself after each print (Settings › Print queue)."),
+                .text("Put on card copies the file without starting it. It moves to Ready on the card, where Print starts it at once. Upload all to card puts every waiting file on the card while the printer is free, and Junction can put the next one on by itself after each print (Settings › Print Queue)."),
                 .text("The printer can't write to its card while it's printing from it, so uploads wait until the printer is free."),
             ]
         case .queue:
@@ -96,9 +96,9 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("Only on the card", "Files on the card that aren't in the queue, such as ones copied on another computer. Print them, or delete them to tidy up (⌘-click or ⇧-click to pick several)."),
                 .step("Add prints", "Press + or drag .gcode files in, slice a model with Slice, download from the Marketplace (Beta), or ask Claude (it can add files but never start a print)."),
                 .step("Order", "Drag a row by its ≡ handle, or right-click › Move Up / Move Down (⌥⌘↑ / ⌥⌘↓ in the Print Queue window). The top one in each group is next."),
-                .step("Next file on the card", "When a print finishes, Junction can put the next waiting file on the card while you clear the bed. Turn this on or off in the Print Queue window or Settings › Print queue."),
+                .step("Next file on the card", "When a print finishes, Junction can put the next waiting file on the card while you clear the bed. Turn this on or off in the Print Queue window or Settings › Print Queue."),
                 .step("Check card", "Junction reads the card when it connects and after every upload, print and delete. The refresh button reads it again."),
-                .step("When it's done", "A finished queue print leaves the Print Queue, its file is deleted from the card (Settings › Printer) and its G-code moves to the done folder (Settings › Print queue). Print History can put it back."),
+                .step("When it's done", "A finished queue print leaves the Print Queue, its file is deleted from the card (Settings › Printer) and its G-code moves to the done folder (Settings › Print Queue). Print History can put it back."),
             ]
         case .simulate:
             return [
@@ -111,7 +111,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
             return [
                 .text("History (⌘Y) lists every print that finished, stopped or failed while Junction was connected, with when it started, how long it took against the slicer's estimate, and the filament it used. Simulations aren't recorded."),
                 .step("Print again", "Select a print and press Print Again to put its G-code back in the Print Queue. It never starts by itself."),
-                .step("Done folder", "When a print from the queue finishes, its G-code moves to the done folder and leaves the Print Queue. Choose the folder, or turn this off, in Settings › Print queue."),
+                .step("Done folder", "When a print from the queue finishes, its G-code moves to the done folder and leaves the Print Queue. Choose the folder, or turn this off, in Settings › Print Queue."),
                 .text("A start time marked ≈ was worked out from progress, because Junction connected after the print began."),
             ]
         case .sdCard:
@@ -132,7 +132,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
             ]
         case .marketplace:
             return [
-                .text("The Marketplace is a Beta feature and is off at first. Turn it on in Settings › Model Marketplace › Show the Model Marketplace; it then appears in the sidebar and the Printer menu, marked BETA."),
+                .text("The Marketplace is a Beta feature and is off at first. Turn it on in Settings › Marketplace › Show the Model Marketplace; it then appears in the sidebar and the Printer menu, marked BETA."),
                 .text("The Marketplace (⇧⌘L) shows MakerWorld and Printables in Junction's own browser. Sign-ins are remembered. Junction never browses or downloads on its own; it keeps only the files you download."),
                 .step("Download", "Use the site's own download button, or its Open in Bambu Studio or PrusaSlicer link. Junction unpacks zips and finds the models."),
                 .step("Use it", "Open in Slice sends STL, 3MF and OBJ models to Slice. Add to Print Queue puts G-code in the queue."),

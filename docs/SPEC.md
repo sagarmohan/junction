@@ -233,11 +233,16 @@ time and the 3D view still work.
 - **Launch screen:** an overlay on the main window once per launch with the icon, name,
   version and "Simplifying 3D printing for the masses"; fades after 2.2 s or on a click or
   key. `showLaunchScreen` (default on).
-- **Settings window (⌘,):** auto-connect, delete files from the SD card after they print,
-  sliced-files folder, queue folder, done folder (move finished prints, Choose…, Show in
-  Finder), Claude connection, slicer setup, Model Marketplace (BETA badge; Show the Model
-  Marketplace switch, off by default, with its options below while on), appearance (launch screen, tips,
-  show all tips again), default simulation speed.
+- **Settings window (⌘,):** a `TabView` of six panes, each a grouped `Form` 560 pt wide
+  with a fixed height (240–560 pt) that scrolls when its content is taller, so no pane can
+  outgrow the screen. The selected tab is stored in `settings.tab` (`SettingsTab`);
+  Slice's "change in Settings" link sets it to Slicer and calls `openSettings`.
+  General: appearance (launch screen, tips, show all tips again), default simulation speed.
+  Printer: auto-connect, delete files from the SD card after they print, sliced-files
+  folder. Print Queue: next file on the card, queue folder, done folder (move finished
+  prints, Choose…, Show in Finder). Slicer: slicer setup. Claude: connection status and
+  Set Up…. Marketplace: BETA; Show the Model Marketplace switch, off by default, with its
+  options below while on.
 - **Printer Control window:** motion, temperature and fan, extruder, live tuning,
   leveling and settings; see section 4.
 - **Console window:** terminal style (green on black) log of everything sent and
@@ -296,7 +301,7 @@ time and the 3D view still work.
   the CLI it offers the command to copy. Status is read from those config files and
   `~/.claude.json`.
 - **Model Marketplace (Beta)** (Printer → Model Marketplace (Beta)…, ⇧⌘L, or Marketplace in the
-  sidebar). Hidden unless Settings › Model Marketplace › Show the Model Marketplace is on
+  sidebar). Hidden unless Settings › Marketplace › Show the Model Marketplace is on
   (`marketplace.enabled`, default off); with it off the sidebar section and menu item are
   gone, the window closes, and nothing else changes (Slice hand-off, downloads, favourites
   kept). While shown, the sidebar header, the Settings header, the window title, the
