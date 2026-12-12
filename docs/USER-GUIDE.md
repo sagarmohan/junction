@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 84._
+_Last updated for version 0.6.0, build 89._
 
 ## Contents
 
@@ -341,6 +341,10 @@ the board brown out and reboot, and you may hear a click or two), Junction shows
 notification, turns the heaters off, and stops the job (a USB
 print is cancelled, and an SD print waiting to heat is aborted). The print is recorded as
 failed in History.
+
+Junction never heats the printer just to test, so it only notices while a heater has
+been asked to heat. Switching the printer on also restarts it, but that doesn't count,
+because Junction hadn't just asked it to heat.
 
 Turn the printer on and start again. The banner clears once a heater warms, when you
 dismiss it, or when you disconnect. Junction also warns when the printer itself reports
