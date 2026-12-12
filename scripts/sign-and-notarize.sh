@@ -29,25 +29,7 @@ APP="build/Junction.app"
 DMG="build/Junction-${VERSION}.dmg"
 [[ -d "$APP" ]] || { echo "Missing $APP; run ./make-app.sh --no-install first" >&2; exit 1; }
 
-TMP="${RUNNER_TEMP:-$(mktemp -d)}"
-KC="$TMP/junction-signing.keychain-db"
-
-# --- Throwaway keychain with the certificates -------------------------------------------
-security delete-keychain "$KC" 2>/dev/null || true
-security create-keychain -p "$KEYCHAIN_PASSWORD" "$KC"
-security set-keychain-settings -lut 21600 "$KC"
-security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KC"
-printf '%s' "$APPLE_CERTS_P12" | base64 --decode > "$TMP/certs.p12"
-security import "$TMP/certs.p12" -k "$KC" -P "$APPLE_CERTS_P12_PASSWORD" \
-  -T /usr/bin/codesign -T /usr/bin/productbuild -T /usr/bin/security >/dev/null
-rm -f "$TMP/certs.p12"
-# Apple's Developer ID intermediate, in case the runner lacks it.
-if curl -fsSL -o "$TMP/DeveloperIDG2CA.cer" https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer; then
-  security import "$TMP/DeveloperIDG2CA.cer" -k "$KC" >/dev/null 2>&1 || true
-fi
-security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KC" >/dev/null
-# Put it in the search list so codesign finds the chain.
-security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+source scripts/signing-keychain.sh
 
 IDENTITY="$(security find-identity -v -p codesigning "$KC" | awk -F'"' '/Developer ID Application/ {print $2; exit}')"
 if [[ -z "$IDENTITY" ]]; then
