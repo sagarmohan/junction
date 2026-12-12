@@ -143,7 +143,7 @@ struct SettingsView: View {
                     HStack {
                         Spacer()
                         if !doneFolderPath.isEmpty {
-                            Button("Default") { doneFolderPath = "" }
+                            Button("Default") { FolderAccess.save(nil, key: "doneFolderPath") }
                         }
                         Button("Choose…") { chooseDoneFolder() }
                         Button("Show in Finder") {
@@ -209,7 +209,7 @@ struct SettingsView: View {
         panel.message = "Choose where finished prints' G-code should go."
         panel.directoryURL = PrintHistory.doneDir
         if panel.runModal() == .OK, let url = panel.url {
-            doneFolderPath = url.path
+            FolderAccess.save(url, key: "doneFolderPath")
         }
     }
 }
