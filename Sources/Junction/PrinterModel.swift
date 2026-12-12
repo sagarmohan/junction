@@ -91,6 +91,12 @@ final class PrinterModel {
 
     // Control panel state
     var sdFiles: [SDFile] = []
+    /// Files the Mac or Windows left on the card (.Trashes, ._ files, Spotlight…), listed
+    /// only when "Show hidden files" is on, but always deletable from Delete all.
+    var sdHiddenFiles: [SDFile] = []
+    var showHiddenSDFiles = UserDefaults.standard.bool(forKey: "showHiddenSDFiles") {
+        didSet { UserDefaults.standard.set(showHiddenSDFiles, forKey: "showHiddenSDFiles") }
+    }
     /// Deleting files from the card, with progress (see `deleteSDFiles`).
     var sdDeletion: SDDeletion?
     var position: (x: Double, y: Double, z: Double)?
@@ -377,6 +383,8 @@ final class PrinterModel {
     private func pollIfQuiet() {
         // During a job the printer is busy answering the job; temperatures still auto-report.
         guard connection == .connected, hostJob?.isActive != true else { return }
+        // While deleting from the card, an extra "ok" could be taken for the delete's.
+        guard sdDeletion?.isRunning != true else { return }
         let now = Date()
         if now.timeIntervalSince(lastLineAt) > 20 {
             // Board may have rebooted (power-cycle with USB still powered): re-arm auto-reports.
@@ -419,18 +427,17 @@ final class PrinterModel {
         // SD card file list (M20)
         if line.hasPrefix("Begin file list") { collectingFiles = []; return }
         if line.hasPrefix("End file list") {
-            sdFiles = collectingFiles ?? []
+            let all = collectingFiles ?? []
+            sdFiles = all.filter { !$0.isSystemFile }
+            sdHiddenFiles = all.filter(\.isSystemFile)
             collectingFiles = nil
             sdDeletionListed()
             return
         }
-        // M30 replies, while deleting files from the card one by one.
-        if sdDeletion?.phase == .deleting {
-            if line.contains("File deleted") { sdDeletionAnswered(failed: false); return }
-            if line.contains("Deletion failed") { sdDeletionAnswered(failed: true); return }
-        }
+        // M30 replies and their "ok", while deleting files from the card one by one.
+        if sdDeletionReceived(line), !line.hasPrefix("ok") { return }
         if collectingFiles != nil {
-            if var f = SDFile(listLine: line), !f.isSystemFile {
+            if var f = SDFile(listLine: line) {
                 if f.date == nil { f.date = SDFile.rememberedUploadDate(f.name) }
                 collectingFiles?.append(f)
             }

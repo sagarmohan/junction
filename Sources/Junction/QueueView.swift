@@ -13,6 +13,7 @@ struct QueueView: View {
     /// A file that's only on the printer's card, selected in the list.
     @State private var cardSelection: String?
     @State private var cardConfirm: ControlPanelView.PendingAction?
+    @State private var deleteAll: SDDeleteAllRequest?
     @Environment(\.openWindow) private var openWindow
 
     struct PendingAction: Identifiable {
@@ -85,6 +86,11 @@ struct QueueView: View {
             Button(p.button, role: p.destructive ? .destructive : nil) { p.action() }
             Button("Cancel", role: .cancel) {}
         } message: { p in Text(p.message) }
+        .sheet(item: $deleteAll) { request in
+            SDDeleteAllSheet(request: request) {
+                if let sel = cardSelection, (request.files + request.hidden).contains(where: { $0.id == sel }) { cardSelection = nil }
+            }
+        }
         .alert("Couldn't start", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
             Button("OK") {}
         } message: { Text(errorText ?? "") }
@@ -95,7 +101,7 @@ struct QueueView: View {
     private var list: some View {
         return VStack(spacing: 0) {
             TipCard(.queue).padding(10)
-            if queue.items.isEmpty && printer.cardOnlyFiles.isEmpty {
+            if queue.items.isEmpty && printer.cardOnlyFiles.isEmpty && printer.sdHiddenFiles.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "tray").font(.largeTitle)
                     Text("The queue is empty").font(.headline)
@@ -139,9 +145,10 @@ struct QueueView: View {
                             }
                         }
                     }
-                    if !cardOnly.isEmpty {
+                    let hidden = printer.sdHiddenFiles
+                    if !cardOnly.isEmpty || !hidden.isEmpty {
                         Section {
-                            ForEach(cardOnly) { file in
+                            ForEach(printer.cardListFiles) { file in
                                 CardFileRow(file: file)
                                     .tag(QueueSelection.card(file.id))
                                     .contextMenu {
@@ -152,16 +159,21 @@ struct QueueView: View {
                             }
                         } header: {
                             groupHeader("Only on the card", cardOnly.count) {
-                                Button("Delete all…") { confirmCardDelete(cardOnly) }
+                                Button("Delete all…") { deleteAll = .init(files: cardOnly, hidden: hidden) }
                                     .controlSize(.small)
                                     .disabled(!printer.canManageSDFiles)
+                            }
+                        } footer: {
+                            if !hidden.isEmpty && !printer.showHiddenSDFiles {
+                                Text("\(hidden.count) hidden file\(hidden.count == 1 ? "" : "s") (Mac Trash, ._ files, Spotlight) not shown.")
+                                    .font(.caption).foregroundStyle(.secondary)
                             }
                         }
                     }
                 }
                 .onDeleteCommand {
                     if let id = queue.selection { queue.remove(id) }
-                    else if let name = cardSelection, let f = printer.cardOnlyFiles.first(where: { $0.id == name }) { confirmCardDelete([f]) }
+                    else if let name = cardSelection, let f = printer.cardListFiles.first(where: { $0.id == name }) { confirmCardDelete([f]) }
                 }
             }
             if let err = queue.lastError {
@@ -231,7 +243,7 @@ struct QueueView: View {
                 }
                 .padding(20)
             }
-        } else if let name = cardSelection, let file = printer.sdFiles.first(where: { $0.id == name }) {
+        } else if let name = cardSelection, let file = (printer.sdFiles + printer.sdHiddenFiles).first(where: { $0.id == name }) {
             cardDetail(file)
         } else {
             Text("Select a print")
@@ -476,6 +488,7 @@ struct QueueView: View {
                 .toggleStyle(.switch)
                 .controlSize(.small)
             Spacer()
+            SDHiddenFilesToggle().controlSize(.small)
             Button { printer.listSDFiles() } label: { Label("Check card", systemImage: "arrow.clockwise") }
                 .controlSize(.small)
                 .disabled(!printer.canControl || printer.hostJob?.isActive == true)
@@ -516,9 +529,10 @@ struct CardFileRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "doc").foregroundStyle(.secondary).frame(width: 18)
+            Image(systemName: file.isSystemFile ? "eye.slash" : "doc").foregroundStyle(.secondary).frame(width: 18)
             VStack(alignment: .leading, spacing: 3) {
                 Text(file.displayName).lineLimit(1).truncationMode(.middle)
+                    .foregroundStyle(file.isSystemFile ? .secondary : .primary)
                 HStack(spacing: 8) {
                     if let size = file.size { Text(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)) }
                     if let date = file.date { Text(date.formatted(date: .abbreviated, time: .omitted)) }
@@ -602,22 +616,38 @@ struct SDDeletionStatus: View {
     var compact = false
 
     var body: some View {
-        HStack(spacing: 8) {
-            if deletion.isRunning {
-                ProgressView(value: Double(deletion.index), total: Double(max(deletion.files.count, 1)))
-                    .progressViewStyle(.circular).controlSize(.small)
-            } else {
-                Image(systemName: deletion.failed || deletion.unchecked ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                    .foregroundStyle(deletion.failed || deletion.unchecked ? Color.orange : Color.green)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                if deletion.isRunning {
+                    ProgressView(value: deletion.fractionDone)
+                        .progressViewStyle(.circular).controlSize(.small)
+                } else {
+                    Image(systemName: deletion.failed ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                        .foregroundStyle(deletion.failed ? Color.orange : Color.green)
+                }
+                Text(deletion.summary)
+                    .font(compact ? .caption : .callout)
+                    .lineLimit(compact ? 4 : 3)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if !deletion.isRunning {
+                    Button("OK") { printer.sdDeletion = nil }
+                        .buttonStyle(.link).font(.caption)
+                }
             }
-            Text(deletion.summary)
-                .font(compact ? .caption : .callout)
-                .lineLimit(compact ? 3 : 2)
+            let details = deletion.details
+            if !details.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(Array(details.prefix(6).enumerated()), id: \.offset) { _, line in
+                        Text("• " + line).lineLimit(2)
+                    }
+                    if details.count > 6 {
+                        Text("and \(details.count - 6) more (all listed in the Console)")
+                    }
+                }
+                .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            if !deletion.isRunning {
-                Button("OK") { printer.sdDeletion = nil }
-                    .buttonStyle(.link).font(.caption)
+                .textSelection(.enabled)
             }
         }
     }
