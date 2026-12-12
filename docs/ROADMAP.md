@@ -42,88 +42,73 @@ release notes. Several of these ideas came from a wish list my son and I wrote.
 
 ## App Store readiness
 
-What has to happen before Junction can go to other people, first as a signed download
-and then on the Mac App Store. **Blocker** means the store (or macOS) won't accept the
-app without it. **Nice to have** means it would make the release better but won't stop it.
+What's left before Junction goes to other people: first as a signed download, then on
+the Mac App Store. **Blocker** means Apple (or macOS) won't accept the app without it.
+**Nice to have** would make the release better but won't stop it.
 
-### Step 1: a signed, notarised download (comes first)
+### Step 1: a signed, notarised download
 
-Same Apple developer membership as the App Store, but no App Sandbox, so every feature
-keeps working. Ship this first and run it alongside the store version later.
+No App Sandbox here, so every feature keeps working. It ships first and stays alongside
+the store version.
 
-- **Blocker: join the Apple Developer Program** (yearly fee) and pick the name buyers
-  will see as the seller. An individual account shows a personal name; a company account
-  needs a D-U-N-S number.
-- **Blocker: Developer ID signing with the hardened runtime** for the app and its
-  `junction-mcp` helper, signed inside-out, replacing today's ad-hoc signature.
-- **Blocker: notarise and staple** every .dmg, so the first launch no longer needs
-  "Open Anyway".
-- **Blocker: signing in CI.** Keep the certificate and a notary API key as encrypted
-  GitHub secrets, import them into a throwaway keychain in the Release workflow, then
-  sign, notarise, staple and publish.
-- **Blocker: work with anyone's Ender 3 V2.** Remove the one-printer assumptions:
-  no fixed serial port, a printer profile (bed size, firmware) instead of built-in
-  values, neutral wording in the Claude tools ("your printer"), and a bundle ID that
-  isn't tied to a person.
-- **Nice to have: update check** for the download version, pointing at the latest
-  release. The store version must update through the store only.
-- **Nice to have: a licence for Junction itself** and a public support page.
+- **Blocker: certificates and keys.** A Developer ID Application certificate and an App
+  Store Connect API key, stored as encrypted GitHub secrets.
+- **Blocker: sign with the hardened runtime.** Sign `junction-mcp` first, then the app,
+  with the hardened runtime and a timestamp, in place of today's ad-hoc signature.
+- **Blocker: notarise and staple** each .dmg in the Release workflow, so the first launch
+  no longer needs "Open Anyway". Then drop the "Open Anyway" steps from the README and
+  User Guide.
+- **Blocker: a permanent bundle ID.** Pick it before the first public build: it can't
+  change once the app is in the store, and changing it later would lose people's settings.
+- **Blocker: work with anyone's Ender 3 V2.** No fixed serial port name, a printer profile
+  (bed size, firmware) in place of built-in values, and no personal names in the app.
+- **Nice to have: update check** for the download version, pointing at the latest release.
+- **Nice to have: a licence for Junction** and a public support page.
 
 ### Step 2: the Mac App Store
 
-- **Blocker: App Sandbox.** Every store app is sandboxed, including bundled helpers.
-  USB printing needs the serial-device entitlement (`com.apple.security.device.serial`),
-  which Apple's developer support has said is fine for store apps. Marketplace and slicer
-  setup need outgoing network access. Test a real print end to end under the sandbox.
-- **Blocker: remembered folders.** The watch folder and the done folder must be saved as
-  security-scoped bookmarks and reopened on launch, or the app loses access after a
-  restart. Same for any SD card in a Mac card reader.
+- **Blocker: App Sandbox.** Every store app and its helpers are sandboxed. USB printing
+  needs the serial-device entitlement (`com.apple.security.device.serial`), which Apple's
+  developer support says is fine for store apps. Network access is needed for slicer
+  links and the Marketplace. Test a real print end to end under the sandbox.
+- **Blocker: folders the user picks.** The sliced files folder and the done folder must be
+  kept as security-scoped bookmarks when they're outside Junction's own folder, or access
+  is lost after a restart. An SD card in a Mac card reader needs a one-time "allow" for
+  the card before Junction can copy to it and eject it.
 - **Blocker: no slicer installer.** Store apps may not download or install other apps
   (guideline 2.4.5). The store version links to the PrusaSlicer and OrcaSlicer download
-  pages instead, and only finds a slicer the user installed themselves.
-- **Blocker: decide how slicing works in the sandbox.** A sandboxed app can run a slicer
-  from /Applications, but the slicer inherits the sandbox and App Review may treat running
-  another app as against guideline 2.5.2. Options, in order: (a) try it, with a clear
-  fallback; (b) "Open in PrusaSlicer" and pick up the exported G-code from the watch
-  folder; (c) keep built-in slicing for the download version only. The slicers' AGPL
-  licence is fine while they stay separate programs, but rules out building one into a
-  store app.
+  pages and finds a slicer the user installed themselves.
+- **Blocker: slicing in the sandbox.** A sandboxed app can run a slicer from
+  /Applications, but the slicer inherits the sandbox and App Review may treat it as
+  running another app (guideline 2.5.2). Plan: try it, and if review objects, fall back to
+  "Open in PrusaSlicer" and pick up the exported G-code from the sliced files folder.
+  The slicers' AGPL licence is fine while they stay separate programs.
 - **Blocker: Connect to Claude without touching Claude's files.** A sandboxed app can't
-  edit Claude's settings files or run the `claude` command. Ship a Claude desktop
-  extension (.mcpb) the user opens with one click, and a copy-and-paste command for
-  Claude Code.
-- **Blocker: share the queue with `junction-mcp`.** When Claude starts the helper it runs
-  in its own sandbox and can't see the app's private folder. Move the queue into a shared
-  App Group folder. The helper can also only read files the sandbox allows, so Claude
-  should send G-code contents (or use the Downloads folder), not any path on the Mac.
-  Whether App Review accepts a helper started by another app is unclear: ask Apple
-  through a "Meet with Apple" session or a review note before building it.
-- **Blocker: Marketplace permission.** Guideline 5.2.2 says an app that shows a
-  third-party service's content must be allowed to by that service's terms, with proof
-  on request. Get written permission from MakerWorld and Printables, or leave the
-  Marketplace out of the store version. Don't use their logos without permission.
-- **Blocker: privacy.** A privacy policy at a public web address, linked from the app
-  and the store listing (no data leaves the Mac except the sites the user opens). A
-  privacy manifest (`PrivacyInfo.xcprivacy`) declaring the "required reason" APIs Junction
-  uses, such as UserDefaults and file dates. App Privacy answers in App Store Connect
-  ("Data not collected" if that stays true).
-- **Blocker: store packaging.** An App Store provisioning profile, Mac App Distribution
-  and Installer certificates, a signed .pkg uploaded with Apple's tools,
-  `LSApplicationCategoryType` (Utilities or Productivity), the export-compliance flag
-  (standard HTTPS only), and a build number that always goes up.
-- **Blocker: a way for App Review to test without a printer.** Reviewers won't have an
-  Ender 3 V2. Explain Simulate in the review notes and include a short video of a real
-  print.
-- **Blocker: the store listing.** Screenshots, description, keywords, support and
-  privacy URLs, age rating, and names of other companies' products used only to say what
-  Junction works with ("for the Creality Ender 3 V2"), never as if Junction were theirs.
-- **Nice to have: move existing data** from the old Application Support folder into the
-  sandbox on first launch.
-- **Nice to have: price.** Free, or a one-time price. Apple takes 15% under the Small
-  Business Program. No accounts, license keys or in-app purchases are needed.
-- **Nice to have: a printer safety note** at first connect: Junction heats and moves a
-  real machine, so stay nearby. Universal (Apple silicon and Intel) builds, and
-  translations.
+  edit Claude's settings or run the `claude` command. Ship a Claude desktop extension
+  (.mcpb) the user opens with one click, plus a copy-and-paste command for Claude Code.
+- **Blocker: share the queue with `junction-mcp`.** When Claude starts the helper, it runs
+  in its own sandbox. Move the queue into a shared App Group folder (Claude already sends
+  G-code as text, so the helper doesn't need to read files elsewhere). Ask Apple first
+  whether a helper started by another app is acceptable.
+- **Blocker: leave the Marketplace out of the store version** until MakerWorld and
+  Printables give written permission (guideline 5.2.2). It's already an optional Beta,
+  off by default, so the store build just compiles it out.
+- **Blocker: privacy.** A privacy policy at a public web address, linked from the app and
+  the store listing. A privacy manifest (`PrivacyInfo.xcprivacy`) for the "required reason"
+  APIs Junction uses (UserDefaults, file dates). App Privacy answers: "Data not collected".
+- **Blocker: store packaging.** App Store provisioning profile, Mac App Distribution and
+  Mac Installer Distribution certificates, a signed .pkg uploaded from CI,
+  `LSApplicationCategoryType`, the export-compliance flag (standard HTTPS only), and a
+  build number that always goes up.
+- **Blocker: testing without a printer.** Reviewers won't have an Ender 3 V2. Review notes
+  explain Simulate, with the tour video and a short clip of a real print.
+- **Blocker: the store listing.** A name that isn't taken in the store, screenshots,
+  description, keywords, support and privacy links, and an age rating. Other companies'
+  product names only say what Junction works with ("for the Creality Ender 3 V2").
+- **Nice to have: price.** Free, or a one-time price (Apple takes 15% under the Small
+  Business Program). No accounts, licence keys or in-app purchases.
+- **Nice to have: a safety note** at first connect (Junction heats and moves a real
+  machine, so stay nearby), Universal builds for Intel Macs, and translations.
 
 ## Needs new hardware
 
