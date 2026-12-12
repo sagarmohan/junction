@@ -70,6 +70,7 @@ If no line arrives for 20 s, the auto-report commands are sent again.
 | Live tuning | `M220 S`, `M221 S`, `M290 Z` | No |
 | SD printing | `M20 L`, `M21`, `M23`+`M24` (confirm), `M25`, `M24`, `M524` (confirm) | Start and mount: yes |
 | Leveling | `G28`+`G29`+`M420 S1` (confirm), `M420 V`, `M500` (confirm), `M115`, `M503` | Level and save: yes |
+| BLTouch | `M503` (read offset), `M851 Z` (±0.05/0.1, clamped −6…+2), `M500` (confirm), `M280 P0 S120/S10/S90/S160` (self-test confirms) | Yes |
 | Custom | anything; non-read-only commands need confirmation | No |
 
 A job is active when the printer is SD printing, or a paused job hasn't finished.
@@ -241,7 +242,13 @@ time and the 3D view still work.
   received (last 1,000 lines), with a `>` prompt. Read-only commands send straight away;
   others confirm. Status polling is hidden by default; Auto-scroll, Copy and Clear.
 - **Report sheets:** Firmware info (M115), settings (M503) and bed mesh (M420 V) replies
-  are collected until "ok" (5 s timeout) and shown in a sheet with Copy.
+  are collected until "ok" (5 s timeout) and shown in a sheet with Copy. The mesh sheet
+  also draws the bilinear grid as a colour map (`BLTouch.swift`, `BedMesh`).
+- **BLTouch card** (`BLTouch.swift`): the probe Z offset comes from the `M851` line of
+  `M503`, sent when the Control window opens (not during an upload, stream or SD delete).
+  Leveling on/off comes from `M420 S` / "Bed Leveling ON". "Settings Stored" clears the
+  Not saved flag. `M280` only moves the pin; `M401`/`M402` are avoided because they can
+  raise Z.
 - **Print Queue** (sidebar section and window: Printer → Print Queue…, ⌘J, toolbar, menu
   bar): one ordered list, kept in step with the printer's SD card, in three groups.
   An item is *on the card* when it has an `sdName` (set by a Junction upload) and the

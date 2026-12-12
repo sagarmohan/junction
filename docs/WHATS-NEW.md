@@ -4,6 +4,14 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 90
+
+- **BLTouch controls.** Printer Control has a new BLTouch card. It shows the probe's Z
+  offset, lets you nudge it in 0.05 or 0.1 mm steps and save it to the printer, and has
+  buttons to self-test, drop and lift the pin, and clear a red alarm.
+- **See your bed's shape.** Show mesh now draws the bed as a colour map, blue where it's
+  low and red where it's high, with the spread in millimetres.
+
 ## Build 89
 
 - **The power-off warning now works when you preheat.** With the printer switched off,
