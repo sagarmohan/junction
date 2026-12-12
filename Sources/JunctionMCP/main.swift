@@ -1,4 +1,5 @@
 import Foundation
+import Security
 
 // junction-mcp: a tiny MCP server that lets Claude (Claude Desktop, Claude Code) add
 // G-code files to Junction's print queue.
@@ -18,8 +19,21 @@ let serverVersion = "0.4.0"
 let maxFileBytes = 500 * 1024 * 1024
 let gcodeExtensions: Set<String> = ["gcode", "gco", "g"]
 
-let queueDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-    .appendingPathComponent("Junction/Queue", isDirectory: true)
+/// The App Group folder shared with Junction when this helper is signed with an App Group
+/// entitlement (the App Store build, where Claude starts it in its own sandbox).
+let sharedFolder: URL? = {
+    guard let task = SecTaskCreateFromSelf(nil),
+          let value = SecTaskCopyValueForEntitlement(task, "com.apple.security.application-groups" as CFString, nil),
+          let group = (value as? [String])?.first else { return nil }
+    return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
+}()
+/// True when running in the App Sandbox (App Store build): files outside the shared folder
+/// can't be read, so Claude must send G-code as text.
+let isSandboxed = ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil
+
+let queueDir = sharedFolder?.appendingPathComponent("Queue", isDirectory: true)
+    ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("Junction/Queue", isDirectory: true)
 let inboxDir = queueDir.appendingPathComponent("Inbox", isDirectory: true)
 let queueFile = queueDir.appendingPathComponent("queue.json")
 
@@ -58,13 +72,13 @@ let tools: [[String: Any]] = [
         "title": "Add G-code to Junction's print queue",
         "description": """
             Adds sliced G-code to the print queue in Junction, the Mac app that runs the \
-            user's Creality Ender 3 V2 (Marlin, 220 x 220 mm bed). \
+            user's Creality Ender 3 V2 3D Printer (Marlin, 220 x 220 mm bed). \
             If you generated or wrote the G-code yourself, pass it as `gcode` (the full text) \
             and do NOT save it to a file first: Junction stores it in its own queue folder, \
             so no copies are left in the user's folders. Use `path` only for a .gcode file \
             that already exists on this Mac (for example one the user sliced); Junction \
             copies it and leaves the original alone. \
-            The G-code must already be sliced for the Ender 3 V2. This only queues it: the \
+            The G-code must already be sliced for the Ender 3 V2 3D Printer. This only queues it: the \
             user reviews it in Junction's Print Queue (with a 3D preview) and starts the \
             print. Junction must be running to pick it up; if it isn't, the file waits \
             until it opens.
@@ -134,6 +148,9 @@ func addToQueue(_ args: [String: Any]) throws -> String {
         let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
         guard gcodeExtensions.contains(url.pathExtension.lowercased()) else {
             throw ToolError(message: "\(url.lastPathComponent) isn't a .gcode, .gco or .g file.")
+        }
+        if isSandboxed && !FileManager.default.isReadableFile(atPath: url.path) {
+            throw ToolError(message: "Junction can't read files from other folders. Send the G-code text as `gcode` instead.")
         }
         let values = try? url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
         guard values?.isRegularFile == true, let size = values?.fileSize else {
@@ -256,7 +273,7 @@ func handle(_ message: [String: Any]) {
             "protocolVersion": requested,
             "capabilities": ["tools": ["listChanged": false]],
             "serverInfo": ["name": serverName, "title": "Junction", "version": serverVersion],
-            "instructions": "Use add_to_queue to send sliced G-code for the user's Ender 3 V2 to Junction's print queue. Send G-code you made as the `gcode` text rather than saving a file first. Junction never starts a print on its own; the user presses Print.",
+            "instructions": "Use add_to_queue to send sliced G-code for the user's Ender 3 V2 3D Printer to Junction's print queue. Send G-code you made as the `gcode` text rather than saving a file first. Junction never starts a print on its own; the user presses Print.",
         ])
     case "ping":
         respond(id, result: [:])

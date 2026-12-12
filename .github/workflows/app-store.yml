@@ -1,0 +1,56 @@
+name: App Store build
+
+# Builds the sandboxed Mac App Store version as a signed .pkg. With "upload", also sends
+# it to App Store Connect. Runs on "Run workflow", or on a push whose commit message
+# contains [store] (build and sign only, no upload).
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Marketing version for this build"
+        default: "1.0.0"
+      upload:
+        description: "Upload to App Store Connect"
+        type: boolean
+        default: false
+  push:
+    branches: [main, 'claude/**']
+
+jobs:
+  store-pkg:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[store]')
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history: the build number is the commit count
+
+      - name: Build, sign and package
+        env:
+          VERSION: ${{ inputs.version || '1.0.0' }}
+          APPLE_CERTS_P12: ${{ secrets.APPLE_CERTS_P12 }}
+          APPLE_CERTS_P12_PASSWORD: ${{ secrets.APPLE_CERTS_P12_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          MAS_PROVISION_PROFILE: ${{ secrets.MAS_PROVISION_PROFILE }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [[ "${{ inputs.upload }}" == "true" ]]; then
+            ./scripts/make-store-pkg.sh --upload
+          else
+            ./scripts/make-store-pkg.sh
+          fi
+
+      - name: Keep the .pkg
+        uses: actions/upload-artifact@v4
+        with:
+          name: Junction-app-store-pkg
+          path: build/Junction-*.pkg
+          retention-days: 14
+
+      - name: Remove the signing keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/junction-signing.keychain-db" 2>/dev/null || true

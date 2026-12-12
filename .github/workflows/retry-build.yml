@@ -1,0 +1,42 @@
+name: Retry Build
+
+# GitHub sometimes can't find a free macOS arm64 runner and cancels the Build job with
+# "The job was not acquired by Runner ...". That isn't a code failure, so re-run it,
+# up to two more attempts. Real build failures are left alone.
+# Note: workflow_run workflows only run from the default branch (main).
+
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    if: >-
+      github.event.workflow_run.conclusion != 'success' &&
+      github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-run if no runner picked up the job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          found=no
+          for job in $(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --jq '.jobs[] | select(.conclusion != "success") | .id'); do
+            if gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' | grep -q "not acquired by Runner"; then
+              found=yes
+            fi
+          done
+          if [ "$found" = yes ]; then
+            echo "No runner was available; waiting a minute, then re-running."
+            sleep 60
+            gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+          else
+            echo "Not a runner-capacity cancellation; leaving it."
+          fi

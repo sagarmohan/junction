@@ -16,6 +16,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         _ = SliceSession.shared
     }
 
+    /// A USB print or an upload to the card lives in Junction: quitting ends it. Ask first.
+    /// (SD card prints keep going on the printer, so they don't need asking.)
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let job = PrinterModel.shared.hostJob, job.isActive else { return .terminateNow }
+        let streaming = job.mode == .stream
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = streaming ? "Quit and stop the USB print?" : "Quit and cancel the upload?"
+        alert.informativeText = streaming
+            ? "This print is being sent from Junction over USB, so it stops if Junction quits. Prints uploaded to the printer's SD card keep going without Junction."
+            : "The file is still being copied to the printer's SD card. Quitting leaves a partial file on the card."
+        alert.addButton(withTitle: "Keep Printing")
+        alert.addButton(withTitle: streaming ? "Stop Print and Quit" : "Cancel Upload and Quit")
+        alert.buttons.first?.keyEquivalent = "\r"
+        guard alert.runModal() == .alertSecondButtonReturn else { return .terminateCancel }
+        // Stop it the same way the Stop button does (heaters off, lift clear) or delete the
+        // partial upload, then give the serial queue a moment to send that before quitting.
+        PrinterModel.shared.cancelQueueJob()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
+
     // Keep watching the print from the menu bar after the window is closed.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
@@ -25,7 +49,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @main
 struct JunctionApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var printer = PrinterModel.shared
+    @State private var printer: PrinterModel
+
+    init() {
+        // Before PrinterModel or anything else reads saved settings.
+        SettingsMigration.run()
+        _printer = State(initialValue: PrinterModel.shared)
+    }
 
     var body: some Scene {
         Window("Junction", id: "main") {
@@ -37,9 +67,13 @@ struct JunctionApp: App {
         .windowToolbarStyle(.unified)
         .commands {
             CommandGroup(replacing: .help) {
+                GettingStartedMenuButton()
                 GuideMenuButton()
+                SamplePrintMenuButton()
                 VideoMenuButton()
                 WhatsNewMenuButton()
+                Divider()
+                FeedbackMenuButton()
             }
             CommandGroup(replacing: .appInfo) {
                 AboutMenuButton()
@@ -99,10 +133,10 @@ struct JunctionApp: App {
         }
         .windowResizability(.contentMinSize)
 
-        Window("Junction Tour", id: "video") {
-            VideoView()
+        Window("Send Feedback", id: "feedback") {
+            FeedbackView()
         }
-        .windowResizability(.contentMinSize)
+        .windowResizability(.contentSize)
 
         Window("About Junction", id: "about") {
             AboutView()

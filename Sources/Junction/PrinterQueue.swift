@@ -50,7 +50,7 @@ enum QueuePrintMethod: String, CaseIterable, Identifiable {
     }
 }
 
-/// Printing from the queue. Every command here is sent only after Sagar presses a button
+/// Printing from the queue. Every command here is sent only after the user presses a button
 /// and confirms; Claude can add files to the queue but can't start anything.
 extension PrinterModel {
     /// The printer is connected, idle and not busy with an upload.
@@ -111,6 +111,7 @@ extension PrinterModel {
                 guard now.timeIntervalSince(lastUpdate) > 0.5 else { return }
                 lastUpdate = now
                 self?.updateSD(byte: prepared.sourceEnds[index], total: prepared.sourceBytes)
+                self?.checkpointStream(now: now)
             }
             updateSD(byte: 0, total: prepared.sourceBytes)
         }
@@ -355,6 +356,9 @@ extension PrintQueue {
     /// Copies an item's file onto a card mounted on the Mac. The file is unchanged, so when
     /// the card goes in the printer Junction recognises the print by its size.
     func copy(_ item: QueueItem, toCard volume: URL, eject: Bool) throws -> URL {
+        // App Store build: the sandbox needs the user's OK for this card (asked once).
+        let access = try CardAccess.open(volume)
+        defer { access?.stopAccessingSecurityScopedResource() }
         let safe: [Character] = item.name.unicodeScalars.map { scalar in
             scalar.isASCII && (CharacterSet.alphanumerics.contains(scalar) || scalar == "-") ? Character(scalar) : "_"
         }

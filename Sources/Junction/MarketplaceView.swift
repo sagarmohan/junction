@@ -135,7 +135,7 @@ struct MarketplaceView: View {
     private func toolbar(_ browser: MarketplaceBrowser) -> some ToolbarContent {
         ToolbarItem(placement: .navigation) {
             BetaBadge()
-                .help("The Model Marketplace is a Beta feature. Turn it off in Settings › Model Marketplace.")
+                .help("The Model Marketplace is a Beta feature. Turn it off in Settings › Marketplace.")
         }
         ToolbarItemGroup(placement: .navigation) {
             Button { browser.goBack() } label: { Image(systemName: "chevron.left") }
@@ -378,7 +378,7 @@ struct MarketplaceMenuButton: View {
     @AppStorage(Marketplace.enabledKey) private var enabled = false
 
     var body: some View {
-        if enabled {
+        if enabled && Marketplace.isAvailable {
             Button("Model Marketplace (Beta)…") {
                 openWindow(id: "marketplace")
                 NSApp.activate(ignoringOtherApps: true)

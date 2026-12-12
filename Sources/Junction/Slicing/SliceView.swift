@@ -15,6 +15,7 @@ struct SliceView: View {
     @State private var presetName = ""
     @State private var showLog = false
     @AppStorage("filamentColor") private var filamentHex = PrintViewColors.defaultFilamentHex
+    @Environment(\.openSettings) private var openSettings
 
     private var filamentRGB: RGB { ColorMath.rgb(hex: filamentHex) ?? (0, 0.68, 0.26) }
     private var filamentNSColor: NSColor {
@@ -33,7 +34,7 @@ struct SliceView: View {
         }
         .toolbar { toolbar }
         .navigationTitle("Slice")
-        .navigationSubtitle(session.models.isEmpty ? "Ender 3 V2" : "\(session.jobName) · Ender 3 V2")
+        .navigationSubtitle(session.models.isEmpty ? "Ender 3 V2 3D Printer" : "\(session.jobName) · Ender 3 V2 3D Printer")
         .fileImporter(isPresented: $showImporter, allowedContentTypes: Self.modelTypes, allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { urls.forEach { session.open($0) } }
         }
@@ -117,6 +118,12 @@ struct SliceView: View {
             if session.models.isEmpty, !showLayers { emptyState }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { modelBar }
+    }
+
+    /// Opens Settings on its Slicer tab.
+    private func openSlicerSettings() {
+        SettingsTab.slicer.select()
+        openSettings()
     }
 
     private func loadLayers(_ file: GCodeFile) {
@@ -308,11 +315,11 @@ struct SliceView: View {
             HStack(spacing: 4) {
                 if integration.isReady {
                     Text("Engine: \(integration.label) ·")
-                    SettingsLink { Text("change in Settings") }.buttonStyle(.link)
+                    Button("change in Settings") { openSlicerSettings() }.buttonStyle(.link)
                 } else {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                     Text("No slicer set up yet.")
-                    SettingsLink { Text("Set one up in Settings") }.buttonStyle(.link)
+                    Button("Set one up in Settings") { openSlicerSettings() }.buttonStyle(.link)
                 }
             }
             .font(.caption)

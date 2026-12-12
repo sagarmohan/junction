@@ -13,6 +13,14 @@ ln -s /Applications "$STAGE/Applications"
 
 DMG="build/Junction-${VERSION}.dmg"
 rm -f "$DMG"
-hdiutil create -volname "Junction ${VERSION}" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+# hdiutil sometimes fails with "Resource busy" on CI runners; try a few times.
+for attempt in 1 2 3 4 5; do
+  if hdiutil create -volname "Junction ${VERSION}" -srcfolder "$STAGE" -ov -format UDZO "$DMG"; then
+    break
+  fi
+  [[ $attempt -eq 5 ]] && { echo "hdiutil failed 5 times" >&2; exit 1; }
+  echo "hdiutil failed (attempt $attempt); retrying in 10 s"
+  sleep 10
+done
 rm -rf "$STAGE"
 echo "Built: $(pwd)/$DMG"

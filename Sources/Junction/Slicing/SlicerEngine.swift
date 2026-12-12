@@ -19,8 +19,8 @@ enum SlicerKind: String, Codable, CaseIterable, Identifiable {
 
     var blurb: String {
         switch self {
-        case .prusa: return "Uses your tuned Ender 3 V2 profile and adds the time hints Junction uses for progress."
-        case .orca: return "Feels like Bambu Studio, with good tree supports. Junction's settings are mapped onto its Ender 3 V2 profile."
+        case .prusa: return "Uses your tuned Ender 3 V2 3D Printer profile and adds the time hints Junction uses for progress."
+        case .orca: return "Feels like Bambu Studio, with good tree supports. Junction's settings are mapped onto its Ender 3 V2 3D Printer profile."
         }
     }
 
@@ -43,6 +43,15 @@ enum SlicerKind: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .prusa: return "prusa3d/PrusaSlicer"
         case .orca: return "SoftFever/OrcaSlicer"
+        }
+    }
+
+    /// The slicer's own download page. The App Store build sends people here instead of
+    /// installing the slicer itself (App Store rule 2.4.5).
+    var downloadPage: URL {
+        switch self {
+        case .prusa: return URL(string: "https://www.prusa3d.com/page/prusaslicer_424/")!
+        case .orca: return URL(string: "https://github.com/SoftFever/OrcaSlicer/releases/latest")!
         }
     }
 

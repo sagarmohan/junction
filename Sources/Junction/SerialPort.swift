@@ -65,6 +65,9 @@ final class SerialPort {
         cfsetospeed(&t, speed_t(baud))
         t.c_cflag |= tcflag_t(CLOCAL | CREAD)
         t.c_cflag &= ~tcflag_t(CCTS_OFLOW | CRTS_IFLOW)
+        // Don't drop DTR/RTS when the port closes, including when Junction quits or crashes.
+        // Some printer boards reset on that edge, which would kill an SD print.
+        t.c_cflag &= ~tcflag_t(HUPCL)
         guard tcsetattr(handle, TCSANOW, &t) == 0 else {
             let msg = String(cString: strerror(errno))
             Darwin.close(handle)

@@ -1,0 +1,43 @@
+name: Signed build
+
+# Builds a Developer ID signed, notarised and stapled .dmg and keeps it as a workflow
+# artifact (no GitHub Release). Runs on "Run workflow", or on a push whose commit message
+# contains [notarize].
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+
+jobs:
+  signed-dmg:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[notarize]')
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history: the build number is the commit count
+
+      - name: Build app
+        run: ./make-app.sh --no-install
+
+      - name: Sign, notarise and staple
+        env:
+          APPLE_CERTS_P12: ${{ secrets.APPLE_CERTS_P12 }}
+          APPLE_CERTS_P12_PASSWORD: ${{ secrets.APPLE_CERTS_P12_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: ./scripts/sign-and-notarize.sh
+
+      - name: Keep the .dmg
+        uses: actions/upload-artifact@v4
+        with:
+          name: Junction-signed-dmg
+          path: build/Junction-*.dmg
+          retention-days: 14
+
+      - name: Remove the signing keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/junction-signing.keychain-db" 2>/dev/null || true
