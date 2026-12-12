@@ -90,9 +90,11 @@ the store version.
   in its own sandbox. Move the queue into a shared App Group folder (Claude already sends
   G-code as text, so the helper doesn't need to read files elsewhere). Ask Apple first
   whether a helper started by another app is acceptable.
-- **Blocker: leave the Marketplace out of the store version** until MakerWorld and
-  Printables give written permission (guideline 5.2.2). It's already an optional Beta,
-  off by default, so the store build just compiles it out.
+- **Blocker: leave the embedded Marketplace out of the store version** until MakerWorld
+  and Printables give written permission (guideline 5.2.2). It's already an optional
+  Beta, off by default, so the store build compiles it out. Plain links that open the
+  sites in the user's own browser are fine, and downloaded files can still be dragged
+  into Slice or the queue.
 - **Blocker: privacy.** A privacy policy at a public web address, linked from the app and
   the store listing. A privacy manifest (`PrivacyInfo.xcprivacy`) for the "required reason"
   APIs Junction uses (UserDefaults, file dates). App Privacy answers: "Data not collected".
@@ -103,10 +105,9 @@ the store version.
 - **Blocker: testing without a printer.** Reviewers won't have an Ender 3 V2. Review notes
   explain Simulate, with the tour video and a short clip of a real print.
 - **Blocker: the store listing.** A name that isn't taken in the store, screenshots,
-  description, keywords, support and privacy links, and an age rating. Other companies'
+  description, keywords, support and privacy links, an age rating, and a price of Free
+  (no accounts, licence keys or in-app purchases). Other companies'
   product names only say what Junction works with ("for the Creality Ender 3 V2").
-- **Nice to have: price.** Free, or a one-time price (Apple takes 15% under the Small
-  Business Program). No accounts, licence keys or in-app purchases.
 - **Nice to have: a safety note** at first connect (Junction heats and moves a real
   machine, so stay nearby), Universal builds for Intel Macs, and translations.
 
