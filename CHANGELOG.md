@@ -9,6 +9,10 @@ the release workflow copies that section into the GitHub Release notes.
 - **The Junction tour video.** A narrated walk-through of Junction (about ten minutes)
   is built into the app. Watch it from Help › Watch the Junction Tour, the Watch the tour
   button in About, or the Junction Guide (⌘?).
+- **Delete hidden files from the SD card.** Delete all asks "Delete 12 files?" with a
+  checkbox, **Also delete 35 hidden files (Mac Trash, ._ files, Spotlight)**, off unless
+  you tick it. **Show hidden files** lists them, dimmed. The printer can't delete folders,
+  so empty hidden folders such as `.Trashes` may stay on the card; they take no space.
 
 ### Changed
 - **Reordering the Print Queue is easier to find.** Rows show a ≡ drag handle. Right-click
@@ -16,10 +20,16 @@ the release workflow copies that section into the GitHub Release notes.
   shows the selected file's place in its group with Move Up / Move Down buttons (⌥⌘↑ / ⌥⌘↓).
 
 ### Fixed
-- **Deleting files from the SD card shows progress and checks the result.** Delete all
-  sent every delete at once with no feedback, and some could be lost. Junction now deletes
-  one file at a time, waiting for the printer's answer, shows "Deleting 3 of 12…", then
-  reads the card again and says whether everything went or which files are still there.
+- **Delete all on the SD card now deletes everything.** Junction deletes one file at a
+  time and waits for the printer to finish each one, up to 30 seconds (a full card can
+  take several seconds per file), instead of moving on after 6 seconds. Its background
+  status checks pause while it deletes, so a reply to one can't be mistaken for the
+  delete's. Files that fail are tried once more. Progress shows as "Deleting 12 of 47…",
+  and the report at the end says how many were deleted, which failed and why (in the
+  printer's words), and anything still on the card.
+- **Hidden files on the card stay hidden.** Mac Trash files on some cards (for example in
+  a folder the printer calls TRASHE~7 rather than TRASHE~1) showed up in the list as if
+  they were prints.
 - **The print view now follows prints Junction put on the SD card.** It needed the card's
   copy to be exactly the size Junction worked out, and when it wasn't, the model sat
   still while the print ran. A size within 2% now counts as the same file, and positions

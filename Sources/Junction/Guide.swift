@@ -118,7 +118,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
             return [
                 .text("There's no separate SD card list any more: the Print Queue shows the card. Queued files on the card are under Ready on the card; anything else on the card is under Only on the card. System files that a Mac or PC leaves on the card are hidden."),
                 .step("Print", "Right-click a file and choose Print, or select it and press Print in the Now printing card."),
-                .step("Delete", "Right-click a file under Only on the card and choose Delete, or use Delete all. ⌘-click or ⇧-click to pick several first. Junction always asks, and nothing can be deleted while a print or upload is running."),
+                .step("Delete", "Right-click a file under Only on the card and choose Delete, or use Delete all. ⌘-click or ⇧-click to pick several first. Junction always asks, and nothing can be deleted while a print or upload is running. Delete all can also remove hidden files the Mac left on the card (tick the box)."),
                 .text("Dates show when a file was put on the card, where Junction knows it: files it uploaded, or every file if the printer's firmware reports dates."),
                 .step("Tidy up", "When a print that Junction started or uploaded finishes, Junction deletes that file from the card. Stopped or failed prints are kept, and prints started from the printer's own screen are never deleted. Turn this off in Settings › Printer."),
             ]

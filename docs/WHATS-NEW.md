@@ -4,6 +4,17 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 84
+
+- **Delete all clears the whole card.** Junction now waits for the printer to finish each
+  delete before sending the next, however long it takes, and tries any that failed once
+  more. You'll see "Deleting 12 of 47…", then a report: how many went, and which failed
+  and why.
+- **Delete the hidden files too.** Files the Mac leaves on the card (Trash, `._` files,
+  Spotlight) stay hidden, but Delete all now has a box, **Also delete 35 hidden files**.
+  Tick **Show hidden files** to see them in the list. The printer can't delete folders,
+  so empty ones like `.Trashes` may stay; they take no space.
+
 ## Build 82
 
 - **Change the order of the Print Queue.** Each file now has a ≡ handle you can drag up or

@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 82._
+_Last updated for version 0.6.0, build 84._
 
 ## Contents
 
@@ -179,8 +179,10 @@ follows it over USB and loads the right file by itself.
 
 ### The SD card in the Print Queue
 
-There's no separate SD card list: the Print Queue shows the card. Hidden system files
-that a Mac or PC leaves on the card aren't shown. When a print that Junction started or
+There's no separate SD card list: the Print Queue shows the card. Hidden files that a
+Mac or PC leaves on the card (the Mac Trash, `._` files, Spotlight and similar) aren't
+shown. Tick **Show hidden files** under Only on the card (or in the Print Queue window's
+top bar) to see them, dimmed with a crossed-out eye. When a print that Junction started or
 uploaded finishes, Junction deletes that file from the card so it doesn't fill up.
 Stopped or failed prints are kept, and files you start from the printer's own screen are
 never deleted. Turn this off in Settings › Printer.
@@ -188,11 +190,20 @@ never deleted. Turn this off in Settings › Printer.
 - **Delete:** under Only on the card, right-click a file and choose **Delete…**, or use
   **Delete all…**. To delete several, ⌘-click or ⇧-click to pick them, then right-click
   one of them. Junction asks before deleting, and deleting can't be undone. You can't
-  delete while a print or upload is running. Junction deletes one file at a time and
-  shows **Deleting 3 of 12…** under the Print Queue in the sidebar and at the top of the
-  Print Queue window. Then it reads the card again and tells you how it went, for example
-  **Deleted all 12 files from the card**, or which files are still there if the printer
-  refused any.
+  delete while a print or upload is running.
+- **Delete all and hidden files:** Delete all asks **Delete 12 files?** with a checkbox,
+  **Also delete 35 hidden files (Mac Trash, ._ files, Spotlight)**. It's off unless you
+  tick it. If the card holds only hidden files, Delete all offers to delete those.
+- **How deleting works:** Junction deletes one file at a time and waits for the printer
+  to finish each one, however long it takes (up to 30 seconds a file; a full card can
+  take several seconds each). It shows **Deleting 12 of 47…** under the Print Queue in
+  the sidebar and at the top of the Print Queue window. Any file that failed is tried
+  once more at the end. Then Junction reads the card again and reports how it went: for
+  example **Deleted all 47 files from the card**, or how many were deleted, which failed
+  and why (with the printer's own message), and any that are still there.
+- **Folders stay behind:** the printer can delete files but not folders. After deleting
+  hidden files, empty folders such as `.Trashes` may remain on the card. They take no
+  space and stay hidden. To remove them, put the card in a Mac and delete them there.
 - **Print:** right-click a file and choose **Print…**.
 
 Each file shows its size and, where it's known, the date it was put on the card. The
