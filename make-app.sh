@@ -26,8 +26,6 @@ cp Resources/AppIcon.icns Resources/MenuBarIconTemplate.png Resources/MenuBarIco
 # Documents shown in the About window
 # Base Ender 3 V2 slicing profile, used by the Slice window
 cp ender3v2_bltouch_dd_pla.ini "$APP/Contents/Resources/"
-# Narrated tour video (About › Watch the tour, Help › Watch the Junction Tour)
-cp docs/junction-professional-voiceover.mp4 "$APP/Contents/Resources/Junction-Tour.mp4"
 cp CHANGELOG.md docs/WHATS-NEW.md docs/USER-GUIDE.md docs/STORY.md docs/ROADMAP.md "$APP/Contents/Resources/"
 
 cat > "$APP/Contents/Info.plist" <<PLIST

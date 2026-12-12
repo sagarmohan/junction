@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 110._
+_Last updated for version 0.6.0, build 111._
 
 ## Contents
 
@@ -61,8 +61,8 @@ updating from an earlier build see What's New instead.
 A narrated video, about ten minutes long, walks through Junction: connecting, watching a
 print, the Print Queue and the ways to print. Open it from **Help › Watch the Junction
 Tour**, the **Watch the tour** button at the top of the About window, or **Watch the tour**
-in the Junction Guide (⌘?). It plays in its own window with the usual play, pause and
-full-screen controls, and it's built into the app, so it works offline.
+in the Junction Guide (⌘?). It opens on YouTube in your web browser, so you need to be
+online to watch it.
 
 ## Before you start
 

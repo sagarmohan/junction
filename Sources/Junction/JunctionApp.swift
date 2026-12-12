@@ -132,11 +132,6 @@ struct JunctionApp: App {
         }
         .windowResizability(.contentMinSize)
 
-        Window("Junction Tour", id: "video") {
-            VideoView()
-        }
-        .windowResizability(.contentMinSize)
-
         Window("Send Feedback", id: "feedback") {
             FeedbackView()
         }

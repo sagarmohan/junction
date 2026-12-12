@@ -7,7 +7,8 @@ the release workflow copies that section into the GitHub Release notes.
 
 ### Fixed
 - **Opening the tour video crashed Junction** (build 90 and later), which also stopped any
-  USB print. The app now links AVKit and plays the video in AppKit's player view.
+  USB print. The tour now lives online (an unlisted YouTube video) and Watch the tour opens
+  it in your browser, so the app no longer plays video itself and is about 25 MB smaller.
 - **Quitting during a USB print or an upload asks first.** Stop Print and Quit stops the
   print the same way the Stop button does (heaters off, nozzle lifted) before quitting.
 - **USB prints cut off by a crash are recorded.** While a USB print runs, Junction saves its
@@ -38,7 +39,7 @@ the release workflow copies that section into the GitHub Release notes.
 - **Bed mesh colour map.** Show mesh draws the `M420 V` grid from above, blue for low and
   red for high, with the lowest, highest and spread.
 - **The Junction tour video.** A narrated walk-through of Junction (about ten minutes)
-  is built into the app. Watch it from Help › Watch the Junction Tour, the Watch the tour
+  opens in your browser (it's an unlisted YouTube video). Watch it from Help › Watch the Junction Tour, the Watch the tour
   button in About, or the Junction Guide (⌘?).
 - **Delete hidden files from the SD card.** Delete all asks "Delete 12 files?" with a
   checkbox, **Also delete 35 hidden files (Mac Trash, ._ files, Spotlight)**, off unless
