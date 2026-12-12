@@ -12,6 +12,8 @@ release notes. Several of these ideas came from a wish list my son and I wrote.
 
 ## Software, later
 
+- **Marketplace out of Beta.** Rework the Model Marketplace so browsing and downloading
+  feel smoother, then turn it on for everyone and drop the Beta tag.
 - **Thingiverse in the Model Marketplace**, alongside MakerWorld and Printables.
 - **More than one printer.** Add several printers, each with its own connection, and
   split one queue across them.
@@ -25,7 +27,7 @@ release notes. Several of these ideas came from a wish list my son and I wrote.
 - **Per-filament profiles.** Temperatures, colours and costs per spool.
 - **Calibration wizards.** Guided PID tuning, e-steps, flow, first layer, temperature and
   retraction tests. Each step that heats or moves asks first.
-- **Queue, round two.** Print the next item after the bed is cleared (with a
+- **Queue, round three.** Start the next print after the bed is cleared (with a
   confirmation), park the nozzle when a USB print is paused, and faster uploads where the
   firmware has binary file transfer.
 - **Slicing, round two.** Drag models around the bed, lay a model flat on a chosen face,

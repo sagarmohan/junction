@@ -58,7 +58,7 @@ dependencies, no bloat.
   app exists, for the public: first person in Sagar's voice, no personal details such as
   his Mac, home setup or accounts, no build-process history; refresh every 10 builds or
   with each major feature, and update its "Last updated" line. Build number = `git rev-list --count HEAD`. Story last refreshed at
-  build 68, so next at build 78. Items marked [to confirm] await Sagar's own words).
+  build 78, so next at build 88. Items marked [to confirm] await Sagar's own words).
 - **Before every install or release, check the docs against what the build contains:**
   1. `docs/ROADMAP.md` (About › Future features) lists only unbuilt work. Remove anything
      this build ships (or that already shipped) and make sure CHANGELOG.md has it.

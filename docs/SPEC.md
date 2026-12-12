@@ -70,6 +70,7 @@ If no line arrives for 20 s, the auto-report commands are sent again.
 | Live tuning | `M220 S`, `M221 S`, `M290 Z` | No |
 | SD printing | `M20 L`, `M21`, `M23`+`M24` (confirm), `M25`, `M24`, `M524` (confirm) | Start and mount: yes |
 | Leveling | `G28`+`G29`+`M420 S1` (confirm), `M420 V`, `M500` (confirm), `M115`, `M503` | Level and save: yes |
+| BLTouch | `M503` (read offset), `M851 Z` (±0.05/0.1, clamped −6…+2), `M500` (confirm), `M280 P0 S120/S10/S90/S160` (self-test confirms) | Yes |
 | Custom | anything; non-read-only commands need confirmation | No |
 
 A job is active when the printer is SD printing, or a paused job hasn't finished.
@@ -89,8 +90,9 @@ kept from idle-sleeping (`ProcessInfo` activity) until the job ends.
 
 | Method | Sequence |
 |---|---|
-| Upload to SD and print (default) | `M110 N0`, `M27 S0`, `M28 NAME.GCO`, file lines, `M29`, `M23 NAME.GCO`, `M24` |
-| Upload to SD only | Same without `M23`/`M24` |
+| Put on card and print (default) | `M110 N0`, `M27 S0`, `M28 NAME.GCO`, file lines, `M29`, `M23 NAME.GCO`, `M24` |
+| Put on card | Same without `M23`/`M24` |
+| Print from card (queue item already on the card) | `M23 NAME.GCO`, `M24` (no upload) |
 | Print over USB | `M110 N0`, `M27 S0`, file lines, `M400` |
 | Stop a USB print | Stop sending, `M410` (quick stop of queued moves), then `M104 S0`, `M140 S0`, `M107`, `G91`, `G1 Z10 F600`, `G90`, `M84` |
 | Cancel an upload | `M29`, `M30 NAME.GCO` (deletes the partial file) |
@@ -115,7 +117,10 @@ time and the 3D view still work.
    watching. After 120 s of slicer time, ETA = slicer remaining × pace (clamped to
    0.5–3×).
 5. If the loaded file's size doesn't match the SD job, Junction warns and shows no
-   file-based numbers.
+   file-based numbers. Near matches still count: a file Junction uploaded whose card size
+   is within 2% of the expected size (`SDByteMap`), or a loaded file within 0.5% of the
+   card's size. Positions are then scaled by size (`fileFollowsApproximately`), the
+   dashboard says it's following by progress, and the Console notes both sizes once.
 6. **Finished:** on `Done printing file` or byte = total. Total time is measured if
    Junction watched from the first 2 % of the file, otherwise estimated.
 
@@ -128,7 +133,8 @@ time and the 3D view still work.
   on a background task (`loadFile(_:completion:)`; the sidebar and print view show
   "Reading…"), and `GCodeCache` keeps the last 3 parses keyed by path, size and
   modification date, so queue files (read ahead by the queue) open instantly.
-- **Auto-match:** a chosen "sliced files" folder is scanned (at most every 15 s) for a
+- **Auto-match:** the "sliced files" folder (default `~/Library/Application Support/Junction/Slicing/Output`,
+  where Junction's slicer saves; Settings can choose another) is scanned (at most every 15 s) for a
   .gcode/.gco/.g file whose size equals the SD job's; the newest match is loaded.
 - **Dashboard:** progress ring, layer, remaining, started at (with "… ago" or "took …";
   "about" when estimated as now − elapsed because Junction joined mid-print; measured when
@@ -153,21 +159,37 @@ time and the 3D view still work.
 - **Notifications:** print finished, stopped early, connection lost mid-print, printer
   error. The same alert isn't repeated within a minute. Not sent for simulations.
 - **About window:** release notes, the User Guide, the story, this spec and future
-  features. `AboutWindow.open(_:_:)` opens it at a section.
+  features. `AboutWindow.open(_:_:)` opens it at a section. Its header has a
+  **Watch the tour** button.
+- **Tour video:** a narrated walk-through (`docs/junction-professional-voiceover.mp4`,
+  about 24.6 MB, 9 m 48 s, H.264/AAC), bundled as `Junction-Tour.mp4` and played with
+  AVKit's `VideoPlayer` in its own window (`VideoView.swift`, window id `video`). Opened
+  from Help → Watch the Junction Tour, About's header and the Guide window's sidebar.
+  It pauses when the window closes. Kept in git as a normal file (not LFS).
 - **User Guide:** `docs/USER-GUIDE.md`, bundled and shown in About › User guide and by
   Help → Junction User Guide (and "Full User Guide" in the Guide window). One `##`
   section per feature, written for the public. Updated with every build that changes
   something a user sees, and its "Last updated" line bumped.
 - **Main window layout:** native sidebar (Print: Now printing card with progress and
-  Pause/Resume/Stop or Print for the selection; Up next = queue; Marketplace; SD card = its own
-  scroll area 5 rows tall, hiding system files (TRASHE~1, SPOTLI~1, FSEVEN~1, SYSTEM~1,
-  `._` and dot files; ⌘/⇧-click multi-select; right-click Print… or Delete… (M30 per
-  file after a confirmation, only when connected with no print or upload running, then
-  M20 L T); + uploads a file from the Mac via the queue's Upload to SD only; dates from
+  Pause/Resume/Stop or Print for the selection; Print Queue (see below), whose "Only on
+  the card" group is its own scroll area 5 rows tall, hiding system files
+  (`SDFile.isSystemFile`: any folder whose 8.3 name starts TRASHE~, SPOTLI~, FSEVEN~,
+  SYSTEM~, TEMPOR~ or DOCUME~, any long-path part starting with `.`, or an 8.3 name
+  starting `_` when there's no long name) into `sdHiddenFiles`, shown dimmed when **Show
+  hidden files** (`showHiddenSDFiles`) is on; ⌘/⇧-click multi-select; right-click
+  Print… or Delete…, Delete all… (a sheet, `SDDeleteAllSheet`, with "Also delete N hidden
+  files", off by default; only when connected with no print or upload running).
+  `SDDeletion` sends one M30 at a time: it waits for "File deleted" or "Deletion failed" /
+  "open failed", then the next `ok`, or 30 s; Junction's own M105/M27 fallback polling
+  pauses during the batch (auto-reports stay on). Failed or unanswered files are retried
+  once, then M20 L T checks the card and the report lists deleted, failed (with Marlin's
+  message) and still-present files (`SDDeletionStatus` in the sidebar and Print Queue
+  window; details also in the Console). Marlin can't delete folders, so empty hidden
+  folders stay; + adds files to the queue; Marketplace (only when turned on, header marked BETA); dates from
   the `0x…` FAT timestamp that `M20 T` adds on firmware that supports it, else the upload
   time Junction stored in `sdUploadDates`); Watching = tracked G-code; each section
   collapses, state kept in `sidebar.*Expanded`) with a collapsible connection row at the bottom showing status. Toolbar:
-  Open, Simulate (speed menu), Control, Slice, Queue, History, Console, each with icon and title. Detail: progress ring, stat
+  Open, Simulate (speed menu), Control, Slice, Print Queue, History, Console, each with icon and title. Detail: progress ring, stat
   tiles (layer, remaining, finishes at, elapsed, nozzle, bed, filament, pace; temperature
   tiles open a 15-minute chart) and the 3D print view. Start and Stop confirm first.
 - **Slicing:** see section 6a.
@@ -193,8 +215,12 @@ time and the 3D view still work.
 - **Power check:** the board runs on USB 5 V with the printer's mains off, so it answers
   but can't heat. `checkHeaters()` runs on every temperature report: when a heater's
   target is above 40 °C and more than 8 °C above its reading, it must rise 2 °C within
-  40 s (re-armed after each rise). If not, `powerWarning` is set (red banner on the
-  dashboard, notification), and Junction sends M108 + M524 for an SD print waiting to
+  40 s (re-armed after each rise). On USB power the board usually browns out and reboots
+  as soon as a heater switches on, which also clears its targets, so a Marlin boot
+  (`isBootLine`: "start", possibly garbled, "HMI_flag.language", "echo:Marlin") within
+  10 s of a heat command (`isHeatCommand`: M104/M140/M109/M190 above 0) counts too. Either
+  way `powerWarning` is set (red `PowerWarningBanner` in the main and Control windows,
+  notification), and Junction sends M108 + M524 for an SD print waiting to
   heat, cancels a USB print, records it as failed in History, and sends M104 S0 and
   M140 S0. "Heating failed", "Printer halted" and "MINTEMP" lines set a similar warning.
   Cleared when a heater warms, on dismiss, or on disconnect. With no heater target the
@@ -209,7 +235,8 @@ time and the 3D view still work.
   key. `showLaunchScreen` (default on).
 - **Settings window (⌘,):** auto-connect, delete files from the SD card after they print,
   sliced-files folder, queue folder, done folder (move finished prints, Choose…, Show in
-  Finder), Claude connection, slicer setup, Marketplace, appearance (launch screen, tips,
+  Finder), Claude connection, slicer setup, Model Marketplace (BETA badge; Show the Model
+  Marketplace switch, off by default, with its options below while on), appearance (launch screen, tips,
   show all tips again), default simulation speed.
 - **Printer Control window:** motion, temperature and fan, extruder, live tuning,
   leveling and settings; see section 4.
@@ -217,25 +244,47 @@ time and the 3D view still work.
   received (last 1,000 lines), with a `>` prompt. Read-only commands send straight away;
   others confirm. Status polling is hidden by default; Auto-scroll, Copy and Clear.
 - **Report sheets:** Firmware info (M115), settings (M503) and bed mesh (M420 V) replies
-  are collected until "ok" (5 s timeout) and shown in a sheet with Copy.
-- **Print Queue window** (Printer → Print Queue…, ⌘J, sidebar, menu bar): an ordered list
-  of prints. Drag to reorder, Delete or the trash button to remove, + or drop to add.
-  Each item shows layers, slicer time, filament, where it came from (Claude or Finder),
-  an optional note, and a 3D preview in the print view's colours. Rename by editing the
-  title. Buttons: **Upload to SD and print** (default) and **Upload to SD only**; the
-  first one's confirmation also offers Upload to SD only. Under More: Print over
-  USB, Copy to an SD card in the Mac and eject, Show in Dashboard, Show in Finder. A
+  are collected until "ok" (5 s timeout) and shown in a sheet with Copy. The mesh sheet
+  also draws the bilinear grid as a colour map (`BLTouch.swift`, `BedMesh`).
+- **BLTouch card** (`BLTouch.swift`): the probe Z offset comes from the `M851` line of
+  `M503`, sent when the Control window opens (not during an upload, stream or SD delete).
+  Leveling on/off comes from `M420 S` / "Bed Leveling ON". "Settings Stored" clears the
+  Not saved flag. `M280` only moves the pin; `M401`/`M402` are avoided because they can
+  raise Z.
+- **Print Queue** (sidebar section and window: Printer → Print Queue…, ⌘J, toolbar, menu
+  bar): one ordered list, kept in step with the printer's SD card, in three groups.
+  An item is *on the card* when it has an `sdName` (set by a Junction upload) and the
+  last `M20 L` list has that 8.3 name (and the same size when both are known).
+  **Ready on the card:** Print sends `M23`/`M24` at once. **Waiting to go on the
+  card:** Put on card (upload only), Put on card and print, **Upload all to card**
+  (uploads each waiting item in order, 2 s apart, stopping on a failure or cancel), Print
+  over USB. **Only on the card:** `sdFiles` not claimed by any item; Print, Delete, Delete
+  all. Drag reorders within a group (the group's slots in the full list are refilled); rows
+  show a ≡ handle. Context menus have Move to Top / Up / Down / to Bottom (`PrintQueue.nudge`),
+  and the Print Queue window's detail has Move Up / Move Down (⌥⌘↑ / ⌥⌘↓) with "Place n of m".
+  **Put the next file on the card when a print finishes** (`autoUploadNext`, on by
+  default): 10 s after a print finishes (after the finished file's M30), the first waiting
+  item is uploaded. Uploads are refused while a print runs, because Marlin can't write to
+  the card while printing from it. After an upload the new file is added to `sdFiles` at
+  once, then M20 confirms. The card is read on connect, after uploads, prints and
+  deletes, and from the refresh button. Window: same groups with a 3D preview per item,
+  layers, slicer time, filament, source and note; rename by editing the title; a card-only
+  file shows its size and date with Print and Delete. Under More: Print over USB, Copy to
+  an SD card in the Mac and eject, Show in Dashboard, Show in Finder, Delete from the Card. A
   banner shows upload or print progress, speed and time left, with pause/resume (USB) and
   cancel. Printing needs the printer connected and idle; every print asks for
   confirmation.
 - **Following queued prints:** a print Junction uploaded is recognised by its SD file size
-  and the original file loaded automatically; a file copied to a card on the Mac keeps
+  (exact, or the closest upload within 2%) and the original file loaded automatically; a file copied to a card on the Mac keeps
   its size and is matched the same way. A USB print drives the dashboard directly.
 - **Claude integration (MCP):** `junction-mcp`, bundled in the app, is a stdio MCP server
   (JSON-RPC 2.0, newline-delimited, no dependencies). Tools: `add_to_queue` (`path` or
   `gcode`, optional `name` and `note`; checks it looks like G-code, 500 MB limit),
-  `list_queue`, `remove_from_queue` (`id`). It writes only to the queue's inbox and never
-  touches the printer.
+  `list_queue`, `remove_from_queue` (`id`). The tool description tells Claude to send G-code
+  it made as `gcode` text and not to save it to disk first; `path` is for a file the user
+  already has, which is copied and left where it is. It writes only to the queue's inbox
+  (`Junction/Queue/Inbox`); the app moves files to `Queue/Files` and, after a print, to the
+  Done folder. It never touches the printer.
 - **Connect to Claude** (Junction menu, Queue window): three steps. (1) Runs
   `junction-mcp` with `initialize` and `tools/list` to check it answers. (2) Claude Desktop
   (bundle id `com.anthropic.claudefordesktop`): adds `mcpServers.junction.command` to
@@ -246,8 +295,12 @@ time and the 3D view still work.
   `claude mcp add --scope user junction <path>` (removing an older entry first); without
   the CLI it offers the command to copy. Status is read from those config files and
   `~/.claude.json`.
-- **Model Marketplace** (Printer → Model Marketplace…, ⇧⌘L, or Marketplace in the
-  sidebar): MakerWorld and Printables in Junction's own browser (WKWebView), one per site,
+- **Model Marketplace (Beta)** (Printer → Model Marketplace (Beta)…, ⇧⌘L, or Marketplace in the
+  sidebar). Hidden unless Settings › Model Marketplace › Show the Model Marketplace is on
+  (`marketplace.enabled`, default off); with it off the sidebar section and menu item are
+  gone, the window closes, and nothing else changes (Slice hand-off, downloads, favourites
+  kept). While shown, the sidebar header, the Settings header, the window title, the
+  window's toolbar and its Sites list carry an orange BETA badge (`BetaBadge`). Details: MakerWorld and Printables in Junction's own browser (WKWebView), one per site,
   each keeping its page and history. Sign-ins use the app's normal website data store, so
   they persist. Neither site has a public API and MakerWorld's terms forbid robots and
   scraping, so Junction never loads pages or files on its own: it only keeps files the user
@@ -256,7 +309,7 @@ time and the 3D view still work.
   file instead. Downloads go to `~/Library/Application Support/Junction/Marketplace/Downloads/`;
   zips are unpacked with `ditto` and searched for STL, 3MF, OBJ and G-code. A card offers
   **Open in Slice** (opens window `slice` and posts `JunctionOpenModelForSlicing` with
-  `url`, `name`, `source`) or, for G-code, **Add to Up Next** (the print queue). Sidebar:
+  `url`, `name`, `source`) or, for G-code, **Add to Print Queue**. Sidebar:
   sites, favourites (☆ in the toolbar) and the last 30 downloads. The address field takes a
   URL or a search on the current site. Sign-in pop-ups open in their own window. Google
   sign-in may refuse embedded browsers; email or Apple sign-in works.
@@ -330,7 +383,7 @@ source:)` or by posting `JunctionOpenModelForSlicing` with `url`, `name` and `so
 `filamentColor` (hex), `deleteSDAfterPrint` (default on: after a print Junction
 started from the sidebar or an upload finishes, and the job's size matches that file,
 send `M30 <name>` 3 s later; stopped jobs clear it), `slicerKind`, `slicerApp.prusa`, `slicerApp.orca`,
-`marketplace.site`, `marketplace.favorites`, `marketplace.recent` (JSON), `marketplace.autoSlice`,
+`marketplace.enabled` (default off), `marketplace.site`, `marketplace.favorites`, `marketplace.recent` (JSON), `marketplace.autoSlice`,
 `filamentFromGCode`, `moveFinishedToDone`, `doneFolderPath`, `showLaunchScreen`,
 `tips.allHidden`, `tip.dismissed.<topic>`, `sidebar.*Expanded`.
 
@@ -352,6 +405,7 @@ the app checks it every 2 s).
 | `MenuBar.swift` | Menu bar label and panel |
 | `Notifier.swift` | Notifications |
 | `AboutView.swift` | About window and a small Markdown renderer |
+| `VideoView.swift` | Tour video window (AVKit) |
 | `PrinterControl.swift` | Control commands, locks, SD file list |
 | `ControlPanelView.swift` | Printer Control window |
 | `SettingsView.swift` | Settings window |
@@ -384,7 +438,7 @@ the app checks it every 2 s).
 - GitHub Actions builds every push on macOS. "Run workflow" on the Release action builds
   `Junction-x.y.z.dmg` and publishes a GitHub Release with that version's changelog.
 - `CHANGELOG.md`, `docs/USER-GUIDE.md`, `docs/STORY.md`, `docs/SPEC.md` and `docs/ROADMAP.md` are bundled into
-  the app and shown in About.
+  the app and shown in About. The tour video is bundled as `Junction-Tour.mp4`.
 
 ## 10. Non-goals (for now)
 

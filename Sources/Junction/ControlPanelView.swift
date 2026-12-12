@@ -29,6 +29,7 @@ struct ControlPanelView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                PowerWarningBanner()
                 statusBanner
                 Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 16) {
                     GridRow {
@@ -40,8 +41,8 @@ struct ControlPanelView: View {
                         extruderCard
                     }
                     GridRow {
+                        bltouchCard
                         levelingCard
-                        Color.clear.frame(height: 1)
                     }
                 }
             }
@@ -50,6 +51,9 @@ struct ControlPanelView: View {
         .frame(minWidth: 860, minHeight: 640)
         .disabled(!printer.canControl)
         .sheet(isPresented: $showReport) { ReportSheet() }
+        .task(id: printer.canControl) {
+            if printer.canControl && printer.probeOffsetZ == nil { printer.refreshProbeSettings() }
+        }
         .confirmationDialog(pending?.title ?? "",
                             isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
                             presenting: pending) { p in
@@ -278,14 +282,77 @@ struct ControlPanelView: View {
                 Spacer()
                 Text(String(format: "%+.2f mm", printer.babystepTotal)).monospacedDigit().foregroundStyle(.secondary)
             }
-            .help("Babystep Z (M290): − moves the nozzle closer to the bed")
+            .help("Babystep Z (M290) nudges the nozzle live during a print: − moves it closer to the bed. To keep a change for later prints, set the probe Z offset in the BLTouch card and save it.")
+        }
+    }
+
+    // MARK: - BLTouch
+
+    private var bltouchCard: some View {
+        card("BLTouch", systemImage: "arrow.down.to.line") {
+            HStack {
+                Text("Z offset").frame(width: 60, alignment: .leading)
+                Text(printer.probeOffsetZ.map { String(format: "%+.2f mm", $0) } ?? "—")
+                    .monospacedDigit()
+                    .frame(width: 72, alignment: .leading)
+                if printer.probeOffsetUnsaved {
+                    Text("Not saved").font(.caption).foregroundStyle(.orange)
+                }
+                Spacer()
+                Button {
+                    printer.refreshProbeSettings()
+                } label: {
+                    Label("Refresh", systemImage: "arrow.clockwise")
+                }
+                .help("Read the offset from the printer's settings (M503)")
+            }
+            HStack {
+                ForEach([-0.1, -0.05, 0.05, 0.1], id: \.self) { dz in
+                    Button(String(format: "%+.2f", dz)) { printer.adjustProbeOffset(by: dz) }
+                }
+                Spacer()
+                Button("Save…") {
+                    pending = PendingAction(
+                        title: "Save the Z offset to the printer's memory?",
+                        message: String(format: "Writes the Z offset (%+.2f mm) and the other current settings, including the bed mesh, to EEPROM (M500). They replace what the printer loads at startup.", printer.probeOffsetZ ?? 0),
+                        button: "Save settings", destructive: true) { printer.saveSettings() }
+                }
+                .disabled(!printer.probeOffsetUnsaved)
+            }
+            .disabled(!printer.canMove || printer.probeOffsetZ == nil)
+            .help("Probe Z offset (M851). More negative brings the nozzle closer to the bed. It's used from the next homing, which every print does.")
+            Divider()
+            HStack {
+                Text("Probe").frame(width: 60, alignment: .leading)
+                ForEach(PrinterModel.ProbePin.allCases, id: \.self) { action in
+                    Button(action.rawValue) {
+                        if action == .selfTest {
+                            pending = PendingAction(
+                                title: "Run the BLTouch self-test?",
+                                message: "The probe pin drops and lifts 10 times. Make sure the nozzle is at least 10 mm above the bed so the pin can't touch it. Nothing else moves.",
+                                button: "Run self-test") { printer.probePin(.selfTest) }
+                        } else {
+                            printer.probePin(action)
+                        }
+                    }
+                    .help(action.help)
+                }
+            }
+            .disabled(!printer.canMove)
+            Text("Keep the nozzle 10 mm or more above the bed when you deploy or test the pin.")
+                .font(.caption).foregroundStyle(.secondary)
         }
     }
 
     // MARK: - Leveling and settings
 
     private var levelingCard: some View {
-        card("Bed leveling and settings", systemImage: "square.grid.3x3") {
+        card("Bed mesh and settings", systemImage: "square.grid.3x3") {
+            Text(printer.levelingActive == false
+                 ? "Leveling is off right now. Every print's start G-code probes a fresh mesh and turns it on."
+                 : "Every print's start G-code probes a fresh mesh with the BLTouch before printing.")
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("Auto-level…") {
                     pending = PendingAction(
@@ -298,13 +365,13 @@ struct ControlPanelView: View {
                     printer.showMesh()
                     showReport = true
                 }
-                .help("Show the stored bed mesh (M420 V)")
+                .help("Show the current bed mesh as a colour map (M420 V)")
             }
             HStack {
                 Button("Save to printer…") {
                     pending = PendingAction(
                         title: "Save settings to the printer's memory?",
-                        message: "Writes the current settings, including the bed mesh and Z offset, to EEPROM (M500). They replace what the printer loads at startup.",
+                        message: "Writes the current settings, including the bed mesh and the BLTouch Z offset, to EEPROM (M500). They replace what the printer loads at startup.",
                         button: "Save settings", destructive: true) { printer.saveSettings() }
                 }
                 .disabled(!printer.canMove)
@@ -369,6 +436,9 @@ struct ReportSheet: View {
                 Spacer()
                 if !printer.reportComplete { ProgressView().controlSize(.small) }
             }
+            if printer.reportKind == .mesh, let mesh = BedMesh(lines: printer.reportLines) {
+                BedMeshMap(mesh: mesh)
+            }
             ScrollView {
                 Text(printer.reportLines.isEmpty
                      ? (printer.reportComplete ? "The printer didn't send anything back." : "Waiting for the printer…")
@@ -390,6 +460,6 @@ struct ReportSheet: View {
             }
         }
         .padding(20)
-        .frame(width: 640, height: 460)
+        .frame(width: 640, height: printer.reportKind == .mesh ? 620 : 460)
     }
 }

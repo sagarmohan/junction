@@ -9,6 +9,8 @@ struct MarketplaceView: View {
     @State private var library = Marketplace.shared
     @Environment(\.openWindow) private var openWindow
     @AppStorage("marketplace.autoSlice") private var autoSlice = false
+    @AppStorage(Marketplace.enabledKey) private var enabled = false
+    @Environment(\.dismissWindow) private var dismissWindow
     @State private var address = ""
     @State private var handoffNote: String?
 
@@ -36,6 +38,8 @@ struct MarketplaceView: View {
         .navigationTitle(browser.title.isEmpty ? library.site.title : browser.title)
         .frame(minWidth: 980, minHeight: 640)
         .onAppear { address = browser.url?.absoluteString ?? "" }
+        // Turning the Marketplace off in Settings closes its window too.
+        .onChange(of: enabled) { _, on in if !on { dismissWindow(id: "marketplace") } }
         .onChange(of: browser.url) { _, new in address = new?.absoluteString ?? "" }
         .onChange(of: library.site) { _, _ in address = library.currentBrowser.url?.absoluteString ?? "" }
         .onChange(of: library.justDownloaded) { _, item in
@@ -48,7 +52,7 @@ struct MarketplaceView: View {
 
     private var sidebar: some View {
         List {
-            Section("Sites") {
+            Section {
                 ForEach(MarketplaceSite.allCases) { site in
                     Button {
                         library.show(site)
@@ -60,6 +64,12 @@ struct MarketplaceView: View {
                     .buttonStyle(.plain)
                     .fontWeight(library.site == site ? .semibold : .regular)
                     .listRowBackground(library.site == site ? Color.accentColor.opacity(0.15) : nil)
+                }
+            } header: {
+                HStack(spacing: 6) {
+                    Text("Sites")
+                    Spacer()
+                    BetaBadge()
                 }
             }
             Section("Favorites") {
@@ -123,6 +133,10 @@ struct MarketplaceView: View {
 
     @ToolbarContentBuilder
     private func toolbar(_ browser: MarketplaceBrowser) -> some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            BetaBadge()
+                .help("The Model Marketplace is a Beta feature. Turn it off in Settings › Model Marketplace.")
+        }
         ToolbarItemGroup(placement: .navigation) {
             Button { browser.goBack() } label: { Image(systemName: "chevron.left") }
                 .disabled(!browser.canGoBack)
@@ -293,7 +307,7 @@ enum MarketplaceHandoff {
     static let openForSlicing = Notification.Name("JunctionOpenModelForSlicing")
 
     static func actionTitle(for url: URL) -> String {
-        PrintQueue.gcodeExtensions.contains(url.pathExtension.lowercased()) ? "Add to Up Next" : "Open in Slice"
+        PrintQueue.gcodeExtensions.contains(url.pathExtension.lowercased()) ? "Add to Print Queue" : "Open in Slice"
     }
 
     /// Returns a short note for the user about where the file went.
@@ -308,7 +322,7 @@ enum MarketplaceHandoff {
                 Marketplace.shared.lastError = PrintQueue.shared.lastError
                 return nil
             }
-            return "Added \(name) to Up next."
+            return "Added \(name) to the Print Queue."
         }
         guard Marketplace.sliceExtensions.contains(ext) else { return nil }
         openWindow(id: "slice")
@@ -323,6 +337,22 @@ enum MarketplaceHandoff {
 
 /// Rows for the main window's "Marketplace" sidebar section: one per site. Each opens the
 /// Model Marketplace window on that site.
+/// A small "BETA" capsule for features that are still rough (the Model Marketplace).
+struct BetaBadge: View {
+    var body: some View {
+        Text("BETA")
+            .font(.system(size: 9, weight: .bold))
+            .tracking(0.6)
+            .foregroundStyle(.orange)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 1.5)
+            .background(Capsule().fill(Color.orange.opacity(0.15)))
+            .overlay(Capsule().strokeBorder(Color.orange.opacity(0.5), lineWidth: 0.5))
+            .accessibilityLabel("Beta")
+            .fixedSize()
+    }
+}
+
 struct MarketplaceSidebarRow: View {
     @Environment(\.openWindow) private var openWindow
 
@@ -342,59 +372,75 @@ struct MarketplaceSidebarRow: View {
     }
 }
 
-/// Printer → Model Marketplace… (⇧⌘L).
+/// Printer → Model Marketplace (Beta)… (⇧⌘L), shown only when the Marketplace is turned on.
 struct MarketplaceMenuButton: View {
     @Environment(\.openWindow) private var openWindow
+    @AppStorage(Marketplace.enabledKey) private var enabled = false
 
     var body: some View {
-        Button("Model Marketplace…") {
-            openWindow(id: "marketplace")
-            NSApp.activate(ignoringOtherApps: true)
+        if enabled {
+            Button("Model Marketplace (Beta)…") {
+                openWindow(id: "marketplace")
+                NSApp.activate(ignoringOtherApps: true)
+            }
+            .keyboardShortcut("l", modifiers: [.command, .shift])
         }
-        .keyboardShortcut("l", modifiers: [.command, .shift])
     }
 }
 
-/// The "Model Marketplace" section of Settings.
+/// The "Model Marketplace" section of Settings: the on/off switch (off by default), then
+/// the Marketplace's own options while it's on.
 struct MarketplaceSettingsSection: View {
+    @AppStorage(Marketplace.enabledKey) private var enabled = false
     @AppStorage("marketplace.autoSlice") private var autoSlice = false
     @State private var confirmSignOut = false
     @State private var signedOut = false
 
     var body: some View {
         Section {
-            Toggle("Open a downloaded model in Slice right away", isOn: $autoSlice)
-            LabeledContent("Downloads folder") {
-                HStack {
-                    Text(Marketplace.downloadsDir.path(percentEncoded: false))
-                        .lineLimit(1).truncationMode(.middle)
-                        .foregroundStyle(.secondary)
-                    Button("Show in Finder") {
-                        NSWorkspace.shared.activateFileViewerSelecting([Marketplace.downloadsDir])
-                    }
-                }
-            }
-            LabeledContent("Accounts") {
-                HStack {
-                    if signedOut { Text("Signed out").foregroundStyle(.secondary) }
-                    Button("Sign Out of MakerWorld and Printables…") { confirmSignOut = true }
-                }
-            }
-            .confirmationDialog("Sign out of MakerWorld and Printables?", isPresented: $confirmSignOut) {
-                Button("Sign Out", role: .destructive) {
-                    Task {
-                        await Marketplace.shared.clearWebsiteData()
-                        signedOut = true
-                    }
-                }
-            } message: {
-                Text("This removes the sites' cookies and cached pages from Junction. Your favourites and downloads stay.")
-            }
+            Toggle("Show the Model Marketplace", isOn: $enabled)
+            if enabled { options }
         } header: {
-            Text("Model Marketplace")
+            HStack(spacing: 6) {
+                Text("Model Marketplace")
+                BetaBadge()
+            }
         } footer: {
-            Text("MakerWorld and Printables open in Junction's own browser. Junction only keeps files you download by clicking the site's Download button. Favourites and recent downloads stay on this Mac.")
+            Text(enabled
+                 ? "MakerWorld and Printables open in Junction's own browser. Junction only keeps files you download by clicking the site's Download button. Favourites and recent downloads stay on this Mac."
+                 : "Browse MakerWorld and Printables inside Junction. It's a Beta feature and still rough, so it's hidden until you turn it on.")
                 .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private var options: some View {
+        Toggle("Open a downloaded model in Slice right away", isOn: $autoSlice)
+        LabeledContent("Downloads folder") {
+            HStack {
+                Text(Marketplace.downloadsDir.path(percentEncoded: false))
+                    .lineLimit(1).truncationMode(.middle)
+                    .foregroundStyle(.secondary)
+                Button("Show in Finder") {
+                    NSWorkspace.shared.activateFileViewerSelecting([Marketplace.downloadsDir])
+                }
+            }
+        }
+        LabeledContent("Accounts") {
+            HStack {
+                if signedOut { Text("Signed out").foregroundStyle(.secondary) }
+                Button("Sign Out of MakerWorld and Printables…") { confirmSignOut = true }
+            }
+        }
+        .confirmationDialog("Sign out of MakerWorld and Printables?", isPresented: $confirmSignOut) {
+            Button("Sign Out", role: .destructive) {
+                Task {
+                    await Marketplace.shared.clearWebsiteData()
+                    signedOut = true
+                }
+            }
+        } message: {
+            Text("This removes the sites' cookies and cached pages from Junction. Your favourites and downloads stay.")
         }
     }
 }

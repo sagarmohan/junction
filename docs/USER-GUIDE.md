@@ -3,12 +3,14 @@
 Junction is a Mac app for the Creality Ender 3 V2. It connects over the printer's USB
 cable, shows what the printer is doing, keeps a queue of prints, and can send prints to
 the printer. This guide covers everything in Junction 0.6. For short help on one topic,
-press ⌘? or any ? button in the app.
+press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
+**The Junction tour** below.
 
-_Last updated for version 0.6.0, build 75._
+_Last updated for version 0.6.0, build 90._
 
 ## Contents
 
+- The Junction tour
 - Before you start
 - Connecting to the printer
 - Watching a print
@@ -16,16 +18,25 @@ _Last updated for version 0.6.0, build 75._
 - Four ways to print
 - Simulate
 - Slicing models
-- The Model Marketplace
+- The Model Marketplace (Beta)
 - Connecting Claude
 - Print History and the done folder
 - The power-off check
 - Printer Control and the Console
+- The BLTouch
 - Settings
 - Keyboard shortcuts
 - Troubleshooting
 
 ---
+
+## The Junction tour
+
+A narrated video, about ten minutes long, walks through Junction: connecting, watching a
+print, the Print Queue and the ways to print. Open it from **Help › Watch the Junction
+Tour**, the **Watch the tour** button at the top of the About window, or **Watch the tour**
+in the Junction Guide (⌘?). It plays in its own window with the usual play, pause and
+full-screen controls, and it's built into the app, so it works offline.
 
 ## Before you start
 
@@ -85,35 +96,60 @@ percent and time left. Click it for layer, finish time and temperatures. Junctio
 sends a notification when a print finishes or stops, when the connection drops mid-print,
 and when the printer reports an error.
 
-## The print queue
+## The Print Queue
 
-**Up next** in the sidebar, and the Print Queue window (⌘J), hold prints waiting to go.
-The top item is next.
+The **Print Queue**, in the sidebar and as a window (⌘J), is one list that knows what's
+on the printer's SD card. It has three groups:
 
-- **Add prints** by dragging .gcode files onto the main window or the Queue window, by
-  pressing +, by slicing a model with Slice, by downloading G-code from the Marketplace,
-  or by asking Claude.
-- **Reorder** by dragging. **Rename** by editing the title. Add a note if you like.
+- **Ready on the card:** queued files already on the printer's card. **Print** starts one
+  straight away, with no copying.
+- **Waiting to go on the card:** queued files that aren't on the card yet. **Put on card**
+  copies one without printing; **Upload all to card** copies them all, one after another.
+  **Put on card and print** does both. Print over USB is in the right-click menu.
+- **Only on the card:** files on the card that aren't in the queue, for example ones you
+  copied another way. Print them, or delete them to tidy up.
+
+The top item in each group is next.
+
+- **Add prints** by pressing + or dragging .gcode files onto the main window or the Print
+  Queue window, by slicing a model with Slice, by downloading G-code from the
+  Marketplace (Beta), or by asking Claude.
+- **Reorder** by grabbing a row by its ≡ handle and dragging it up or down within its
+  group, in the sidebar or the Print Queue window. Or right-click a file and choose
+  **Move to Top**, **Move Up**, **Move Down** or **Move to Bottom**. In the Print Queue
+  window, the selected file also has **Move Up** and **Move Down** buttons (⌥⌘↑ and ⌥⌘↓)
+  and shows its place in its group. Files move within their group: Ready on the card or
+  Waiting to go on the card.
+- **Rename** by editing the title. Add a note if you like.
 - **Remove** with right-click › Remove, the trash button or the Delete key.
-- **Print** by selecting an item and pressing Print, or right-click it. Junction asks
-  which way to print (see Four ways to print) and confirms before anything starts.
+- **Print** by selecting an item and pressing Print, or right-click it. Junction confirms
+  before anything heats or moves.
 
-Each item shows its layers, the slicer's time, filament, where it came from and a 3D
-preview. The printer must be connected and idle to print.
+The printer can't write to its card while it's printing from it, so uploads wait until
+the printer is free. To keep work lined up, put files on the card between prints (Upload
+all to card), and leave **Put the next file on the card when a print finishes** on (in
+the Print Queue window and Settings › Print queue): when a print ends, Junction copies the
+next waiting file while you clear the bed.
 
-When a print from the queue finishes, it leaves Up next and its G-code moves to the done
-folder. Print History can put it back in the queue.
+Junction reads the card when it connects and after every upload, print and delete; the
+refresh button reads it again. Each item shows its layers, the slicer's time, filament,
+where it came from and a 3D preview. The printer must be connected and idle to print or
+upload.
+
+When a print from the queue finishes, it leaves the Print Queue, its file is deleted from
+the card and its G-code moves to the done folder. Print History can put it back in the
+queue.
 
 ## Four ways to print
 
 | Method | Best for | Mac needed during the print? |
 |---|---|---|
-| Upload to SD and print | Almost everything (the default) | No, once it has started |
-| Upload to SD only | Printing later from the printer | No |
+| Put on card and print | Almost everything (the default) | No, once it has started |
+| Put on card | Lining up prints for later | No |
 | Print over USB | Short prints and quick tests | Yes, awake and connected |
 | SD card in a Mac card reader | Very large files | No |
 
-### Upload to SD and print (recommended)
+### Put on card and print (recommended)
 
 Junction copies the file onto the printer's SD card over USB, then starts it from the
 card. The copy is slow, a few KB a second, so a large file can take several minutes; the
@@ -121,11 +157,11 @@ banner shows the speed and time left. Once the print starts it runs from the car
 carries on if the Mac sleeps, restarts or the cable comes out. Junction gives files on the
 card short names (for example `CABLECLI.GCO`) because the printer needs them.
 
-### Upload to SD only
+### Put on card
 
-The same copy, without starting the print. The file then appears in the sidebar's
-**SD card** list, where you can right-click it and choose Print, or start it from the
-printer's screen. The confirmation for Upload to SD and print also offers this option.
+The same copy, without starting the print. The file moves to **Ready on the card**, where
+Print starts it at once. **Upload all to card** does this for every waiting file. The
+confirmation for Put on card and print also offers this option.
 
 ### Print over USB (streaming)
 
@@ -133,7 +169,7 @@ Junction sends the G-code line by line as the printer works, with checksums and 
 resends, and keeps the Mac awake until it ends. It starts at once with no upload wait,
 but the Mac must stay on and connected for the whole print: a sleep, crash or loose cable
 stops it. Stopping a USB print turns the heaters off, lifts the nozzle and turns the
-motors off. Find it under **More** in the Queue window.
+motors off. Find it in the right-click menu, or under **More** in the Print Queue window.
 
 ### SD card in a Mac card reader
 
@@ -142,27 +178,38 @@ the Mac** under More. Junction copies the file at full speed and ejects the card
 card back in the printer and start the print from the printer's screen. Junction still
 follows it over USB and loads the right file by itself.
 
-### The SD card list
+### The SD card in the Print Queue
 
-The sidebar's SD card section lists the G-code on the printer's card (press the arrow to
-refresh). Hidden system files that a Mac or PC leaves on the card aren't shown. When a
-print that Junction started or uploaded finishes, Junction deletes that file from the
-card so it doesn't fill up. Stopped or failed prints are kept, and files you start from
-the printer's own screen are never deleted. Turn this off in Settings › Printer.
+There's no separate SD card list: the Print Queue shows the card. Hidden files that a
+Mac or PC leaves on the card (the Mac Trash, `._` files, Spotlight and similar) aren't
+shown. Tick **Show hidden files** under Only on the card (or in the Print Queue window's
+top bar) to see them, dimmed with a crossed-out eye. When a print that Junction started or
+uploaded finishes, Junction deletes that file from the card so it doesn't fill up.
+Stopped or failed prints are kept, and files you start from the printer's own screen are
+never deleted. Turn this off in Settings › Printer.
 
-Managing the files yourself:
-
-- **Delete:** right-click a file and choose **Delete…**. To delete several, ⌘-click or
-  ⇧-click to pick them, then right-click one of them. Junction asks before deleting, and
-  deleting can't be undone. You can't delete while a print or upload is running.
-- **Upload from the Mac:** press **+** in the SD card header and pick a .gcode file. It's
-  added to Up next and copied to the card without starting.
+- **Delete:** under Only on the card, right-click a file and choose **Delete…**, or use
+  **Delete all…**. To delete several, ⌘-click or ⇧-click to pick them, then right-click
+  one of them. Junction asks before deleting, and deleting can't be undone. You can't
+  delete while a print or upload is running.
+- **Delete all and hidden files:** Delete all asks **Delete 12 files?** with a checkbox,
+  **Also delete 35 hidden files (Mac Trash, ._ files, Spotlight)**. It's off unless you
+  tick it. If the card holds only hidden files, Delete all offers to delete those.
+- **How deleting works:** Junction deletes one file at a time and waits for the printer
+  to finish each one, however long it takes (up to 30 seconds a file; a full card can
+  take several seconds each). It shows **Deleting 12 of 47…** under the Print Queue in
+  the sidebar and at the top of the Print Queue window. Any file that failed is tried
+  once more at the end. Then Junction reads the card again and reports how it went: for
+  example **Deleted all 47 files from the card**, or how many were deleted, which failed
+  and why (with the printer's own message), and any that are still there.
+- **Folders stay behind:** the printer can delete files but not folders. After deleting
+  hidden files, empty folders such as `.Trashes` may remain on the card. They take no
+  space and stay hidden. To remove them, put the card in a Mac and delete them there.
 - **Print:** right-click a file and choose **Print…**.
 
 Each file shows its size and, where it's known, the date it was put on the card. The
 printer's firmware may not report dates, so Junction remembers the date of every file it
-uploads; other files show just their size (hover over a file to see "date unknown").
-Files can't be renamed over USB.
+uploads; other files show just their size. Files can't be renamed over USB.
 
 ## Simulate
 
@@ -206,12 +253,17 @@ extra step.
 3. Pick a preset: **Standard** (0.2 mm), **Fine** (0.12 mm), **Draft** (0.28 mm) or
    **Strong** (4 walls, 40% gyroid infill). Adjust layer height, walls, infill, supports,
    adhesion, temperatures and speed, and save your own presets.
-4. Press **Slice and add to queue**. The G-code lands in Up next, ready to print.
+4. Press **Slice and add to queue**. The G-code lands in the Print Queue, ready to put on the card.
 
 If slicing fails, Junction shows the slicer's own message; **Show slicer output** has the
 full log.
 
-## The Model Marketplace
+## The Model Marketplace (Beta)
+
+The Marketplace is a Beta feature: it works, but it's still rough, so it's hidden at
+first. To use it, open Settings (⌘,) and turn on **Model Marketplace › Show the Model
+Marketplace**. It then appears in the sidebar and in the Printer menu, marked **BETA**.
+Turn the switch off to hide it again; your favourites and downloads stay.
 
 The Marketplace (⇧⌘L, or Marketplace in the sidebar) opens MakerWorld and Printables
 inside Junction. Each site keeps its own page and history, and sign-ins are remembered.
@@ -221,7 +273,7 @@ Download a model with the site's own button (including "Open in Bambu Studio" or
 PrusaSlicer" links). Junction keeps the file, unpacks zips, and shows a card:
 
 - **Open in Slice** for STL, 3MF and OBJ models,
-- **Add to Up Next** for G-code.
+- **Add to Print Queue** for G-code.
 
 Star a page with ☆ to keep it under Favorites. The sidebar also lists your last 30
 downloads. Settings › Marketplace can open downloaded models in Slice straight away.
@@ -248,8 +300,25 @@ The window shows three steps:
    and you can ignore it. Claude Desktop alone is enough.
 
 Once connected, try asking Claude: "Add ~/Downloads/cube.gcode to my Junction print
-queue." The file appears in Up next marked as coming from Claude, and you decide when to
+queue." The file appears in the Print Queue marked as coming from Claude, and you decide when to
 print it.
+
+### Where Claude's files go
+
+Junction keeps everything in its own folder, `~/Library/Application Support/Junction/`,
+not in your folders:
+
+1. When Claude makes G-code (for example "make me a 20 mm test cube"), it hands the text
+   straight to Junction, which saves it in **Queue/Inbox**. Claude is asked not to save a
+   copy anywhere else.
+2. If you point Claude at a file you already have, Junction **copies** it into the Inbox
+   and leaves your original where it is.
+3. Within a couple of seconds Junction moves it into **Queue/Files** and it appears in the
+   Print Queue, marked as coming from Claude.
+4. When the print finishes, the file is deleted from the printer's card and the G-code
+   moves to the **Done** folder (Settings › Print queue). Print History can put it back.
+
+Settings › Print queue shows these folders and opens them in Finder.
 
 ## Print History and the done folder
 
@@ -258,23 +327,30 @@ connected: when it started, how long it took against the slicer's estimate, how 
 filament it used, and whether it ran from the SD card or over USB. Search it, see totals,
 and select a print to:
 
-- **Print Again**, which puts its G-code back in Up next (it never starts by itself),
+- **Print Again**, which puts its G-code back in the Print Queue (it never starts by itself),
 - **Show in Finder**,
 - **Remove** it from History.
 
 A start time marked ≈ is estimated, because Junction connected after the print began.
 
-When a queue print finishes, its G-code moves to the **done folder** and leaves Up next.
+When a queue print finishes, its G-code moves to the **done folder** and leaves the Print Queue.
 Choose the folder, or turn this off, in Settings › Print queue.
 
 ## The power-off check
 
 The Ender 3 V2's control board can run on USB power alone. With the printer's power switch
 off, it still answers Junction but can't heat. Junction watches for this: when a heater
-is asked to warm and hasn't risen within 40 seconds, Junction shows a red **Printer power
-looks off** banner and a notification, turns the heaters off, and stops the job (a USB
+is asked to warm and hasn't risen within 40 seconds, or the printer restarts within a few
+seconds of being asked to heat (on USB power alone, switching a heater on usually makes
+the board brown out and reboot, and you may hear a click or two), Junction shows a red
+**Printer power looks off** banner in the main and Printer Control windows and a
+notification, turns the heaters off, and stops the job (a USB
 print is cancelled, and an SD print waiting to heat is aborted). The print is recorded as
 failed in History.
+
+Junction never heats the printer just to test, so it only notices while a heater has
+been asked to heat. Switching the printer on also restarts it, but that doesn't count,
+because Junction hadn't just asked it to heat.
 
 Turn the printer on and start again. The banner clears once a heater warms, when you
 dismiss it, or when you disconnect. Junction also warns when the printer itself reports
@@ -292,7 +368,10 @@ idle printer is switched on.
 - **Extruder:** extrude and retract (the nozzle must be at least 180 °C).
 - **Filament change** and **live tuning** of speed, flow and Z offset during a print.
 - **SD printing:** list, start, pause, resume and stop SD prints.
-- **Leveling:** home and probe the bed with the BLTouch, show the bed mesh, save settings.
+- **BLTouch:** see and adjust the probe's **Z offset**, save it to the printer, and check
+  the probe (below).
+- **Bed mesh and settings:** home and probe the bed with the BLTouch (**Auto-level…**),
+  **Show mesh** as a colour map, save settings to the printer.
 
 Movement, extruding, leveling and starting prints are locked while a job is active.
 Risky actions ask for confirmation.
@@ -301,6 +380,33 @@ The **Console** (⇧⌘K) shows everything sent to and received from the printer
 commands at the `>` prompt; read-only ones go straight away, anything else asks first.
 Firmware info, settings and bed mesh reports open in a sheet with a Copy button.
 
+## The BLTouch
+
+Junction is set up for a BLTouch probe. You don't need to level by hand: every print's
+start G-code heats the bed, homes Z with the probe, probes a fresh bed mesh (`G29`) and
+turns leveling on (`M420 S1`).
+
+The **BLTouch** card in Printer Control (⌘K) has two parts:
+
+- **Z offset** is the distance between the probe and the nozzle tip, read from the
+  printer when the window opens (**Refresh** reads it again). The buttons change it in
+  steps of 0.05 or 0.1 mm. More negative brings the nozzle closer to the bed: use it if
+  the first layer doesn't stick, and go the other way if the nozzle scrapes. The new
+  offset is used from the next homing, which every print does. It shows **Not saved**
+  until you press **Save…**, which writes it to the printer's memory (`M500`) so it
+  survives a restart. For a nudge during a print, use **Z offset** under Live tuning
+  instead.
+- **Probe** checks the pin. **Self-test** drops and lifts it 10 times; **Deploy** and
+  **Stow** drop and lift it once; **Reset alarm** clears a blinking red light (stow
+  afterwards). Only the pin moves. Keep the nozzle 10 mm or more above the bed first.
+
+**Show mesh** in the Bed mesh card draws the bed as a grid seen from above, back at the
+top: blue where the bed is low, red where it's high, with the spread between the lowest
+and highest point. A spread under about 0.2 mm is normal; much more and the bed may need
+its knobs adjusting.
+
+The BLTouch controls are locked while a print or upload is running.
+
 ## Settings
 
 Open Junction › Settings… (⌘,).
@@ -308,11 +414,11 @@ Open Junction › Settings… (⌘,).
 | Section | What it does |
 |---|---|
 | Printer | Connect at launch and reconnect automatically. Delete files from the SD card after they print. |
-| Matching G-code | The sliced-files folder Junction searches for the file the printer is running. |
+| Matching G-code | The sliced-files folder Junction searches for the file the printer is running. It starts as Junction's own folder, where Junction's slicer saves; **Choose…** opens there, **Default** goes back to it, and **Show in Finder** opens it. |
 | Print queue | Show the queue folder. Move finished prints to the done folder, and choose that folder. |
 | Claude | Connection status and **Set Up…** for Connect to Claude. |
 | Slicer | Choose, install and test PrusaSlicer or OrcaSlicer. |
-| Marketplace | Open downloaded models in Slice straight away. |
+| Model Marketplace (Beta) | Show the Model Marketplace (off at first). While it's on: open downloaded models in Slice straight away, show the downloads folder, sign out of the sites. |
 | Appearance | Show the launch screen. Show tips, and **Show All Tips Again**. |
 | Simulation | Default Simulate speed: 60×, 300× or 1000×. |
 
@@ -335,7 +441,7 @@ for the full history in About. Help › **What's New in Junction** shows it agai
 | ⇧⌘K | Console |
 | ⌘Y | Print History |
 | ⇧⌘S | Slice |
-| ⇧⌘L | Model Marketplace |
+| ⇧⌘L | Model Marketplace (when turned on in Settings) |
 | ⌘, | Settings |
 | ⌘? | Junction Guide (short help) |
 
@@ -347,6 +453,9 @@ for the full history in About. Help › **What's New in Junction** shows it agai
   printer open.
 - **Layers and time are blank.** Load the same G-code the printer is running, or set a
   sliced-files folder in Settings.
+- **"Following by progress" note.** The copy on the SD card is a little different in size
+  from what Junction expected. The print view, layer and time still follow the print but
+  can be slightly off. Nothing is wrong with the print.
 - **"Printer power looks off".** Turn the printer's power switch on; USB alone can't heat.
 - **The upload is slow.** That's the printer's USB speed. For big files, use an SD card
   in a Mac card reader.

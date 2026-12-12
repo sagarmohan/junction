@@ -50,6 +50,12 @@ final class PrintQueue {
     /// Items whose file is being read for layers, time and the preview.
     private(set) var analyzing: Set<UUID> = []
     var lastError: String?
+    /// "Upload all to card" is working through the waiting items one by one.
+    var uploadingAll = false
+    /// After a print finishes, put the next waiting item on the card (Settings › Print queue).
+    var autoUploadNext: Bool = UserDefaults.standard.object(forKey: "autoUploadNext") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(autoUploadNext, forKey: "autoUploadNext") }
+    }
 
     /// The parsed file for the selected item, for the 3D preview.
     private(set) var preview: (id: UUID, file: GCodeFile)?
@@ -122,6 +128,33 @@ final class PrintQueue {
     func move(fromOffsets source: IndexSet, toOffset destination: Int) {
         items.move(fromOffsets: source, toOffset: destination)
         save()
+    }
+
+    /// Reorders within one group of the queue (e.g. "Ready on the card"), leaving the other
+    /// items where they are: the group's slots in the full list are refilled in the new order.
+    func move(within group: [UUID], fromOffsets source: IndexSet, toOffset destination: Int) {
+        var reordered = group
+        reordered.move(fromOffsets: source, toOffset: destination)
+        let byID = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })
+        let members = Set(group)
+        var next = reordered.makeIterator()
+        items = items.map { members.contains($0.id) ? (next.next().flatMap { byID[$0] } ?? $0) : $0 }
+        save()
+    }
+
+    enum Nudge { case top, up, down, bottom }
+
+    /// Moves one item within its group (Move to Top / Up / Down / to Bottom).
+    func nudge(_ id: UUID, _ how: Nudge, within group: [UUID]) {
+        guard let i = group.firstIndex(of: id), group.count > 1 else { return }
+        let dest: Int
+        switch how {
+        case .top: dest = 0
+        case .up: dest = max(i - 1, 0)
+        case .down: dest = min(i + 2, group.count)
+        case .bottom: dest = group.count
+        }
+        move(within: group, fromOffsets: IndexSet(integer: i), toOffset: dest)
     }
 
     func rename(_ id: UUID, to name: String) {
@@ -221,6 +254,13 @@ final class PrintQueue {
     /// The queue item that was uploaded to the SD card as a file of this size.
     func itemUploaded(sdBytes: Int) -> QueueItem? {
         items.last { $0.sdBytes == sdBytes }
+    }
+
+    /// The queue item Junction uploaded whose expected card size is within 2% of `sdBytes`
+    /// (the closest one), for when the card's copy isn't exactly the size worked out.
+    func itemUploaded(near sdBytes: Int) -> QueueItem? {
+        items.filter { $0.sdBytes.map { SDByteMap.isClose($0, sdBytes, tolerance: 0.02) } ?? false }
+            .min { abs(($0.sdBytes ?? 0) - sdBytes) < abs(($1.sdBytes ?? 0) - sdBytes) }
     }
 
     /// The queue item whose file has exactly this many bytes.

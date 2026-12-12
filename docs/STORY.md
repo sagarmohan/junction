@@ -1,6 +1,6 @@
 # Why Junction exists
 
-_Last updated: build 68, version 0.6.0 (8 December 2026). Refreshed every 10 builds or
+_Last updated: build 78, version 0.6.0 (9 December 2026). Refreshed every 10 builds or
 with each major feature._
 
 > **Draft.** Written with Claude from how the project went; I'll put the rest in my own

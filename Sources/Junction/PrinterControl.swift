@@ -76,16 +76,23 @@ struct SDFile: Identifiable, Hashable {
         return all[name.uppercased()].map { Date(timeIntervalSince1970: $0) }
     }
 
+    /// Folders the Mac or Windows leave on a card, by the start of their 8.3 names. The
+    /// number after "~" changes from card to card (.Trashes can be TRASHE~1 or TRASHE~7).
+    static let hiddenFolderPrefixes = ["TRASHE~", "SPOTLI~", "FSEVEN~", "SYSTEM~", "TEMPOR~", "DOCUME~"]
+
     /// Files the Mac or Windows left on the card (.Trashes, ._ resource forks, Spotlight,
-    /// System Volume Information…), which the list hides.
+    /// System Volume Information…). Hidden from the list unless "Show hidden files" is on.
     var isSystemFile: Bool {
-        let hiddenDirs: Set<String> = ["TRASHE~1", "SPOTLI~1", "FSEVEN~1", "SYSTEM~1", "TEMPOR~1", "DOCUME~1"]
         let shortParts = name.uppercased().split(separator: "/").map(String.init)
-        if shortParts.dropLast().contains(where: { hiddenDirs.contains($0) }) { return true }
-        if let first = shortParts.last?.first, first == "_" { return true }
+        if shortParts.dropLast().contains(where: { part in SDFile.hiddenFolderPrefixes.contains { part.hasPrefix($0) } }) {
+            return true
+        }
         if let long = longName {
-            let leaf = long.split(separator: "/").last.map(String.init) ?? long
-            if leaf.hasPrefix(".") { return true }
+            // Any part of the long path starting with "." (._ files, .Trashes/…).
+            if long.split(separator: "/").contains(where: { $0.hasPrefix(".") }) { return true }
+        } else if shortParts.last?.hasPrefix("_") == true {
+            // No long name: "._foo.gcode" shows up as _FOO~1.GCO.
+            return true
         }
         return false
     }
@@ -231,19 +238,125 @@ extension PrinterModel {
 
     /// Files can be deleted when connected and nothing is printing or uploading.
     var canManageSDFiles: Bool {
-        connection == .connected && !jobActive && hostJob?.isActive != true
+        connection == .connected && !jobActive && hostJob?.isActive != true && sdDeletion?.isRunning != true
     }
 
-    /// Deletes files from the printer's SD card (M30, one per file), then refreshes the list.
-    /// Only when Sagar presses Delete and confirms; refused during a print or upload.
+    /// Deletes files from the printer's SD card (M30, one per file), then lists the card
+    /// again and reports. Only when Sagar presses Delete and confirms; refused during a print
+    /// or upload.
+    ///
+    /// Each M30 goes out only after the previous one is complete: Marlin's "File deleted" or
+    /// "Deletion failed", then its "ok" (or 30 s). Junction's own M105/M27 polling pauses
+    /// meanwhile so no other "ok" can be taken for the delete's; auto-reports stay on.
+    /// Files that failed or got no answer are tried once more at the end.
     func deleteSDFiles(_ files: [SDFile]) {
         guard canManageSDFiles, !files.isEmpty else { return }
-        for f in files {
-            appendConsoleNote("Deleting \(f.displayName) from the SD card")
-            send("M30 \(f.name)")
-            SDFile.forgetUpload(f.name)
+        sdDeletion = SDDeletion(files: files.map { ($0.name, $0.displayName) })
+        deleteNextSDFile()
+    }
+
+    private func deleteNextSDFile() {
+        guard var d = sdDeletion, d.phase == .deleting || d.phase == .retrying else { return }
+        guard connection == .connected else {
+            d.phase = .done
+            d.interrupted = true
+            sdDeletion = d
+            appendConsoleNote(d.summary)
+            return
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.listSDFiles() }
+        if d.position >= d.pass.count {
+            let retry = d.pass.filter { d.items[$0].outcome?.isSuccess != true }
+            if d.phase == .deleting && !retry.isEmpty {
+                d.phase = .retrying
+                d.pass = retry
+                d.position = 0
+                sdDeletion = d
+                appendConsoleNote("Trying \(retry.count) file\(retry.count == 1 ? "" : "s") again")
+                deleteNextSDFile()
+                return
+            }
+            d.phase = .checking
+            sdDeletion = d
+            listSDFiles()
+            // If the list never comes back, finish with what Marlin said.
+            let id = d.id
+            DispatchQueue.main.asyncAfter(deadline: .now() + SDDeletion.timeout) { [weak self] in
+                guard let self, var d = self.sdDeletion, d.id == id, d.phase == .checking else { return }
+                d.phase = .done
+                d.unchecked = true
+                self.sdDeletion = d
+                self.appendConsoleNote(d.summary)
+            }
+            return
+        }
+        let i = d.pass[d.position]
+        let item = d.items[i]
+        d.waiting = .reply
+        d.step += 1
+        sdDeletion = d
+        let verb = d.phase == .retrying ? "Trying again" : "Deleting"
+        appendConsoleNote("\(verb): \(item.display) (\(d.position + 1) of \(d.pass.count))")
+        send("M30 \(item.name)")
+        SDFile.forgetUpload(item.name)
+        let id = d.id, step = d.step
+        DispatchQueue.main.asyncAfter(deadline: .now() + SDDeletion.timeout) { [weak self] in
+            guard let self, var d = self.sdDeletion, d.id == id, d.step == step,
+                  d.phase == .deleting || d.phase == .retrying else { return }
+            let i = d.pass[d.position]
+            // A reply without its "ok" keeps the reply; no reply at all is a timeout.
+            if d.waiting == .reply { d.items[i].outcome = .noAnswer }
+            d.position += 1
+            self.sdDeletion = d
+            self.deleteNextSDFile()
+        }
+    }
+
+    /// Lines from Marlin while a delete is waiting. Returns true when the line was the
+    /// delete's answer (so it isn't handled as anything else).
+    func sdDeletionReceived(_ line: String) -> Bool {
+        guard var d = sdDeletion, d.phase == .deleting || d.phase == .retrying, d.position < d.pass.count else { return false }
+        let i = d.pass[d.position]
+        switch d.waiting {
+        case .reply:
+            var text = line
+            if text.hasPrefix("echo:") { text.removeFirst(5) }
+            if text.contains("File deleted") {
+                d.items[i].outcome = .deleted
+            } else if text.contains("Deletion failed") || text.contains("open failed") {
+                d.items[i].outcome = .failed(text.trimmingCharacters(in: .whitespaces))
+            } else {
+                // Auto-reports, or an "ok" left over from before the delete.
+                return false
+            }
+            d.waiting = .ok
+            sdDeletion = d
+            return true
+        case .ok:
+            guard line == "ok" || line.hasPrefix("ok ") || line.hasPrefix("ok:") else { return false }
+            d.position += 1
+            sdDeletion = d
+            deleteNextSDFile()
+            return true
+        }
+    }
+
+    /// Called when a fresh card list arrives: finishes a deletion by checking what's left.
+    func sdDeletionListed() {
+        guard var d = sdDeletion, d.phase == .checking else { return }
+        let left = Set((sdFiles + sdHiddenFiles).map { $0.name.uppercased() })
+        for i in d.items.indices {
+            d.items[i].stillThere = left.contains(d.items[i].name.uppercased())
+        }
+        d.phase = .done
+        sdDeletion = d
+        appendConsoleNote(d.summary)
+        for line in d.details { appendConsoleNote("  " + line) }
+        if d.isClean {
+            let id = d.id
+            DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+                if self?.sdDeletion?.id == id { self?.sdDeletion = nil }
+            }
+        }
     }
 
     func startPrint(_ file: SDFile) {
@@ -263,7 +376,7 @@ extension PrinterModel {
         guard let job = junctionSDJob else { return }
         junctionSDJob = nil
         let enabled = UserDefaults.standard.object(forKey: "deleteSDAfterPrint") as? Bool ?? true
-        guard enabled, sdTotal == job.bytes else { return }
+        guard enabled, let total = sdTotal, total == job.bytes || SDByteMap.isClose(total, job.bytes, tolerance: 0.02) else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
             guard let self, self.canControl, self.hostJob?.isActive != true, !self.jobActive else { return }
             self.appendConsoleNote("Deleting \(job.name) from the SD card (it finished printing)")
@@ -367,5 +480,107 @@ extension PrinterModel {
         while s.hasSuffix("0") { s.removeLast() }
         if s.hasSuffix(".") { s.removeLast() }
         return s
+    }
+}
+
+
+/// Progress of deleting files from the printer's SD card.
+/// A batch of SD card deletes, one file at a time, with one retry and a final check.
+struct SDDeletion {
+    enum Phase { case deleting, retrying, checking, done }
+    enum Waiting { case reply, ok }
+    enum Outcome: Equatable {
+        case deleted
+        case failed(String)
+        case noAnswer
+
+        var isSuccess: Bool { self == .deleted }
+        var reason: String {
+            switch self {
+            case .deleted: return "deleted"
+            case .failed(let message): return "the printer said \u{201C}\(message)\u{201D}"
+            case .noAnswer: return "no answer from the printer in \(Int(SDDeletion.timeout)) s"
+            }
+        }
+    }
+    struct Item {
+        let name: String
+        let display: String
+        var outcome: Outcome?
+        /// Set by the card check afterwards.
+        var stillThere = false
+    }
+
+    /// How long one M30 may take. Marlin re-sorts the file list after each delete, which can
+    /// take more than 6 s on a full card.
+    static let timeout: TimeInterval = 30
+
+    let id = UUID()
+    var items: [Item]
+    /// Indexes into `items` for this pass (all files, then only the ones to retry).
+    var pass: [Int]
+    var position = 0
+    var waiting = Waiting.reply
+    /// Counts each M30 sent, so a stale timeout can't move a later file on.
+    var step = 0
+    var phase = Phase.deleting
+    var interrupted = false
+    var unchecked = false
+
+    init(files: [(name: String, display: String)]) {
+        items = files.map { Item(name: $0.name, display: $0.display) }
+        pass = Array(items.indices)
+    }
+
+    var isRunning: Bool { phase != .done }
+    var total: Int { items.count }
+    /// For the progress ring.
+    var fractionDone: Double {
+        switch phase {
+        case .deleting: return Double(position) / Double(max(total, 1))
+        default: return 1
+        }
+    }
+
+    /// Marlin reported a failure (or never answered), and the card check didn't show it gone.
+    var failedItems: [Item] {
+        items.filter { item in
+            guard let outcome = item.outcome, !outcome.isSuccess else { return false }
+            return unchecked || interrupted || item.stillThere
+        }
+    }
+    /// Marlin said "File deleted", but the card still lists the file.
+    var stillThereItems: [Item] { items.filter { $0.outcome == .deleted && $0.stillThere } }
+    var deletedCount: Int {
+        items.filter { item in
+            if item.stillThere { return false }
+            if unchecked || interrupted { return item.outcome == .deleted }
+            return true
+        }.count
+    }
+    var isClean: Bool { !interrupted && !unchecked && failedItems.isEmpty && stillThereItems.isEmpty }
+    var failed: Bool { !isClean && phase == .done }
+
+    var summary: String {
+        switch phase {
+        case .deleting: return "Deleting \(min(position + 1, total)) of \(total)…"
+        case .retrying: return "Trying \(min(position + 1, pass.count)) of \(pass.count) again…"
+        case .checking: return "Checking the card…"
+        case .done:
+            if interrupted { return "Stopped after \(deletedCount) of \(total): the printer disconnected." }
+            if isClean { return total == 1 ? "Deleted \(items[0].display) from the card." : "Deleted all \(total) files from the card." }
+            var text = "Deleted \(deletedCount) of \(total)."
+            if !failedItems.isEmpty { text += " \(failedItems.count) failed." }
+            if !stillThereItems.isEmpty { text += " \(stillThereItems.count) still on the card." }
+            if unchecked { text += " The card didn't list its files afterwards, so press Check card to confirm." }
+            return text
+        }
+    }
+
+    /// One line per file that didn't go, with the reason.
+    var details: [String] {
+        guard phase == .done else { return [] }
+        return failedItems.map { "\($0.display): \(($0.outcome ?? .noAnswer).reason)" }
+            + stillThereItems.map { "\($0.display): the printer said it was deleted, but it's still on the card" }
     }
 }

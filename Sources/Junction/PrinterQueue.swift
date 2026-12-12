@@ -7,8 +7,27 @@ struct SDByteMap {
     let sdTotal: Int
     let prepared: PreparedGCode
 
+    /// The card's copy can come out a little bigger or smaller than Junction worked out
+    /// (how the firmware writes each line), so a size within 2% still counts as this file.
     func matches(file: GCodeFile, sdTotal total: Int) -> Bool {
-        total == sdTotal && file.totalBytes == prepared.sourceBytes
+        file.totalBytes == prepared.sourceBytes
+            && (total == sdTotal || SDByteMap.isClose(total, prepared.sdBytes, tolerance: 0.02))
+    }
+
+    /// True when the card's size is exactly what Junction expected.
+    func isExact(sdTotal total: Int) -> Bool { total == sdTotal || total == prepared.sdBytes }
+
+    /// Maps the printer's position on the card back to the original file, scaling first
+    /// when the card's copy isn't exactly the expected size.
+    func sourceOffset(forSDByte byte: Int, sdTotal total: Int) -> Int {
+        guard total > 0, total != prepared.sdBytes else { return prepared.sourceOffset(forSDByte: byte) }
+        let scaled = Int((Double(byte) / Double(total) * Double(prepared.sdBytes)).rounded())
+        return prepared.sourceOffset(forSDByte: min(scaled, prepared.sdBytes))
+    }
+
+    static func isClose(_ a: Int, _ b: Int, tolerance: Double) -> Bool {
+        guard a > 0, b > 0 else { return false }
+        return Double(abs(a - b)) <= Double(max(a, b)) * tolerance
     }
 }
 
@@ -24,8 +43,8 @@ enum QueuePrintMethod: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .uploadAndPrint: return "Upload to SD and print"
-        case .uploadOnly: return "Upload to SD only"
+        case .uploadAndPrint: return "Put on card and print"
+        case .uploadOnly: return "Put on card"
         case .stream: return "Print over USB"
         }
     }
@@ -55,6 +74,14 @@ extension PrinterModel {
     /// Starts uploading or streaming a queue item. Throws if the file can't be sent.
     func startQueuePrint(_ item: QueueItem, method: QueuePrintMethod) throws {
         guard canPrintFromQueue else { throw QueuePrintError.busy(queueBlockReason ?? "The printer isn't ready.") }
+        // Already on the card: print it from there, no copying; nothing to upload again.
+        if cardFile(for: item) != nil {
+            switch method {
+            case .uploadAndPrint: try printFromCard(item); return
+            case .uploadOnly: return
+            case .stream: break
+            }
+        }
         let queue = PrintQueue.shared
         let url = queue.url(of: item)
         let prepared = try PreparedGCode.load(url: url)
@@ -129,13 +156,21 @@ extension PrinterModel {
             }
             sdMap = SDByteMap(sdTotal: job.prepared.sdBytes, prepared: job.prepared)
             appendConsoleNote("Saved \(sdName) to the SD card" + (thenPrint ? " and started it" : ""))
+            // Show it on the card straight away; the M20 refresh below confirms it.
+            if !sdFiles.contains(where: { $0.name.uppercased() == sdName.uppercased() }),
+               let f = SDFile(listLine: "\(sdName) \(job.prepared.sdBytes)") {
+                sdFiles.append(f)
+            }
             if thenPrint {
                 clearJobState()
                 junctionSDJob = (sdName, job.prepared.sdBytes)
                 loadFile(url)
+            } else if queue.uploadingAll {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.uploadNextWaiting() }
             }
             listSDFiles()
         case (.upload(let sdName, _), .cancelled), (.upload(let sdName, _), .failed):
+            queue.uploadingAll = false
             // Close and delete the partial file.
             send("M29")
             send("M30 \(sdName)")
@@ -170,9 +205,10 @@ extension PrinterModel {
     /// Loads the queue item this SD print came from, if there is one. Returns true if it did.
     func matchQueueItem(sdTotal total: Int) -> Bool {
         let queue = PrintQueue.shared
-        if let item = queue.itemUploaded(sdBytes: total) {
+        if let item = queue.itemUploaded(sdBytes: total) ?? queue.itemUploaded(near: total) {
             let url = queue.url(of: item)
-            guard let prepared = try? PreparedGCode.load(url: url), prepared.sdBytes == total else { return false }
+            guard let prepared = try? PreparedGCode.load(url: url),
+                  SDByteMap.isClose(prepared.sdBytes, total, tolerance: 0.02) else { return false }
             currentQueueItemID = item.id
             sdMap = SDByteMap(sdTotal: total, prepared: prepared)
             loadFile(url) { [weak self] ok in self?.fileWasAutoMatched = ok }
@@ -184,6 +220,84 @@ extension PrinterModel {
             return true
         }
         return false
+    }
+
+    // MARK: - The queue and the card together
+
+    /// The file on the printer's card that this queue item was uploaded as, while the card
+    /// still lists it (same 8.3 name, and the same size when both are known).
+    func cardFile(for item: QueueItem) -> SDFile? {
+        guard let name = item.sdName?.uppercased() else { return nil }
+        return sdFiles.first {
+            $0.name.uppercased() == name && ($0.size == nil || item.sdBytes == nil || $0.size == item.sdBytes)
+        }
+    }
+
+    /// Queue items already on the card: Print starts them at once.
+    var queueReadyOnCard: [QueueItem] { PrintQueue.shared.items.filter { cardFile(for: $0) != nil } }
+
+    /// The IDs of the group `item` sits in (ready on the card, or waiting), in queue order.
+    func queueGroupIDs(of item: QueueItem) -> [UUID] {
+        (cardFile(for: item) != nil ? queueReadyOnCard : queueWaiting).map(\.id)
+    }
+
+    /// Queue items that still need to go on the card (or be streamed).
+    var queueWaiting: [QueueItem] { PrintQueue.shared.items.filter { cardFile(for: $0) == nil } }
+
+    /// Files on the card that no queue item accounts for, to print or clean up.
+    var cardOnlyFiles: [SDFile] {
+        let known = Set(PrintQueue.shared.items.compactMap { item in cardFile(for: item)?.name.uppercased() })
+        return sdFiles.filter { !known.contains($0.name.uppercased()) }
+    }
+
+    /// Starts a queue item that's already on the card (M23 + M24), with no copying.
+    func printFromCard(_ item: QueueItem) throws {
+        guard canPrintFromQueue else { throw QueuePrintError.busy(queueBlockReason ?? "The printer isn't ready.") }
+        guard let file = cardFile(for: item) else { throw QueuePrintError.cantUpload("“\(item.name)” isn't on the card any more. Put it on the card again.") }
+        let url = PrintQueue.shared.url(of: item)
+        startPrint(file)
+        currentQueueItemID = item.id
+        PrintQueue.shared.update(item.id) { $0.lastPrintedAt = Date() }
+        if let prepared = try? PreparedGCode.load(url: url) {
+            // The card's own size when it listed one, so the 3D view follows even if the
+            // firmware wrote the file a few bytes bigger or smaller than expected.
+            sdMap = SDByteMap(sdTotal: file.size ?? prepared.sdBytes, prepared: prepared)
+        }
+        loadFile(url)
+        appendConsoleNote("Printing \(item.name) from the SD card (\(file.name))")
+    }
+
+    /// Puts every waiting item on the card, one after another, without printing any.
+    func uploadAllToCard() {
+        guard canPrintFromQueue, !queueWaiting.isEmpty else { return }
+        PrintQueue.shared.uploadingAll = true
+        uploadNextWaiting()
+    }
+
+    /// Uploads the first waiting item (no print). Stops the chain when nothing's left or it fails.
+    func uploadNextWaiting() {
+        let queue = PrintQueue.shared
+        guard canPrintFromQueue, let next = queueWaiting.first else {
+            queue.uploadingAll = false
+            return
+        }
+        do {
+            try startQueuePrint(next, method: .uploadOnly)
+        } catch {
+            queue.uploadingAll = false
+            appendConsoleNote("Couldn't put \(next.name) on the card: \(error.localizedDescription)")
+        }
+    }
+
+    /// After a print finishes, put the next waiting item on the card while the bed is cleared
+    /// (if Settings › Print queue allows it). Waits for the finished file's clean-up first.
+    func uploadNextAfterPrintIfWanted() {
+        guard PrintQueue.shared.autoUploadNext, !queueWaiting.isEmpty else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+            guard let self, self.canPrintFromQueue, let next = self.queueWaiting.first else { return }
+            self.appendConsoleNote("Putting \(next.name) on the card (the last print finished)")
+            self.uploadNextWaiting()
+        }
     }
 
     func appendConsoleNote(_ text: String) {

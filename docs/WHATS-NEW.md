@@ -4,6 +4,84 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 92
+
+- **Sliced files have a home.** Settings › Matching G-code now uses Junction's own folder
+  instead of None, and **Choose…** opens there rather than Downloads. Export G-code there
+  and Junction finds the file the printer is running. **Show in Finder** opens it, and
+  **Default** puts it back after you pick another folder.
+
+## Build 91
+
+- **The Marketplace is now an optional Beta.** It's hidden unless you want it. To bring
+  it back, open Settings (⌘,) and turn on **Show the Model Marketplace**. It then shows
+  in the sidebar with a BETA tag. Your favourites and downloads are still there.
+
+## Build 90
+
+- **BLTouch controls.** Printer Control has a new BLTouch card. It shows the probe's Z
+  offset, lets you nudge it in 0.05 or 0.1 mm steps and save it to the printer, and has
+  buttons to self-test, drop and lift the pin, and clear a red alarm.
+- **See your bed's shape.** Show mesh now draws the bed as a colour map, blue where it's
+  low and red where it's high, with the spread in millimetres.
+
+## Build 89
+
+- **The power-off warning now works when you preheat.** With the printer switched off,
+  the board restarts the moment it's asked to heat, so the old 40-second check never got
+  to finish. Junction now treats a restart right after a heat command as "Printer power
+  looks off". Switching the printer on doesn't count. The warning also shows in the
+  Printer Control window. Junction never heats the printer just to test.
+
+## Build 84
+
+- **Delete all clears the whole card.** Junction now waits for the printer to finish each
+  delete before sending the next, however long it takes, and tries any that failed once
+  more. You'll see "Deleting 12 of 47…", then a report: how many went, and which failed
+  and why.
+- **Delete the hidden files too.** Files the Mac leaves on the card (Trash, `._` files,
+  Spotlight) stay hidden, but Delete all now has a box, **Also delete 35 hidden files**.
+  Tick **Show hidden files** to see them in the list. The printer can't delete folders,
+  so empty ones like `.Trashes` may stay; they take no space.
+
+## Build 82
+
+- **Change the order of the Print Queue.** Each file now has a ≡ handle you can drag up or
+  down. You can also right-click a file and pick Move to Top, Move Up, Move Down or Move to
+  Bottom. In the Print Queue window, select a file and use the Move Up and Move Down
+  buttons, or ⌥⌘↑ and ⌥⌘↓. Files move within their group (ready on the card, or waiting).
+- **Deleting from the card shows progress.** Delete all now goes one file at a time and
+  shows "Deleting 3 of 12…". Afterwards Junction checks the card and tells you whether
+  every file went, or which ones are still there.
+
+## Build 79
+
+- **Watch the Junction tour.** A narrated video walk-through of Junction is now built
+  into the app. Open it from Help › Watch the Junction Tour, the Watch the tour button in
+  About, or the Junction Guide (⌘?).
+
+## Build 78
+
+- **The print view follows your print again.** When the copy on the printer's SD card
+  wasn't exactly the size Junction expected, the 3D model stood still during the print.
+  Now it follows along, and so do the layer, time left and filament. If the sizes differ
+  a little, a short note under the progress says so.
+
+## Build 77
+
+- **One Print Queue.** The sidebar's Up next and SD card sections are now a single
+  **Print Queue** that checks the printer's card. It shows what's **Ready on the card**
+  (Print starts it at once, no copying), what's **Waiting to go on the card**, and files
+  that are **Only on the card** so you can print or delete them.
+- **Put on card** (was Upload to SD only) and **Upload all to card**, which copies every
+  waiting file one after another while the printer is free.
+- **Next file on the card.** When a print finishes, Junction puts the next waiting file on
+  the card while you clear the bed. Turn it off in the Print Queue window or Settings.
+- Printing a queued file that's already on the card no longer copies it again.
+- **Claude's files stay in Junction.** Claude now sends the G-code it makes straight to
+  Junction instead of saving a copy in your folders first. Files you point it at are
+  copied, and your original is left alone.
+
 ## Build 75
 
 - **Manage the SD card.** Right-click a file in the sidebar's SD card list to delete it.

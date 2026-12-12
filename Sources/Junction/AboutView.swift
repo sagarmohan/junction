@@ -63,6 +63,7 @@ struct AboutView: View {
                 Text("A companion for the Ender 3 V2").font(.callout).foregroundStyle(.secondary)
             }
             Spacer()
+            WatchVideoButton()
         }
     }
 

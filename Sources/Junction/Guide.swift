@@ -16,7 +16,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .queue: return "Managing the queue"
         case .simulate: return "Simulating a print"
         case .history: return "Print history and the done folder"
-        case .sdCard: return "The SD card list"
+        case .sdCard: return "The Print Queue and the SD card"
         case .slicing: return "Slicing a model"
         case .marketplace: return "The Model Marketplace"
         case .claude: return "Connecting Claude"
@@ -45,23 +45,23 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .gettingStarted:
             return "Connect to the printer at the bottom of the sidebar. Junction then follows whatever is printing, and the toolbar has everything else."
         case .printMethods:
-            return "Upload to SD and print is the safe choice for most prints. Print over USB starts at once but needs the Mac awake the whole time."
+            return "Putting a file on the printer's card and printing from there is the safe choice. Print over USB starts at once but needs the Mac awake the whole time."
         case .queue:
-            return "Up next holds prints waiting to go. Drag to reorder, right-click to print or remove. Files from Slice, the Marketplace and Claude land here."
+            return "The Print Queue shows what's ready on the printer's card, what still has to go on it, and files only on the card. Drag a row by its ≡ handle to reorder, or right-click › Move Up / Move Down; right-click to print, put on the card or remove."
         case .simulate:
             return "Simulate plays the loaded G-code back at 60–1000× with no printer, so you can check layers, time and the 3D view before printing."
         case .history:
-            return "Every print is kept in History. Finished queue prints move to the done folder, and Print Again puts one back in Up next."
+            return "Every print is kept in History. Finished queue prints move to the done folder, and Print Again puts one back in the Print Queue."
         case .sdCard:
-            return "These are the files on the printer's card. Right-click one to print it. Files Junction printed are deleted from the card when they finish."
+            return "The Print Queue checks the printer's card: queued files already on it print at once, and files only on the card can be printed or deleted."
         case .slicing:
             return "Drop in an STL, 3MF or OBJ, pick a preset, and Slice turns it into G-code for the Ender and adds it to the queue."
         case .marketplace:
-            return "Browse MakerWorld and Printables inside Junction. Downloaded models open in Slice, and G-code goes to Up next."
+            return "Beta, off until you turn it on in Settings. Browse MakerWorld and Printables inside Junction. Downloaded models open in Slice, and G-code goes to the Print Queue."
         case .claude:
             return "Connect Claude so it can add G-code to your queue. Claude can never start a print; only you can."
         case .power:
-            return "If a heater doesn't warm within 40 seconds, the printer is probably on USB power only. Junction turns the heaters off and stops the job."
+            return "If a heater doesn't warm within 40 seconds, or the printer restarts as soon as it's asked to heat, it's probably on USB power only. Junction turns the heaters off and stops the job."
         }
     }
 
@@ -73,27 +73,32 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .text("Junction watches and drives the Ender 3 V2 over its USB cable."),
                 .step("Connect", "Open the connection row at the bottom of the sidebar, pick the printer's port (usbserial…) and press Connect. Turn on auto-connect in Settings so it reconnects by itself."),
                 .step("Watch a print", "Start a print from the printer's screen or from Junction. Junction shows progress, layer, time left, temperatures and a 3D view. Load the same G-code (or set a sliced-files folder in Settings) so it can track layers and time."),
-                .step("Print from the Mac", "Add G-code to Up next, by dragging it in, slicing a model or downloading one, then print it from the sidebar or the Queue window."),
-                .step("Control", "Control (⌘K) homes, moves, heats, levels and tunes. Movement is locked while a print is running."),
+                .step("Print from the Mac", "Add G-code to the Print Queue, by dragging it in, slicing a model or downloading one. Put it on the printer's card, then print it from the sidebar or the Print Queue window."),
+                .step("Control", "Control (⌘K) homes, moves, heats, levels and tunes. The BLTouch card sets the probe's Z offset and tests the probe. Movement is locked while a print is running."),
             ]
         case .printMethods:
             return [
                 .text("There are three ways to get a print from the queue to the printer. All three ask before anything heats or moves."),
-                .choice("Upload to SD and print", "Recommended",
+                .choice("Put on card and print", "Recommended",
                         "Junction copies the file onto the printer's SD card over USB, then starts it from the card. The copy is slow (a few KB a second, so several minutes for a big file), but once printing, the print no longer depends on the Mac: it keeps going if the Mac sleeps, restarts or the cable comes out. Use this for anything long."),
                 .choice("Print over USB (streaming)", "Quick tests",
                         "Junction sends the G-code line by line while it prints. It starts straight away with no upload wait, but the Mac must stay awake and connected for the whole print: a sleep, crash or loose cable stops the print. Good for short prints and calibration pieces."),
                 .choice("Copy to an SD card in the Mac", "Very big files",
                         "If the printer's card is in a reader on the Mac, Junction copies the file at full speed and ejects the card. Put it back in the printer and start it from the printer's screen. Junction still follows the print over USB."),
-                .text("Upload to SD only copies the file without starting it, for printing later from the sidebar's SD card list or the printer's screen."),
+                .text("Put on card copies the file without starting it. It moves to Ready on the card, where Print starts it at once. Upload all to card puts every waiting file on the card while the printer is free, and Junction can put the next one on by itself after each print (Settings › Print queue)."),
+                .text("The printer can't write to its card while it's printing from it, so uploads wait until the printer is free."),
             ]
         case .queue:
             return [
-                .step("Add prints", "Drag .gcode files onto the Queue window or the main window, slice a model with Slice, download from the Marketplace, or ask Claude (it can add files but never start a print)."),
-                .step("Order", "Drag items in Up next or the Queue window to change the order. The top one is next."),
-                .step("Print", "Select an item and press Print, or right-click it. Junction asks which way to print and confirms first."),
-                .step("Remove", "Right-click and choose Remove, or press the trash button in the Queue window."),
-                .step("When it's done", "A finished queue print leaves Up next and its G-code moves to the done folder (Settings › Print queue). Print History can put it back."),
+                .text("The Print Queue (sidebar and ⌘J) is one list in three groups, kept in step with the printer's SD card."),
+                .step("Ready on the card", "Queued files already on the printer's card. Print starts them straight away, with no copying."),
+                .step("Waiting to go on the card", "Queued files not on the card yet. Put on card copies one without printing; Upload all to card copies them all, one after another. Print over USB is in the right-click menu."),
+                .step("Only on the card", "Files on the card that aren't in the queue, such as ones copied on another computer. Print them, or delete them to tidy up (⌘-click or ⇧-click to pick several)."),
+                .step("Add prints", "Press + or drag .gcode files in, slice a model with Slice, download from the Marketplace (Beta), or ask Claude (it can add files but never start a print)."),
+                .step("Order", "Drag a row by its ≡ handle, or right-click › Move Up / Move Down (⌥⌘↑ / ⌥⌘↓ in the Print Queue window). The top one in each group is next."),
+                .step("Next file on the card", "When a print finishes, Junction can put the next waiting file on the card while you clear the bed. Turn this on or off in the Print Queue window or Settings › Print queue."),
+                .step("Check card", "Junction reads the card when it connects and after every upload, print and delete. The refresh button reads it again."),
+                .step("When it's done", "A finished queue print leaves the Print Queue, its file is deleted from the card (Settings › Printer) and its G-code moves to the done folder (Settings › Print queue). Print History can put it back."),
             ]
         case .simulate:
             return [
@@ -105,16 +110,15 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .history:
             return [
                 .text("History (⌘Y) lists every print that finished, stopped or failed while Junction was connected, with when it started, how long it took against the slicer's estimate, and the filament it used. Simulations aren't recorded."),
-                .step("Print again", "Select a print and press Print Again to put its G-code back in Up next. It never starts by itself."),
-                .step("Done folder", "When a print from the queue finishes, its G-code moves to the done folder and leaves Up next. Choose the folder, or turn this off, in Settings › Print queue."),
+                .step("Print again", "Select a print and press Print Again to put its G-code back in the Print Queue. It never starts by itself."),
+                .step("Done folder", "When a print from the queue finishes, its G-code moves to the done folder and leaves the Print Queue. Choose the folder, or turn this off, in Settings › Print queue."),
                 .text("A start time marked ≈ was worked out from progress, because Junction connected after the print began."),
             ]
         case .sdCard:
             return [
-                .text("The SD card section lists the .gcode files on the printer's card (refresh with the arrow). System files that a Mac or PC leaves on the card are hidden."),
+                .text("There's no separate SD card list any more: the Print Queue shows the card. Queued files on the card are under Ready on the card; anything else on the card is under Only on the card. System files that a Mac or PC leaves on the card are hidden."),
                 .step("Print", "Right-click a file and choose Print, or select it and press Print in the Now printing card."),
-                .step("Delete", "Right-click a file and choose Delete. ⌘-click or ⇧-click to pick several first. Junction always asks, and nothing can be deleted while a print or upload is running."),
-                .step("Upload", "Press + in the SD card header to copy a G-code file from the Mac to the card without starting it."),
+                .step("Delete", "Right-click a file under Only on the card and choose Delete, or use Delete all. ⌘-click or ⇧-click to pick several first. Junction always asks, and nothing can be deleted while a print or upload is running. Delete all can also remove hidden files the Mac left on the card (tick the box)."),
                 .text("Dates show when a file was put on the card, where Junction knows it: files it uploaded, or every file if the printer's firmware reports dates."),
                 .step("Tidy up", "When a print that Junction started or uploaded finishes, Junction deletes that file from the card. Stopped or failed prints are kept, and prints started from the printer's own screen are never deleted. Turn this off in Settings › Printer."),
             ]
@@ -123,14 +127,15 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .text("Junction doesn't include a slicer. In Settings › Slicer, pick PrusaSlicer (recommended) or OrcaSlicer and let Junction download and install it."),
                 .step("Add models", "Open Slice (⇧⌘S) and drop in STL, 3MF or OBJ files, or press Open in Slice on a Marketplace download."),
                 .step("Settings", "Pick a preset (Standard, Fine, Draft, Strong) and adjust layer height, walls, infill, supports, adhesion, temperatures and speed. Save your own presets."),
-                .step("Slice", "Slice and add to queue puts the G-code in Up next, ready to print."),
+                .step("Slice", "Slice and add to queue puts the G-code in the Print Queue, ready to print."),
                 .text("OrcaSlicer must be opened once before Junction can use it: in its setup choose Creality › Ender-3 V2, then quit it. PrusaSlicer needs no extra step."),
             ]
         case .marketplace:
             return [
+                .text("The Marketplace is a Beta feature and is off at first. Turn it on in Settings › Model Marketplace › Show the Model Marketplace; it then appears in the sidebar and the Printer menu, marked BETA."),
                 .text("The Marketplace (⇧⌘L) shows MakerWorld and Printables in Junction's own browser. Sign-ins are remembered. Junction never browses or downloads on its own; it keeps only the files you download."),
                 .step("Download", "Use the site's own download button, or its Open in Bambu Studio or PrusaSlicer link. Junction unpacks zips and finds the models."),
-                .step("Use it", "Open in Slice sends STL, 3MF and OBJ models to Slice. Add to Up Next puts G-code in the queue."),
+                .step("Use it", "Open in Slice sends STL, 3MF and OBJ models to Slice. Add to Print Queue puts G-code in the queue."),
                 .step("Keep track", "Star pages with ☆ to keep them under Favorites. The sidebar lists your last 30 downloads."),
             ]
         case .claude:
@@ -144,9 +149,9 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .power:
             return [
                 .text("The printer's board can run on USB power alone with the power switch off. It still answers, but it can't heat."),
-                .step("What Junction does", "When a heater should be warming and hasn't risen within 40 seconds, Junction shows a red banner and a notification, turns the heaters off and stops the job. The print is recorded as failed in History."),
+                .step("What Junction does", "When a heater should be warming and hasn't risen within 40 seconds, or the printer restarts within 10 seconds of being asked to heat (on USB power alone it usually does, and you may hear the probe click), Junction shows a red banner in the main and Printer Control windows and a notification, turns the heaters off and stops the job. The print is recorded as failed in History."),
                 .step("What to do", "Turn the printer on and start again. The banner clears when a heater warms or when you dismiss it."),
-                .text("Junction can only notice this while a heater has a target, so it can't tell whether an idle printer is on."),
+                .text("Junction can only notice this while a heater has a target, so it can't tell whether an idle printer is on. Junction never heats the printer just to test. Switching the printer on doesn't trigger the warning."),
             ]
         }
     }
@@ -258,8 +263,13 @@ struct GuideView: View {
                 Label(t.title, systemImage: t.systemImage).tag(t)
             }
             .safeAreaInset(edge: .bottom) {
-                Button { AboutWindow.open(.userGuide, openWindow) } label: {
-                    Label("Full User Guide", systemImage: "book")
+                VStack(alignment: .leading, spacing: 6) {
+                    Button { VideoWindow.open(openWindow) } label: {
+                        Label("Watch the tour", systemImage: "play.rectangle")
+                    }
+                    Button { AboutWindow.open(.userGuide, openWindow) } label: {
+                        Label("Full User Guide", systemImage: "book")
+                    }
                 }
                 .buttonStyle(.link)
                 .padding(10)

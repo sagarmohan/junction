@@ -38,6 +38,7 @@ struct JunctionApp: App {
         .commands {
             CommandGroup(replacing: .help) {
                 GuideMenuButton()
+                VideoMenuButton()
                 WhatsNewMenuButton()
             }
             CommandGroup(replacing: .appInfo) {
@@ -93,8 +94,13 @@ struct JunctionApp: App {
         }
         .windowResizability(.contentMinSize)
 
-        Window("Model Marketplace", id: "marketplace") {
+        Window("Model Marketplace (Beta)", id: "marketplace") {
             MarketplaceView()
+        }
+        .windowResizability(.contentMinSize)
+
+        Window("Junction Tour", id: "video") {
+            VideoView()
         }
         .windowResizability(.contentMinSize)
 

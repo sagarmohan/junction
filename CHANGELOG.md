@@ -3,6 +3,64 @@
 All notable changes to Junction. Each version gets a `## [x.y.z] - YYYY-MM-DD` section;
 the release workflow copies that section into the GitHub Release notes.
 
+## [Unreleased]
+
+### Added
+- **BLTouch card in Printer Control.** Shows the probe's Z offset (read from `M503`),
+  adjusts it in 0.05 or 0.1 mm steps (`M851`), and saves it to the printer (`M500`, with
+  a "Not saved" reminder until you do). Probe buttons run the self-test, deploy and stow
+  the pin, and clear a BLTouch alarm (`M280`). Locked while a job is active.
+- **Bed mesh colour map.** Show mesh draws the `M420 V` grid from above, blue for low and
+  red for high, with the lowest, highest and spread.
+- **The Junction tour video.** A narrated walk-through of Junction (about ten minutes)
+  is built into the app. Watch it from Help › Watch the Junction Tour, the Watch the tour
+  button in About, or the Junction Guide (⌘?).
+- **Delete hidden files from the SD card.** Delete all asks "Delete 12 files?" with a
+  checkbox, **Also delete 35 hidden files (Mac Trash, ._ files, Spotlight)**, off unless
+  you tick it. **Show hidden files** lists them, dimmed. The printer can't delete folders,
+  so empty hidden folders such as `.Trashes` may stay on the card; they take no space.
+
+### Changed
+- **The sliced files folder now defaults to Junction's own folder** instead of None
+  (`~/Library/Application Support/Junction/Slicing/Output`, where Junction's slicer saves).
+  In Settings › Matching G-code, **Choose…** opens there instead of Downloads, **Default**
+  goes back to it, and **Show in Finder** opens it.
+- **The Model Marketplace is now an optional Beta, off by default.** Turn it on in
+  Settings › Model Marketplace › Show the Model Marketplace. While it's on, it appears in
+  the sidebar and the Printer menu (⇧⌘L) with a BETA badge, and its window is marked
+  Beta too. Turning it off hides it again and closes its window; favourites, downloads
+  and sign-ins stay.
+- The leveling card is now **Bed mesh and settings** and says that every print probes a
+  fresh mesh. Live tuning's Z offset (babystep) help says how to keep a change for later.
+- **Reordering the Print Queue is easier to find.** Rows show a ≡ drag handle. Right-click
+  a file for Move to Top, Move Up, Move Down and Move to Bottom. The Print Queue window
+  shows the selected file's place in its group with Move Up / Move Down buttons (⌥⌘↑ / ⌥⌘↓).
+
+### Fixed
+- **The power-off check now catches preheating with the printer switched off.** On USB
+  power alone the printer restarts the moment it's asked to heat, which wiped the heat
+  target before the 40-second check could finish, so no warning appeared. Junction now
+  treats a restart right after a heat command as "Printer power looks off", and the
+  warning also shows in the Printer Control window.
+- **Delete all on the SD card now deletes everything.** Junction deletes one file at a
+  time and waits for the printer to finish each one, up to 30 seconds (a full card can
+  take several seconds per file), instead of moving on after 6 seconds. Its background
+  status checks pause while it deletes, so a reply to one can't be mistaken for the
+  delete's. Files that fail are tried once more. Progress shows as "Deleting 12 of 47…",
+  and the report at the end says how many were deleted, which failed and why (in the
+  printer's words), and anything still on the card.
+- **Hidden files on the card stay hidden.** Mac Trash files on some cards (for example in
+  a folder the printer calls TRASHE~7 rather than TRASHE~1) showed up in the list as if
+  they were prints.
+- **The print view now follows prints Junction put on the SD card.** It needed the card's
+  copy to be exactly the size Junction worked out, and when it wasn't, the model sat
+  still while the print ran. A size within 2% now counts as the same file, and positions
+  are scaled to fit, so the view, layer, time left and filament follow the print. A note
+  under the progress says when it's following by progress, and the Console records the
+  card's real size.
+- A file Junction started is still deleted from the card after it finishes when the
+  card's size is slightly different.
+
 ## [0.6.0] - 2026-12-08
 
 ### Added
@@ -31,6 +89,17 @@ the release workflow copies that section into the GitHub Release notes.
   It fades after a moment or with a click, and can be turned off in Settings › Appearance.
 
 ### Changed
+- **One Print Queue.** The sidebar's Up next and SD card sections, and the Queue window,
+  are now one **Print Queue** that checks the printer's card. It groups items as **Ready
+  on the card** (Print starts them at once, with no copying), **Waiting to go on the card**
+  (Put on card, Put on card and print, Upload all to card, Print over USB) and **Only on
+  the card** (files the queue doesn't know, to print or delete).
+- **Upload all to card** copies every waiting file, one after another, while the printer is
+  free. **Put the next file on the card when a print finishes** (on by default) copies the
+  next one while you clear the bed. The printer can't write to its card mid-print, so
+  uploads always wait for it to be free.
+- "Upload to SD only" is now **Put on card**, and printing a queued file that's already on
+  the card no longer copies it again.
 - **Upload to SD only** is now a button next to Upload to SD and print in the Queue
   window (it was under More), and the print confirmation offers it too, so you can put a
   file on the card without starting it. The sidebar has it too: right-click an Up next
