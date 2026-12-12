@@ -13,7 +13,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-: "${APPLE_CERTS_P12:?missing}" "${APPLE_CERTS_P12_PASSWORD:?missing}" "${KEYCHAIN_PASSWORD:?missing}"
+# Report every missing value at once (names only, never values).
+missing=()
+need=(APPLE_CERTS_P12 APPLE_CERTS_P12_PASSWORD KEYCHAIN_PASSWORD)
+[[ "${SKIP_NOTARIZE:-0}" == "1" ]] || need+=(ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8)
+for v in "${need[@]}"; do [[ -n "${!v:-}" ]] || missing+=("$v"); done
+if (( ${#missing[@]} )); then
+  echo "These repository secrets are missing or empty: ${missing[*]}" >&2
+  echo "Add them under Settings > Secrets and variables > Actions > Repository secrets." >&2
+  exit 1
+fi
 
 VERSION="${VERSION:-$(cat VERSION)}"
 APP="build/Junction.app"
@@ -66,7 +75,6 @@ if [[ "${SKIP_NOTARIZE:-0}" == "1" ]]; then
 fi
 
 # --- Notarise and staple ------------------------------------------------------------
-: "${ASC_KEY_ID:?missing}" "${ASC_ISSUER_ID:?missing}" "${ASC_KEY_P8:?missing}"
 KEY="$TMP/AuthKey_${ASC_KEY_ID}.p8"
 printf '%s' "$ASC_KEY_P8" | base64 --decode > "$KEY"
 NOTARY=(--key "$KEY" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID")
