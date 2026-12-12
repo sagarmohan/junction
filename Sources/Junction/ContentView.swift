@@ -13,6 +13,7 @@ struct ContentView: View {
     @State private var sdMulti: Set<String> = []
     @State private var selection: SidebarItem?
     @State private var pending: ControlPanelView.PendingAction?
+    @State private var deleteAll: SDDeleteAllRequest?
     @State private var errorText: String?
     @State private var showSplash = !LaunchScreenState.hasShown && UserDefaults.standard.object(forKey: "showLaunchScreen") as? Bool ?? true
     /// The build last opened, when this launch is the first of a newer build.
@@ -58,6 +59,12 @@ struct ContentView: View {
             Button("Cancel", role: .cancel) {}
         } message: { p in
             Text(p.message)
+        }
+        .sheet(item: $deleteAll) { request in
+            SDDeleteAllSheet(request: request) {
+                sdMulti = []
+                if case .sdFile(let id) = selection, (request.files + request.hidden).contains(where: { $0.id == id }) { selection = nil }
+            }
         }
         .alert("Couldn't start the print", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
             Button("OK", role: .cancel) {}
@@ -154,7 +161,8 @@ struct ContentView: View {
         let ready = printer.queueReadyOnCard
         let waiting = printer.queueWaiting
         let cardOnly = printer.cardOnlyFiles
-        if ready.isEmpty && waiting.isEmpty && cardOnly.isEmpty {
+        let hidden = printer.sdHiddenFiles
+        if ready.isEmpty && waiting.isEmpty && cardOnly.isEmpty && hidden.isEmpty {
             Text(printer.canControl ? "Nothing queued. Add G-code with +, or ask Claude." : "Nothing queued. Connect to see the card.")
                 .font(.callout).foregroundStyle(.secondary)
                 .selectionDisabled()
@@ -178,15 +186,23 @@ struct ContentView: View {
             ForEach(waiting) { item in queueRow(item, onCard: false) }
                 .onMove { queue.move(within: waiting.map(\.id), fromOffsets: $0, toOffset: $1) }
         }
-        if !cardOnly.isEmpty {
+        if !cardOnly.isEmpty || !hidden.isEmpty {
             queueGroupHeader("Only on the card", count: cardOnly.count) {
-                Button("Delete all…") { confirmSDDelete(cardOnly) }
+                Button("Delete all…") { deleteAll = .init(files: cardOnly, hidden: hidden) }
                     .buttonStyle(.link).font(.caption)
                     .disabled(!printer.canManageSDFiles)
             }
-            sdFileList(cardOnly)
-                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                .selectionDisabled()
+            let listed = printer.cardListFiles
+            if !listed.isEmpty {
+                sdFileList(listed)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                    .selectionDisabled()
+            }
+            if !hidden.isEmpty {
+                SDHiddenFilesToggle()
+                    .font(.caption).controlSize(.small)
+                    .selectionDisabled()
+            }
         }
         if let d = printer.sdDeletion {
             SDDeletionStatus(deletion: d, compact: true)
@@ -259,8 +275,9 @@ struct ContentView: View {
                 ForEach(files) { file in
                     let isSelected = selection == .sdFile(file.id) || sdMulti.contains(file.id)
                     HStack(spacing: 8) {
-                        Image(systemName: "doc").foregroundStyle(isSelected ? Color.white : .secondary)
+                        Image(systemName: file.isSystemFile ? "eye.slash" : "doc").foregroundStyle(isSelected ? Color.white : .secondary)
                         Text(file.displayName).lineLimit(1).truncationMode(.middle)
+                            .opacity(file.isSystemFile && !isSelected ? 0.6 : 1)
                         Spacer()
                         Text(sdDetail(file))
                             .foregroundStyle(isSelected ? Color.white.opacity(0.8) : .secondary)
@@ -317,9 +334,9 @@ struct ContentView: View {
             if sdMulti.contains(file.id) { sdMulti.remove(file.id) } else { sdMulti.insert(file.id) }
             selection = .sdFile(file.id)
         } else if flags.contains(.shift), case .sdFile(let current) = selection,
-                  let a = printer.cardOnlyFiles.firstIndex(where: { $0.id == current }),
-                  let b = printer.cardOnlyFiles.firstIndex(where: { $0.id == file.id }) {
-            for f in printer.cardOnlyFiles[min(a, b)...max(a, b)] { sdMulti.insert(f.id) }
+                  let a = printer.cardListFiles.firstIndex(where: { $0.id == current }),
+                  let b = printer.cardListFiles.firstIndex(where: { $0.id == file.id }) {
+            for f in printer.cardListFiles[min(a, b)...max(a, b)] { sdMulti.insert(f.id) }
             selection = .sdFile(file.id)
         } else {
             sdMulti = []
@@ -329,7 +346,7 @@ struct ContentView: View {
 
     /// The files a right-click acts on: all selected ones if the clicked file is among them.
     private func sdTargets(for file: SDFile) -> [SDFile] {
-        let picked = printer.cardOnlyFiles.filter { selection == .sdFile($0.id) || sdMulti.contains($0.id) }
+        let picked = printer.cardListFiles.filter { selection == .sdFile($0.id) || sdMulti.contains($0.id) }
         return picked.contains(file) ? picked : [file]
     }
 
