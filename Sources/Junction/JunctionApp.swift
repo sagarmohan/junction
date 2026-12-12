@@ -25,7 +25,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @main
 struct JunctionApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var printer = PrinterModel.shared
+    @State private var printer: PrinterModel
+
+    init() {
+        // Before PrinterModel or anything else reads saved settings.
+        SettingsMigration.run()
+        _printer = State(initialValue: PrinterModel.shared)
+    }
 
     var body: some Scene {
         Window("Junction", id: "main") {

@@ -37,7 +37,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <dict>
   <key>CFBundleName</key><string>Junction</string>
   <key>CFBundleDisplayName</key><string>Junction</string>
-  <key>CFBundleIdentifier</key><string>com.sagarmohan.junction</string>
+  <key>CFBundleIdentifier</key><string>com.junctionprint.junction</string>
   <key>CFBundleExecutable</key><string>Junction</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>

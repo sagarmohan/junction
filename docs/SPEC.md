@@ -21,7 +21,7 @@ when Sagar presses a button and confirms.
 | Language | Swift 5 mode, SwiftUI, Charts, SceneKit, UserNotifications |
 | Dependencies | None outside Apple frameworks |
 | Distribution | Ad-hoc signed `Junction.app`; `.dmg` on GitHub Releases |
-| Bundle id | `com.sagarmohan.junction` |
+| Bundle id | `com.junctionprint.junction` (was `com.sagarmohan.junction`; settings are copied over on first launch) |
 
 ## 3. Hardware assumptions
 

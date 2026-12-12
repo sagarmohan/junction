@@ -21,6 +21,10 @@ the release workflow copies that section into the GitHub Release notes.
   so empty hidden folders such as `.Trashes` may stay on the card; they take no space.
 
 ### Changed
+- **New app ID for public release.** Junction's bundle ID is now
+  `com.junctionprint.junction`. Your settings are copied over the first time it opens.
+  macOS may ask again to allow notifications, and Marketplace sites may ask you to sign
+  in again.
 - **The sliced files folder now defaults to Junction's own folder** instead of None
   (`~/Library/Application Support/Junction/Slicing/Output`, where Junction's slicer saves).
   In Settings › Matching G-code, **Choose…** opens there instead of Downloads, **Default**
