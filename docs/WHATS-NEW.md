@@ -4,6 +4,14 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 109
+
+- **Getting Started cards.** New to Junction? Seven short cards, each with a hand-drawn
+  sketch, show how to set up: plug in the USB cable, add an empty SD card, connect, ask
+  Claude for something to print, and print it. Slicing your own models is there too, as
+  an option. They open by themselves the first time Junction
+  is installed. To see them now, choose **Help › Getting Started**.
+
 ## Build 103
 
 - **Send feedback.** Help › Send Feedback… opens a short form for a problem, an idea or a

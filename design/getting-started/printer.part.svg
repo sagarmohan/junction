@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- generic bed-slinger printer, local coords about x 0..222, y -40..182 -->
+  <line class="fine" x1="128" y1="14" x2="128" y2="-10"/>
+  <circle class="paper" cx="128" cy="-12" r="25"/>
+  <circle class="greenline" cx="128" cy="-12" r="17"/>
+  <circle class="greenline" cx="128" cy="-12" r="12"/>
+  <circle class="paper" cx="128" cy="-12" r="6"/>
+  <path class="greenline" d="M108 -4 C 78 14, 80 48, 93 72"/>
+  <rect class="paper" x="24" y="18" width="10" height="134"/>
+  <rect class="paper" x="156" y="18" width="10" height="134"/>
+  <line class="fine" x1="29" y1="22" x2="29" y2="148"/>
+  <line class="fine" x1="161" y1="22" x2="161" y2="148"/>
+  <rect class="paper" x="18" y="12" width="154" height="10" rx="2"/>
+  <line class="fine" x1="42" y1="22" x2="42" y2="130"/>
+  <rect class="paper" x="16" y="82" width="158" height="8" rx="2"/>
+  <rect class="paper" x="78" y="70" width="32" height="32" rx="3"/>
+  <circle class="fine" cx="94" cy="86" r="8"/>
+  <line class="fine" x1="94" y1="80" x2="94" y2="92"/>
+  <line class="fine" x1="88" y1="86" x2="100" y2="86"/>
+  <path class="paper" d="M88 102 L100 102 L94 111 Z"/>
+  <path class="accent" d="M84 140 L84 124 C 84 118, 88 114, 94 114 C 100 114, 104 118, 104 124 L104 140 Z"/>
+  <line class="fine" x1="85" y1="122" x2="103" y2="122"/>
+  <line class="fine" x1="84" y1="130" x2="104" y2="130"/>
+  <rect class="paper" x="20" y="140" width="150" height="6" rx="1"/>
+  <rect class="soft" x="34" y="146" width="122" height="4"/>
+  <circle class="paper" cx="30" cy="150" r="3"/>
+  <circle class="paper" cx="160" cy="150" r="3"/>
+  <rect class="paper" x="8" y="152" width="176" height="24" rx="3"/>
+  <line class="fine" x1="40" y1="164" x2="150" y2="164"/>
+  <rect class="dark" x="14" y="158" width="16" height="3" rx="1"/>
+  <rect class="paper" x="14" y="166" width="9" height="5" rx="1"/>
+  <path class="fine" d="M184 152 L192 146"/>
+  <rect class="paper" x="186" y="128" width="32" height="24" rx="3"/>
+  <rect class="soft" x="190" y="131" width="24" height="15" rx="1"/>
+  <circle class="paper" cx="202" cy="160" r="5"/>
+  <rect class="paper" x="14" y="176" width="14" height="5" rx="1"/>
+  <rect class="paper" x="164" y="176" width="14" height="5" rx="1"/>
+</svg>

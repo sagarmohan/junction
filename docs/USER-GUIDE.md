@@ -6,10 +6,11 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 103._
+_Last updated for version 0.6.0, build 109._
 
 ## Contents
 
+- Getting Started
 - The Junction tour
 - Before you start
 - Connecting to the printer
@@ -31,6 +32,29 @@ _Last updated for version 0.6.0, build 103._
 - Troubleshooting
 
 ---
+
+## Getting Started
+
+The first time you open Junction, a set of **Getting Started** cards walks you through
+setup, each with a sketch:
+
+1. **Welcome**: what Junction does.
+2. **Plug in the printer and add an SD card**: connect the printer to the Mac with a USB
+   data cable, switch it on, and push an empty microSD card into the printer's card slot.
+3. **Connect to the printer**: choose the `usbserial-…` port and press **Connect**.
+4. **Ask Claude for something to print**: the easiest way to start. Claude designs a
+   model and sends ready-to-print G-code to your Print Queue, with no slicing needed.
+   **Connect to Claude…** sets it up. Claude can't start a print; you press Print.
+5. **Print from the queue**: Junction puts the file on the card, then prints from it.
+   **Open Print Queue** opens the queue.
+6. **Slice your own models (optional)**: for model files of your own. **Set Up Slicer…**
+   opens Settings › Slicer, where you pick PrusaSlicer or OrcaSlicer and Junction
+   downloads it. You don't need a slicer to print what Claude makes.
+7. **You're ready to print**: **Watch the Tour** or **Open the Guide**.
+
+Use **Next** and **Back**, the arrow keys, or the dots to move between cards. **Skip** or
+Esc closes them. Open them again any time from **Help › Getting Started**. People
+updating from an earlier build see What's New instead.
 
 ## The Junction tour
 

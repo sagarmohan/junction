@@ -18,6 +18,7 @@ struct ContentView: View {
     @State private var showSplash = !LaunchScreenState.hasShown && UserDefaults.standard.object(forKey: "showLaunchScreen") as? Bool ?? true
     /// The build last opened, when this launch is the first of a newer build.
     @State private var whatsNewSince: Int?
+    @State private var showGettingStarted = false
     @AppStorage("simSpeed") private var simSpeed: Double = 60
     @AppStorage("connectionExpanded") private var connectionExpanded = false
     @AppStorage("sidebar.upNextExpanded") private var upNextExpanded = true
@@ -590,13 +591,26 @@ struct ContentView: View {
             // First launch of a new build: What's New takes the place of the launch screen.
             guard !LaunchScreenState.checkedWhatsNew else { return }
             LaunchScreenState.checkedWhatsNew = true
-            if WhatsNew.shouldShowAtLaunch() {
+            if GettingStarted.shouldShowAtLaunch() {
+                // First launch ever: Getting Started instead of the splash and What's New.
+                WhatsNew.markSeen()
+                showSplash = false
+                LaunchScreenState.hasShown = true
+                showGettingStarted = true
+            } else if WhatsNew.shouldShowAtLaunch() {
                 let since = UserDefaults.standard.integer(forKey: WhatsNew.lastSeenKey)
                 WhatsNew.markSeen()
                 showSplash = false
                 LaunchScreenState.hasShown = true
                 whatsNewSince = since
             }
+        }
+        .sheet(isPresented: $showGettingStarted) {
+            GettingStartedSheet { showGettingStarted = false }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .junctionShowGettingStarted)) { _ in
+            whatsNewSince = nil
+            showGettingStarted = true
         }
         .onReceive(NotificationCenter.default.publisher(for: .junctionShowWhatsNew)) { _ in
             whatsNewSince = WhatsNew.currentBuild - 1

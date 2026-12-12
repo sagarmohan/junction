@@ -246,6 +246,17 @@ time and the 3D view still work.
   `whatsNew.lastSeenBuild` and there are newer sections, a sheet shows them (up to 6; only
   the newest when nothing was recorded) instead of the launch screen, and the build is
   recorded. Help › What's New in Junction shows it again.
+- **Getting Started:** `GettingStarted.swift`. Seven cards in a sheet (640×600): welcome,
+  plug in USB + empty SD card, connect, ask Claude (the novice path: Claude makes the
+  G-code, no slicing), print from the queue, slice your own (optional), ready. Shown at launch only on a fresh install (`gettingStarted.seen` false and no
+  `whatsNew.lastSeenBuild`), in place of the launch screen and What's New, which is then
+  marked seen. Help › Getting Started reopens it. Next/Back, arrow keys, the dots, Skip and
+  Esc; card buttons open Settings › Slicer (`SettingsLink` after `SettingsTab.slicer.select()`), the Print Queue, Connect to Claude,
+  the tour and the Guide. The sketches: plain SVG in `design/getting-started/`, turned by
+  `scripts/sketch-art.py` into wobbled point lists in `GettingStartedArt.swift`, drawn by
+  `SketchArt.swift` (Canvas, two pen passes, light and dark colours, small looping slide
+  and blink animations, still under Reduce Motion). A generic bed-slinger printer, no
+  maker's branding.
 - **Launch screen:** an overlay on the main window once per launch with the icon, name,
   version and "Simplifying 3D printing for the masses"; fades after 2.2 s or on a click or
   key. `showLaunchScreen` (default on).
@@ -452,6 +463,8 @@ the app checks it every 2 s).
 | `HistoryView.swift` | Print History window |
 | `Guide.swift` | Guide topics, tip cards, Guide window |
 | `LaunchScreen.swift` | Launch screen |
+| `GettingStarted.swift` | Getting Started cards and Help menu item |
+| `SketchArt.swift`, `GettingStartedArt.swift` | Sketch drawing and the generated card art |
 | `JunctionMCP/main.swift` | `junction-mcp`, the MCP server for Claude |
 
 ## 9. Build and release

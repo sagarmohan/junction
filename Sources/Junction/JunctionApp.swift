@@ -43,6 +43,7 @@ struct JunctionApp: App {
         .windowToolbarStyle(.unified)
         .commands {
             CommandGroup(replacing: .help) {
+                GettingStartedMenuButton()
                 GuideMenuButton()
                 VideoMenuButton()
                 WhatsNewMenuButton()
