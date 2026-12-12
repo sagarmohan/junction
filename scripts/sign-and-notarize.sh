@@ -10,12 +10,17 @@
 #   ASC_KEY_ID, ASC_ISSUER_ID  App Store Connect API key
 #   ASC_KEY_P8                 base64 of the key's .p8 file
 # Optional: SKIP_NOTARIZE=1 signs only.
+# Optional: SANDBOX_TEST=1 (with APPLE_TEAM_ID) signs an APP_STORE build with the store's
+#   sandbox entitlements, so the App Store version can be tried on a Mac before submitting.
+#   It leaves out the two entitlements that need a provisioning profile
+#   (application-identifier, team-identifier); everything else matches the store build.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # Report every missing value at once (names only, never values).
 missing=()
 need=(APPLE_CERTS_P12 APPLE_CERTS_P12_PASSWORD KEYCHAIN_PASSWORD)
+[[ "${SANDBOX_TEST:-0}" == "1" ]] && need+=(APPLE_TEAM_ID)
 [[ "${SKIP_NOTARIZE:-0}" == "1" ]] || need+=(ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8)
 for v in "${need[@]}"; do [[ -n "${!v:-}" ]] || missing+=("$v"); done
 if (( ${#missing[@]} )); then
@@ -27,6 +32,7 @@ fi
 VERSION="${VERSION:-$(cat VERSION)}"
 APP="build/Junction.app"
 DMG="build/Junction-${VERSION}.dmg"
+[[ "${SANDBOX_TEST:-0}" == "1" ]] && DMG="build/Junction-${VERSION}-sandbox-test.dmg"
 [[ -d "$APP" ]] || { echo "Missing $APP; run ./make-app.sh --no-install first" >&2; exit 1; }
 
 source scripts/signing-keychain.sh
@@ -41,13 +47,28 @@ echo "Signing with a Developer ID Application identity."
 
 # --- Sign inside-out with the hardened runtime ----------------------------------------
 sign() { codesign --force --options runtime --timestamp --keychain "$KC" -s "$IDENTITY" "$@"; }
-sign "$APP/Contents/MacOS/junction-mcp"
-sign "$APP"
+if [[ "${SANDBOX_TEST:-0}" == "1" ]]; then
+  ENT="$TMP/entitlements"; mkdir -p "$ENT"
+  for f in Junction junction-mcp; do
+    sed "s/__TEAM_ID__/${APPLE_TEAM_ID}/g" "Resources/store/$f.entitlements" > "$ENT/$f.entitlements"
+    /usr/libexec/PlistBuddy -c "Delete :com.apple.application-identifier" "$ENT/$f.entitlements" 2>/dev/null || true
+    /usr/libexec/PlistBuddy -c "Delete :com.apple.developer.team-identifier" "$ENT/$f.entitlements" 2>/dev/null || true
+    plutil -lint "$ENT/$f.entitlements" >/dev/null
+  done
+  sign --identifier com.junctionprint.junction.mcp --entitlements "$ENT/junction-mcp.entitlements" "$APP/Contents/MacOS/junction-mcp"
+  sign --entitlements "$ENT/Junction.entitlements" "$APP"
+  echo "Sandbox test entitlements:"
+  codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -convert xml1 -o - - | sed -E "s/${APPLE_TEAM_ID}/TEAM/g"
+else
+  sign "$APP/Contents/MacOS/junction-mcp"
+  sign "$APP"
+fi
 codesign --verify --strict --deep --verbose=2 "$APP"
 codesign -dv --verbose=2 "$APP" 2>&1 | grep -E "^(Identifier|Format|flags|Runtime|Timestamp)" || true
 
 # --- Disk image ----------------------------------------------------------------------
 ./scripts/make-dmg.sh
+[[ "${SANDBOX_TEST:-0}" == "1" ]] && mv -f "build/Junction-${VERSION}.dmg" "$DMG"
 sign "$DMG"
 codesign --verify --verbose=2 "$DMG"
 

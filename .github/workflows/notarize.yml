@@ -6,6 +6,11 @@ name: Signed build
 
 on:
   workflow_dispatch:
+    inputs:
+      sandbox_test:
+        description: "App Store version (sandboxed) for testing on a Mac before submitting"
+        type: boolean
+        default: false
   push:
     branches: [main, 'claude/**']
 
@@ -19,6 +24,8 @@ jobs:
           fetch-depth: 0 # full history: the build number is the commit count
 
       - name: Build app
+        env:
+          SWIFT_FLAGS: ${{ inputs.sandbox_test && '-Xswiftc -DAPP_STORE' || '' }}
         run: ./make-app.sh --no-install
 
       - name: Sign, notarise and staple
@@ -29,6 +36,8 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          SANDBOX_TEST: ${{ inputs.sandbox_test && '1' || '0' }}
         run: ./scripts/sign-and-notarize.sh
 
       - name: Keep the .dmg
