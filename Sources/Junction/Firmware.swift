@@ -434,13 +434,7 @@ final class FirmwareUpdater {
         try fm.createDirectory(at: out, withIntermediateDirectories: true)
         let unzip = await ProcessRunner.run(URL(fileURLWithPath: "/usr/bin/ditto"), ["-x", "-k", file.path, out.path], timeout: 120)
         guard unzip.status == 0 else { throw FirmwareError("The .zip couldn't be opened.") }
-        var bins: [URL] = []
-        if let walker = fm.enumerator(at: out, includingPropertiesForKeys: nil) {
-            for case let url as URL in walker where url.pathExtension.lowercased() == "bin"
-                && !url.lastPathComponent.hasPrefix("._") && !url.path.contains("__MACOSX") {
-                bins.append(url)
-            }
-        }
+        let bins = binFiles(in: out)
         if bins.count == 1, let only = bins.first { return only }
         if let board, let name = FirmwareRelease.pick(bins.map(\.lastPathComponent), board: board, probe: probe),
            let match = bins.first(where: { $0.lastPathComponent == name }) {
@@ -448,6 +442,13 @@ final class FirmwareUpdater {
         }
         if bins.isEmpty { throw FirmwareError("There's no .bin firmware file in that .zip.") }
         throw FirmwareError("That .zip has \(bins.count) firmware files. Open it in Finder and choose the one for your board.")
+    }
+
+    private static func binFiles(in folder: URL) -> [URL] {
+        let all = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? []
+        return all.filter {
+            $0.pathExtension.lowercased() == "bin" && !$0.lastPathComponent.hasPrefix("._") && !$0.path.contains("__MACOSX")
+        }
     }
 
     /// Lets the user pick a file downloaded from Creality (or anywhere else).
