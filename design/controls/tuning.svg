@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">
+  <!-- three sliders -->
+  <line class="fine" x1="16" y1="40" x2="124" y2="40"/>
+  <line class="ink" x1="16" y1="40" x2="70" y2="40"/>
+  <circle class="paper" cx="70" cy="40" r="8"/>
+  <line class="fine" x1="16" y1="78" x2="124" y2="78"/>
+  <line class="ink" x1="16" y1="78" x2="100" y2="78"/>
+  <circle class="paper" cx="100" cy="78" r="8"/>
+  <line class="fine" x1="16" y1="116" x2="124" y2="116"/>
+  <line class="ink" x1="16" y1="116" x2="44" y2="116"/>
+  <circle class="paper" cx="44" cy="116" r="8"/>
+  <!-- speed dial -->
+  <path class="ink" d="M140 112 A46 46 0 0 1 232 112"/>
+  <path class="greenline" d="M148 112 A38 38 0 0 1 205 79"/>
+  <line class="fine" x1="186" y1="58" x2="186" y2="66"/>
+  <line class="fine" x1="148" y1="74" x2="154" y2="80"/>
+  <line class="fine" x1="224" y1="74" x2="218" y2="80"/>
+  <line class="ink" x1="186" y1="112" x2="210" y2="80"/>
+  <circle class="paper" cx="186" cy="112" r="7"/>
+  <line class="fine" x1="140" y1="126" x2="232" y2="126"/>
+</svg>

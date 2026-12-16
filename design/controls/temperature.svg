@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">
+  <!-- thermometer -->
+  <rect class="paper" x="26" y="14" width="18" height="100" rx="9"/>
+  <line class="warmline" x1="35" y1="112" x2="35" y2="44"/>
+  <circle class="warm" cx="35" cy="122" r="15"/>
+  <line class="fine" x1="50" y1="30" x2="60" y2="30"/>
+  <line class="fine" x1="50" y1="46" x2="57" y2="46"/>
+  <line class="fine" x1="50" y1="62" x2="60" y2="62"/>
+  <line class="fine" x1="50" y1="78" x2="57" y2="78"/>
+  <line class="fine" x1="50" y1="94" x2="60" y2="94"/>
+  <!-- hotend with rising heat -->
+  <path class="warmline" d="M88 46 C 94 38, 82 30, 88 20 C 92 14, 86 10, 88 4"/>
+  <path class="warmline" d="M102 44 C 108 36, 96 28, 102 18 C 106 12, 100 8, 102 2"/>
+  <path class="warmline" d="M116 46 C 122 38, 110 30, 116 20 C 120 14, 114 10, 116 4"/>
+  <rect class="paper" x="80" y="54" width="44" height="28" rx="3"/>
+  <line class="fine" x1="86" y1="64" x2="118" y2="64"/>
+  <line class="fine" x1="86" y1="72" x2="110" y2="72"/>
+  <path class="paper" d="M95 82 L109 82 L102 96 Z"/>
+  <rect class="soft" x="70" y="126" width="64" height="9" rx="2"/>
+  <!-- part-cooling fan -->
+  <rect class="paper" x="152" y="40" width="80" height="80" rx="12"/>
+  <circle class="fine" cx="192" cy="80" r="33"/>
+  <path class="soft" d="M192 80 C 186 66, 194 54, 208 54 C 206 66, 200 74, 192 80 Z"/>
+  <path class="soft" d="M192 80 C 206 74, 218 82, 218 96 C 206 94, 198 88, 192 80 Z"/>
+  <path class="soft" d="M192 80 C 198 94, 190 106, 176 106 C 178 94, 184 86, 192 80 Z"/>
+  <path class="soft" d="M192 80 C 178 86, 166 78, 166 64 C 178 66, 186 72, 192 80 Z"/>
+  <circle class="paper" cx="192" cy="80" r="7"/>
+  <circle class="fine" cx="160" cy="48" r="2.5"/>
+  <circle class="fine" cx="224" cy="48" r="2.5"/>
+  <circle class="fine" cx="160" cy="112" r="2.5"/>
+  <circle class="fine" cx="224" cy="112" r="2.5"/>
+</svg>

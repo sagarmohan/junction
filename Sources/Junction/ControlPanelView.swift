@@ -100,7 +100,7 @@ struct ControlPanelView: View {
     // MARK: - Motion
 
     private var motionCard: some View {
-        card("Motion", systemImage: "move.3d") {
+        card("Motion", systemImage: "move.3d", art: .controlMotion) {
             HStack {
                 Text(positionText).monospacedDigit().font(.callout)
                 Spacer()
@@ -178,7 +178,7 @@ struct ControlPanelView: View {
     // MARK: - Temperature
 
     private var temperatureCard: some View {
-        card("Temperature and fan", systemImage: "thermometer.medium") {
+        card("Temperature and fan", systemImage: "thermometer.medium", art: .controlTemperature) {
             heaterRow("Nozzle", current: printer.nozzleTemp, target: printer.nozzleTarget,
                       value: $nozzleTarget, range: 0...260) { printer.setNozzle($0) }
             heaterRow("Bed", current: printer.bedTemp, target: printer.bedTarget,
@@ -227,7 +227,7 @@ struct ControlPanelView: View {
     // MARK: - Extruder
 
     private var extruderCard: some View {
-        card("Extruder", systemImage: "arrow.down.to.line.compact") {
+        card("Extruder", systemImage: "arrow.down.to.line.compact", art: .controlExtruder) {
             Picker("Amount", selection: $extrudeAmount) {
                 Text("5 mm").tag(5.0)
                 Text("10 mm").tag(10.0)
@@ -259,7 +259,7 @@ struct ControlPanelView: View {
     // MARK: - Live tuning
 
     private var tuningCard: some View {
-        card("Live tuning", systemImage: "slider.horizontal.3") {
+        card("Live tuning", systemImage: "slider.horizontal.3", art: .controlTuning) {
             HStack {
                 Text("Speed").frame(width: 60, alignment: .leading)
                 Stepper("\(speedPercent)%", value: $speedPercent, in: 10...300, step: 5).monospacedDigit()
@@ -289,7 +289,7 @@ struct ControlPanelView: View {
     // MARK: - BLTouch
 
     private var bltouchCard: some View {
-        card("BLTouch", systemImage: "arrow.down.to.line") {
+        card("BLTouch", systemImage: "arrow.down.to.line", art: .controlBltouch) {
             HStack {
                 Text("Z offset").frame(width: 60, alignment: .leading)
                 Text(printer.probeOffsetZ.map { String(format: "%+.2f mm", $0) } ?? "—")
@@ -347,7 +347,7 @@ struct ControlPanelView: View {
     // MARK: - Leveling and settings
 
     private var levelingCard: some View {
-        card("Bed mesh and settings", systemImage: "square.grid.3x3") {
+        card("Bed mesh and settings", systemImage: "square.grid.3x3", art: .controlMesh) {
             Text(printer.levelingActive == false
                  ? "Leveling is off right now. Every print's start G-code probes a fresh mesh and turns it on."
                  : "Every print's start G-code probes a fresh mesh with the BLTouch before printing.")
@@ -389,15 +389,35 @@ struct ControlPanelView: View {
 
     // MARK: - Helpers
 
-    private func card<Content: View>(_ title: String, systemImage: String,
+    private func card<Content: View>(_ title: String, systemImage: String, art: SketchArt,
                                      @ViewBuilder content: () -> Content) -> some View {
         GroupBox {
             VStack(alignment: .leading, spacing: 10) { content() }
                 .padding(6)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .background(alignment: .bottomTrailing) { ControlCardArt(art: art, name: "control." + title) }
         } label: {
             Label(title, systemImage: systemImage)
         }
+    }
+}
+
+/// A line drawing of what a Control card does, faded behind its controls at the bottom
+/// right and fading out towards the buttons so it never competes with them.
+struct ControlCardArt: View {
+    let art: SketchArt
+    let name: String
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        SketchArtView(art: art, name: name, background: true)
+            .aspectRatio(art.width / art.height, contentMode: .fit)
+            .frame(maxWidth: 240, maxHeight: 150)
+            .opacity(scheme == .dark ? 0.16 : 0.13)
+            .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.55)],
+                                 startPoint: .leading, endPoint: .trailing))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

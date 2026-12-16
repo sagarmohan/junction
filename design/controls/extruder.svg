@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">
+  <!-- filament spool -->
+  <circle class="paper" cx="56" cy="62" r="44"/>
+  <circle class="fine" cx="56" cy="62" r="36"/>
+  <circle class="fine" cx="56" cy="62" r="30"/>
+  <circle class="fine" cx="56" cy="62" r="24"/>
+  <circle class="paper" cx="56" cy="62" r="12"/>
+  <circle class="dark" cx="56" cy="62" r="3"/>
+  <!-- filament into the gears and down to the nozzle -->
+  <path class="greenline" d="M92 36 C 132 20, 176 30, 176 62 L176 118"/>
+  <circle class="dashed" cx="160" cy="84" r="15"/>
+  <circle class="soft" cx="160" cy="84" r="11"/>
+  <circle class="fine" cx="160" cy="84" r="3"/>
+  <circle class="dashed" cx="192" cy="84" r="15"/>
+  <circle class="soft" cx="192" cy="84" r="11"/>
+  <circle class="fine" cx="192" cy="84" r="3"/>
+  <path class="fine" d="M146 70 A18 18 0 0 1 166 66"/>
+  <path class="fine" d="M206 70 A18 18 0 0 0 186 66"/>
+  <rect class="paper" x="160" y="108" width="32" height="18" rx="2"/>
+  <path class="paper" d="M169 126 L183 126 L176 140 Z"/>
+</svg>
