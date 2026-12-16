@@ -5,6 +5,17 @@ the release workflow copies that section into the GitHub Release notes.
 
 ## [Unreleased]
 
+### Added
+- **Update Firmware.** Printer › Update Firmware… (also in Printer Control) is a guided
+  firmware update for the Ender 3 V2. Junction reads which firmware the printer runs
+  (`M115`, on every connect), checks once a day for a new release of the community
+  Professional Firmware and downloads the right file for your main board (4.2.2 or 4.2.7)
+  and probe, or takes a file you downloaded from Creality. It copies the file to an SD
+  card in your Mac's card reader under a fresh name (older firmware files on the card are
+  moved into an old-firmware folder, nothing is deleted), then walks you through the
+  power-cycle that installs it, and tells you whether the printer came back with the new
+  version. Junction never installs firmware over USB.
+
 ### Fixed
 - **Opening the tour video crashed Junction** (build 90 and later), which also stopped any
   USB print. The tour now lives online (an unlisted YouTube video) and Watch the tour opens

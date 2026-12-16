@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 111._
+_Last updated for version 0.6.0, build 113._
 
 ## Contents
 
@@ -25,6 +25,7 @@ _Last updated for version 0.6.0, build 111._
 - The power-off check
 - Printer Control and the Console
 - The BLTouch
+- Updating the firmware
 - Settings
 - About Junction
 - Feedback and ratings
@@ -438,6 +439,47 @@ and highest point. A spread under about 0.2 mm is normal; much more and the bed 
 its knobs adjusting.
 
 The BLTouch controls are locked while a print or upload is running.
+
+## Updating the firmware
+
+The Ender 3 V2 installs new firmware from its SD card when you switch it on. Junction
+can't install firmware over USB (the printer's USB upload only carries text, and a
+firmware file isn't text), so it does everything around that step for you. Open
+**Printer › Update Firmware…** or **Update firmware…** in Printer Control.
+
+1. **Your printer.** Junction asks the printer which firmware it runs (`M115`, which is
+   safe at any time) every time it connects. Choose your **main board**, 4.2.2 or 4.2.7:
+   the printer can't report it, so look at the board under the bed's bottom cover, where
+   the version is printed next to the Creality logo. Leave **A BLTouch or CR Touch probe
+   is fitted** on if you have one.
+2. **Get the firmware.** Pick one:
+   - **Professional Firmware** is a free, community-maintained build that's updated a few
+     times a year. Junction checks its releases (once a day after connecting, or **Check
+     Now**) and says whether the release is newer than what your printer runs. **Download**
+     fetches the file for your board and probe. It replaces the printer's menus with its
+     own. Builds marked UBL use Unified Bed Leveling: make and save a mesh once from the
+     printer's menu, because the `G29` in Junction's start G-code doesn't probe a new
+     mesh on UBL.
+   - **Creality firmware** is what the printer came with. **Open Creality's Download
+     Page**, download the file for your board (and BLTouch, if fitted), then **Choose
+     Downloaded File…**. A .zip is fine; Junction finds the .bin inside.
+3. **Copy it to an SD card.** Put a card in your Mac's card reader. It must be FAT32
+   (MS-DOS FAT); 8 GB or smaller is safest. **Copy Firmware to Card…** puts the file in
+   the card's top folder with a new short name, such as `FW161523.bin`. The printer skips
+   a file name it has installed before, so every copy gets a fresh one. Other `.bin` files
+   in the top folder move into an `old-firmware` folder so the wrong one can't be
+   installed. Nothing is deleted.
+4. **Install it.** Wait until nothing is printing. Press **Disconnect**, unplug the USB
+   cable from the printer (the board keeps running on USB power otherwise, and won't
+   restart), switch the printer off, put the card in and switch it on. The screen stays
+   dark for 10 to 30 seconds while it installs; don't switch it off then. When the normal
+   screen appears, plug the USB cable back in and connect: Junction reads the version and
+   says whether the update worked. Then restore the default settings from the printer's
+   menu, set the BLTouch Z offset again and level the bed.
+
+If the screen stays dark or the version didn't change, copy the file to the card again
+(it gets a new name) and repeat step 4. A file for the wrong board doesn't damage the
+printer: install the right one the same way.
 
 ## Settings
 

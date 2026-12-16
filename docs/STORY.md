@@ -1,6 +1,6 @@
 # Why Junction exists
 
-_Last updated: build 103, version 0.6.0 (12 December 2026)._
+_Last updated: build 113, version 0.6.0 (16 December 2026)._
 
 ## The gap
 
@@ -48,6 +48,8 @@ Once Junction could watch, it was obvious what it should do next:
   though the computer still answers.
 - **Look after the bed:** BLTouch controls for the probe's Z offset and a colour map of
   the bed's shape.
+- **Keep the printer current:** a guided firmware update that finds the right file for the
+  board, puts it on an SD card and checks the printer came back on the new version.
 
 It started as a wish list of what an Ender should be able to do. Most of it is now in
 Junction, and the rest is on the roadmap. If something's missing for you, Help › Send

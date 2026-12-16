@@ -4,6 +4,13 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 113
+
+- **Update the printer's firmware.** Printer › Update Firmware… finds new firmware for
+  your board, downloads it, puts it on an SD card in your Mac's card reader and walks you
+  through switching the printer off and on to install it. Junction then checks the printer
+  really runs the new version. It never installs firmware over USB.
+
 ## Build 111
 
 - **Fixed: opening the tour video crashed Junction.** If a print was running over USB,
