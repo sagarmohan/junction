@@ -322,7 +322,7 @@ time and the 3D view still work.
   already has, which is copied and left where it is. It writes only to the queue's inbox
   (`Junction/Queue/Inbox`); the app moves files to `Queue/Files` and, after a print, to the
   Done folder. It never touches the printer.
-- **Connect to Claude** (Junction menu, Queue window): three steps. (1) Runs
+- **Connect to Claude** (Junction menu, Queue window): four steps. (1) Runs
   `junction-mcp` with `initialize` and `tools/list` to check it answers. (2) Claude Desktop
   (bundle id `com.anthropic.claudefordesktop`): adds `mcpServers.junction.command` to
   `~/Library/Application Support/Claude/claude_desktop_config.json`, keeping other keys and
@@ -331,7 +331,15 @@ time and the 3D view still work.
   `~/.claude/local`, `/opt/homebrew/bin` or `/usr/local/bin` and runs
   `claude mcp add --scope user junction <path>` (removing an older entry first); without
   the CLI it offers the command to copy. Status is read from those config files and
-  `~/.claude.json`.
+  `~/.claude.json`. (4) Muse Code (Meta's terminal agent): shown when `muse` is in
+  `~/.local/bin`, `~/.muse/bin`, `/opt/homebrew/bin` or `/usr/local/bin`, or
+  `~/.config/muse/` exists. Adds `mcp_servers.junction` = `{transport: "stdio", command:
+  <path>, args: []}` to `~/.config/muse/settings.json`, sets `schema_version: 1` if missing
+  (Muse Code won't start without it), keeps a `.junction-backup` copy and refuses invalid
+  JSON. The App Store build offers the snippet to copy instead. The Muse consumer app runs
+  in Meta's cloud and can't start a local stdio server, so it isn't supported.
+  `junction-mcp` reads `clientInfo.name` on `initialize`; a client whose name contains
+  "muse" marks queued files with source "Muse", otherwise "Claude".
 - **Model Marketplace (Beta)** (Printer → Model Marketplace (Beta)…, ⇧⌘L, or Marketplace in the
   sidebar). Hidden unless Settings › Marketplace › Show the Model Marketplace is on
   (`marketplace.enabled`, default off); with it off the sidebar section and menu item are

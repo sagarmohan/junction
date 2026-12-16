@@ -151,6 +151,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("1. Junction's Claude tools", "Junction checks its built-in connector works. Nothing to do."),
                 .step("2. Claude Desktop", "Press Connect, then restart Claude when asked."),
                 .step("3. Claude Code (optional)", "Only for people who use Claude Code in Terminal. If it isn't installed, this step shows a dash and you can skip it."),
+                .step("4. Muse Code (optional)", "Only for people who use Muse Code, Meta's agent that runs in Terminal. Press Connect. The Muse app runs in Meta's cloud and can't reach Junction."),
                 .text("Then try asking Claude: “Add ~/Downloads/cube.gcode to my Junction print queue.”"),
             ]
         case .power:

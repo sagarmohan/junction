@@ -178,7 +178,7 @@ struct SettingsView: View {
             } header: {
                 Text("Claude")
             } footer: {
-                Text("Connect Claude so it can add G-code to your Print Queue. Claude can never start a print; only you can.")
+                Text("Connect Claude (or Muse Code) so it can add G-code to your Print Queue. It can never start a print; only you can.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

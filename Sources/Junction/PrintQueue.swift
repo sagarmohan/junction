@@ -10,7 +10,7 @@ struct QueueItem: Codable, Identifiable, Equatable {
     /// File name inside `PrintQueue.filesDir`.
     var fileName: String
     var addedAt: Date
-    /// Where it came from: "Claude", "Finder" or "Junction".
+    /// Where it came from: "Claude", "Muse", "Finder" or "Junction".
     var source: String
     var note: String?
     var originalPath: String?

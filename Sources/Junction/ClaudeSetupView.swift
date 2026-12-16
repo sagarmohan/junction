@@ -2,8 +2,9 @@ import SwiftUI
 import AppKit
 import Observation
 
-/// Connects Claude Desktop and Claude Code to Junction's MCP server (`junction-mcp`), so
-/// Claude can add G-code to the print queue. Nothing here touches the printer.
+/// Connects Claude Desktop, Claude Code and Muse Code (Meta's terminal agent) to Junction's
+/// MCP server (`junction-mcp`), so they can add G-code to the print queue. Nothing here
+/// touches the printer.
 @MainActor
 @Observable
 final class ClaudeSetup {
@@ -32,8 +33,10 @@ final class ClaudeSetup {
     private(set) var code: Status = .checking
     private(set) var desktopNeedsRestart = false
     private(set) var claudeCLI: String?
+    private(set) var muse: Status = .checking
+    private(set) var museCLI: String?
 
-    var isConnected: Bool { desktop == .connected || code == .connected }
+    var isConnected: Bool { desktop == .connected || code == .connected || muse == .connected }
 
     // MARK: - Checking
 
@@ -45,10 +48,14 @@ final class ClaudeSetup {
             desktop = !installed ? .missing : (UserDefaults.standard.bool(forKey: Self.desktopDoneKey) ? .connected : .notConnected)
             claudeCLI = nil
             code = UserDefaults.standard.bool(forKey: Self.codeDoneKey) ? .connected : .notConnected
+            museCLI = nil
+            muse = UserDefaults.standard.bool(forKey: Self.museDoneKey) ? .connected : .notConnected
         } else {
             desktop = desktopStatus()
             claudeCLI = Self.findClaudeCLI()
             code = codeStatus()
+            museCLI = Self.findMuseCLI()
+            muse = museStatus()
         }
         Task { await testServer() }
     }
@@ -73,6 +80,11 @@ final class ClaudeSetup {
 
     func markAdded(desktop isDesktop: Bool, _ added: Bool) {
         UserDefaults.standard.set(added, forKey: isDesktop ? Self.desktopDoneKey : Self.codeDoneKey)
+        refresh()
+    }
+
+    func markMuseAdded(_ added: Bool) {
+        UserDefaults.standard.set(added, forKey: Self.museDoneKey)
         refresh()
     }
 
@@ -121,6 +133,80 @@ final class ClaudeSetup {
             """
         let result = await Self.run(path, [], input: input)
         server = result.output.contains("add_to_queue") ? .working : .failed("junction-mcp didn't answer as expected.")
+    }
+
+    // MARK: - Muse Code
+
+    // Muse Code is Meta's terminal agent. It reads MCP servers from the "mcp_servers"
+    // block of ~/.config/muse/settings.json, which must carry "schema_version": 1.
+    // (The Muse app itself runs in Meta's cloud, so it can't start a program on this Mac.)
+
+    static let museDoneKey = "muse.addedByHand"
+    static var museConfig: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/muse/settings.json")
+    }
+
+    /// The "junction" entry Junction puts in Muse Code's settings.
+    static var museEntry: [String: Any] { ["transport": "stdio", "command": serverPath, "args": [String]()] }
+
+    /// What the user adds to ~/.config/muse/settings.json by hand (App Store build).
+    static var museSnippet: String {
+        """
+        {
+          "schema_version": 1,
+          "mcp_servers": {
+            "junction": {
+              "transport": "stdio",
+              "command": "\(serverPath)",
+              "args": []
+            }
+          }
+        }
+        """
+    }
+
+    static func findMuseCLI() -> String? {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let candidates = ["\(home)/.local/bin/muse", "\(home)/.muse/bin/muse", "/opt/homebrew/bin/muse",
+                          "/usr/local/bin/muse", "\(home)/.npm-global/bin/muse"]
+        return candidates.first { FileManager.default.isExecutableFile(atPath: $0) }
+    }
+
+    private func museStatus() -> Status {
+        let hasSettings = FileManager.default.fileExists(atPath: Self.museConfig.deletingLastPathComponent().path)
+        guard museCLI != nil || hasSettings else { return .missing }
+        let servers = (Self.readJSON(Self.museConfig)?["mcp_servers"] as? [String: Any]) ?? [:]
+        let entry = servers["junction"] as? [String: Any]
+        return entry?["command"] as? String == Self.serverPath ? .connected : .notConnected
+    }
+
+    /// Adds Junction to Muse Code's settings, keeping everything else and a backup.
+    func connectMuse() {
+        let url = Self.museConfig
+        do {
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            var root: [String: Any] = [:]
+            if FileManager.default.fileExists(atPath: url.path) {
+                guard let existing = Self.readJSON(url) else {
+                    muse = .failed("Muse Code's settings file isn't valid JSON, so Junction left it alone.")
+                    return
+                }
+                root = existing
+                let backup = url.appendingPathExtension("junction-backup")
+                try? FileManager.default.removeItem(at: backup)
+                try FileManager.default.copyItem(at: url, to: backup)
+            }
+            // Muse Code refuses to start without a schema version.
+            if root["schema_version"] == nil { root["schema_version"] = 1 }
+            var servers = root["mcp_servers"] as? [String: Any] ?? [:]
+            servers["junction"] = Self.museEntry
+            root["mcp_servers"] = servers
+            let data = try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+            try data.write(to: url, options: .atomic)
+            muse = .connected
+        } catch {
+            muse = .failed(error.localizedDescription)
+        }
     }
 
     // MARK: - Connecting
@@ -230,7 +316,7 @@ struct ClaudeSetupView: View {
                 Image(systemName: "sparkles").font(.largeTitle).foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Connect Junction to Claude").font(.title2.weight(.semibold))
-                    Text("Claude can then add G-code to your print queue. Only you can start a print.")
+                    Text("Claude can then add G-code to your print queue. Only you can start a print. Muse Code works too.")
                         .foregroundStyle(.secondary)
                 }
             }
@@ -273,10 +359,25 @@ struct ClaudeSetupView: View {
                 }
             }
 
+            step(4, "Muse Code (optional)", status: setup.muse == .missing ? .skipped : setup.muse, detail: museDetail) {
+                if Distribution.isAppStore {
+                    if setup.muse == .notConnected {
+                        VStack(alignment: .trailing, spacing: 6) {
+                            Button("Copy settings") { copy(ClaudeSetup.museSnippet) }
+                            Button("I've added it") { setup.markMuseAdded(true) }
+                        }
+                    } else if setup.muse == .connected {
+                        Button("Undo") { setup.markMuseAdded(false) }
+                    }
+                } else if setup.muse == .notConnected || isFailed(setup.muse) {
+                    Button("Connect") { setup.connectMuse() }
+                }
+            }
+
             if setup.isConnected {
                 GroupBox {
                     HStack {
-                        Text("Try asking Claude: “\(ClaudeSetup.examplePrompt)”")
+                        Text("Try asking \(setup.desktop == .connected || setup.code == .connected ? "Claude" : "Muse"): “\(ClaudeSetup.examplePrompt)”")
                             .textSelection(.enabled)
                         Spacer()
                         Button("Copy") { copy(ClaudeSetup.examplePrompt) }
@@ -293,7 +394,7 @@ struct ClaudeSetupView: View {
             }
         }
         .padding(24)
-        .frame(width: 560, height: Distribution.isAppStore ? 560 : 460)
+        .frame(width: 560, height: Distribution.isAppStore ? 660 : 540)
         .onAppear { setup.refresh() }
     }
 
@@ -363,6 +464,21 @@ struct ClaudeSetupView: View {
         }
     }
 
+    private var museDetail: String {
+        switch setup.muse {
+        case .checking: return "Checking…"
+        case .missing:
+            return "Not on this Mac. This step is only for Muse Code, Meta's agent that runs in Terminal. The Muse app runs in Meta's cloud, so it can't reach Junction."
+        case .notConnected:
+            return Distribution.isAppStore
+                ? "Only if you use Muse Code, Meta's agent that runs in Terminal. Press Copy settings and add it to ~/.config/muse/settings.json. If the file already has \"mcp_servers\", add just the \"junction\" entry inside it. Then press I've added it."
+                : "Only if you use Muse Code, Meta's agent that runs in Terminal. Adds Junction to its settings (a backup is kept)."
+        case .connected: return "Connected. New Muse Code sessions can use Junction. Type /mcp in Muse to check."
+        case .failed(let s): return s
+        case .working, .skipped: return ""
+        }
+    }
+
     private func color(_ s: ClaudeSetup.Status) -> Color {
         switch s {
         case .connected, .working: return .green
@@ -405,7 +521,8 @@ struct ClaudeConnectionStatus: View {
         var apps: [String] = []
         if setup.desktop == .connected { apps.append("Claude Desktop") }
         if setup.code == .connected { apps.append("Claude Code") }
-        return apps.isEmpty ? "Not connected to Claude" : "Connected to " + apps.joined(separator: " and ")
+        if setup.muse == .connected { apps.append("Muse Code") }
+        return apps.isEmpty ? "Not connected to Claude" : "Connected to " + ListFormatter.localizedString(byJoining: apps)
     }
 }
 

@@ -18,6 +18,12 @@ the release workflow copies that section into the GitHub Release notes.
   can't reset boards that restart on DTR and kill an SD print.
 
 ### Added
+- **Muse Code can use Junction too.** Connect to Claude now has a fourth, optional step for
+  Muse Code, Meta's AI agent that runs in Terminal. Press **Connect** and Junction adds
+  itself to Muse Code's settings (keeping a backup), so Muse can add G-code to your Print
+  Queue, list it and remove items, just like Claude. Like Claude, it can never start a
+  print. Files Muse adds are marked "From Muse". The Muse app itself runs in Meta's cloud,
+  so it can't reach Junction on your Mac; only Muse Code can.
 - **Try a Sample Print** (Help menu). Plays a built-in 20 mm cube, sliced for the Ender 3 V2
   3D Printer, in Simulate at 300×, so you can see the print view with no printer or files.
 - **Getting Started cards.** The first time Junction opens, seven cards with hand-drawn

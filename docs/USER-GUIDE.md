@@ -321,7 +321,7 @@ can add files, list the queue and remove items. **Claude can never start a print
 control the printer.** Only you can.
 
 Open **Junction › Connect to Claude…** (also in Settings › Claude and the Queue window).
-The window shows three steps:
+The window shows four steps:
 
 1. **Junction's Claude tools.** Junction checks its built-in connector works. Nothing to do.
 2. **Claude Desktop.** If the Claude app is installed, press **Connect**. Junction adds
@@ -330,10 +330,15 @@ The window shows three steps:
 3. **Claude Code (optional).** Only for people who use Claude Code, Anthropic's
    command-line tool. If it's installed, press **Connect**; if not, this step shows a dash
    and you can ignore it. Claude Desktop alone is enough.
+4. **Muse Code (optional).** Only for people who use Muse Code, Meta's AI agent that runs
+   in Terminal. Press **Connect** and Junction adds itself to Muse Code's settings
+   (`~/.config/muse/settings.json`, keeping a backup). New Muse Code sessions can then use
+   Junction; type `/mcp` in Muse to check. The Muse app itself runs in Meta's cloud, so it
+   can't reach Junction on your Mac.
 
 Once connected, try asking Claude: "Add ~/Downloads/cube.gcode to my Junction print
-queue." The file appears in the Print Queue marked as coming from Claude, and you decide when to
-print it.
+queue." The file appears in the Print Queue marked as coming from Claude (or Muse), and you decide
+when to print it.
 
 ### Where Claude's files go
 
