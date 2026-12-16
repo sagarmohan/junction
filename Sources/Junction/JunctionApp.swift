@@ -81,6 +81,7 @@ struct JunctionApp: App {
             CommandMenu("Printer") {
                 ControlMenuButton()
                 OpenConsoleButton(withShortcut: true)
+                FirmwareMenuButton()
                 QueueMenuButton()
                 HistoryMenuButton()
                 SliceMenuButton()
@@ -108,6 +109,12 @@ struct JunctionApp: App {
         Window("Slice", id: "slice") {
             SliceView()
                 .frame(minWidth: 900, minHeight: 600)
+        }
+        .windowResizability(.contentMinSize)
+
+        Window("Update Firmware", id: "firmware") {
+            FirmwareUpdateView()
+                .environment(printer)
         }
         .windowResizability(.contentMinSize)
 

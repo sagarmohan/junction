@@ -6,6 +6,7 @@ import AppKit
 /// SD card; risky actions ask for confirmation first.
 struct ControlPanelView: View {
     @Environment(PrinterModel.self) private var printer
+    @Environment(\.openWindow) private var openWindow
 
     @State private var step: Double = 10
     @State private var extrudeAmount: Double = 10
@@ -382,6 +383,18 @@ struct ControlPanelView: View {
                 Button("Show settings") {
                     printer.reportSettings()
                     showReport = true
+                }
+            }
+            HStack {
+                Button("Update firmware…") {
+                    openWindow(id: "firmware")
+                    NSApp.activate(ignoringOtherApps: true)
+                }
+                .help("Download new firmware and put it on an SD card, with step-by-step help")
+                if FirmwareUpdater.shared.updateAvailable {
+                    Text("New version available").font(.caption.weight(.medium)).foregroundStyle(.green)
+                } else if let fw = FirmwareUpdater.shared.installed {
+                    Text(fw.shortName).font(.caption).foregroundStyle(.secondary)
                 }
             }
         }

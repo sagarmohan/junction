@@ -293,6 +293,8 @@ final class PrinterModel {
             try? await Task.sleep(for: .seconds(2))
             guard let self, self.connection == .connected else { return }
             self.requestAutoReports()
+            // Which firmware is this? Read-only; also lets Junction spot a firmware update.
+            self.readFirmwareVersion()
         }
         pollTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.pollIfQuiet() }
@@ -436,6 +438,7 @@ final class PrinterModel {
         }
 
         parseBLTouchLine(line)
+        parseFirmwareLine(line)
 
         // SD card file list (M20)
         if line.hasPrefix("Begin file list") { collectingFiles = []; return }
