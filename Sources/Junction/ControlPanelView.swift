@@ -3,10 +3,15 @@ import AppKit
 
 /// The Printer Control window. Every button sends commands only when pressed. Motion,
 /// homing, extrusion, leveling and starting a print are locked while a job is on the
-/// SD card; risky actions ask for confirmation first.
+/// SD card; risky actions ask for confirmation first. The look (cards, buttons, chips,
+/// pills, jog pad) lives in ControlStyles.swift.
 struct ControlPanelView: View {
     @Environment(PrinterModel.self) private var printer
+<<<<<<< HEAD
     @Environment(\.openWindow) private var openWindow
+=======
+    @Environment(\.colorScheme) private var scheme
+>>>>>>> origin/claude/project-thread-dnsyf8
 
     @State private var step: Double = 10
     @State private var extrudeAmount: Double = 10
@@ -49,7 +54,11 @@ struct ControlPanelView: View {
             }
             .padding(20)
         }
-        .frame(minWidth: 1220, minHeight: 640)
+        .background(ControlTheme.windowBackground(scheme))
+        .buttonStyle(ControlButtonStyle())
+        .fontDesign(.rounded)
+        .tint(ControlTheme.green)
+        .frame(minWidth: 1260, minHeight: 680)
         .disabled(!printer.canControl)
         .sheet(isPresented: $showReport) { ReportSheet() }
         .task(id: printer.canControl) {
@@ -69,138 +78,154 @@ struct ControlPanelView: View {
 
     @ViewBuilder
     private var statusBanner: some View {
-        statusText
-    }
-
-    @ViewBuilder
-    private var statusText: some View {
         if !printer.canControl {
             banner("Not connected. Connect to the printer in the main window to use these controls.",
                    systemImage: "cable.connector.slash", color: .secondary)
         } else if printer.isPrinting {
             banner("Printing. Motion, homing, extrusion and leveling are locked. Live tuning, temperatures, fan, pause and stop still work.",
-                   systemImage: "lock.fill", color: .orange)
+                   systemImage: "lock.fill", color: ControlTheme.orange)
         } else if printer.isPaused {
             banner("Print paused. Motion is locked until you resume or stop the print.",
-                   systemImage: "pause.circle.fill", color: .orange)
+                   systemImage: "pause.circle.fill", color: ControlTheme.orange)
         } else {
             banner("Connected and idle. Commands are sent as soon as you press a button.",
-                   systemImage: "checkmark.circle.fill", color: .green)
+                   systemImage: "checkmark.circle.fill", color: ControlTheme.green)
         }
     }
 
     private func banner(_ text: String, systemImage: String, color: Color) -> some View {
-        Label(text, systemImage: systemImage)
-            .font(.callout)
-            .foregroundStyle(color)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(10)
-            .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return Label {
+            Text(text).foregroundStyle(.primary)
+        } icon: {
+            Image(systemName: systemImage).foregroundStyle(color)
+        }
+        .font(.system(size: 13, design: .rounded))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(shape.fill(color.opacity(0.08)))
+        .overlay(shape.strokeBorder(color.opacity(0.35)))
     }
 
     // MARK: - Motion
 
     private var motionCard: some View {
-        card("Motion", systemImage: "move.3d", art: .controlMotion) {
+        ControlCard(title: "Motion", systemImage: "move.3d", art: .controlMotion) {
             HStack {
-                Text(positionText).monospacedDigit().font(.callout)
+                Text(positionText)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
                 Spacer()
                 Button { printer.refreshPosition() } label: { Image(systemName: "arrow.clockwise") }
+                    .buttonStyle(ControlIconButtonStyle())
                     .help("Ask the printer for its position (M114)")
             }
-            HStack {
-                Text("Home").foregroundStyle(.secondary)
-                Button("All") { printer.home() }
+            HStack(spacing: 6) {
+                RowLabel("Home")
+                Button { printer.home() } label: { Label("All", systemImage: "house") }
                 Button("X") { printer.home(["X"]) }
                 Button("Y") { printer.home(["Y"]) }
                 Button("Z") { printer.home(["Z"]) }
             }
             .disabled(!printer.canMove)
 
-            Picker("Step", selection: $step) {
-                Text("0.1").tag(0.1)
-                Text("1").tag(1.0)
-                Text("10").tag(10.0)
-                Text("50").tag(50.0)
+            HStack(spacing: 6) {
+                RowLabel("Step")
+                ChipPicker(options: [("0.1 mm", 0.1), ("1 mm", 1.0), ("10 mm", 10.0), ("50 mm", 50.0)],
+                           selection: $step)
             }
-            .pickerStyle(.segmented)
 
-            HStack(alignment: .center, spacing: 24) {
-                Grid(horizontalSpacing: 6, verticalSpacing: 6) {
-                    GridRow {
-                        Color.clear.frame(width: 1, height: 1)
-                        jogButton("Y+", "Y", +1, "arrow.up")
-                        Color.clear.frame(width: 1, height: 1)
-                    }
-                    GridRow {
-                        jogButton("X−", "X", -1, "arrow.left")
-                        Image(systemName: "scope").foregroundStyle(.secondary)
-                        jogButton("X+", "X", +1, "arrow.right")
-                    }
-                    GridRow {
-                        Color.clear.frame(width: 1, height: 1)
-                        jogButton("Y−", "Y", -1, "arrow.down")
-                        Color.clear.frame(width: 1, height: 1)
-                    }
-                }
-                VStack(spacing: 6) {
-                    jogButton("Z+", "Z", +1, "arrow.up.to.line")
-                    jogButton("Z−", "Z", -1, "arrow.down.to.line")
-                }
-            }
-            .frame(maxWidth: .infinity)
+            jogPad
 
             if printer.canMove && printer.homedAxes.isEmpty {
                 Text("Home first: jogging unlocks for each axis once it's homed.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            HStack {
-                Button("Move to center") { printer.moveToCenter() }
+            HStack(spacing: 6) {
+                Button { printer.moveToCenter() } label: { Label("Move to center", systemImage: "scope") }
                     .disabled(!printer.canMove || !printer.homedAxes.isSuperset(of: ["X", "Y", "Z"]))
-                Button("Motors off") { printer.motorsOff() }
+                Button { printer.motorsOff() } label: { Label("Motors off", systemImage: "power") }
                     .disabled(!printer.canMove)
                     .help("Disable steppers (M84). Axes must be homed again.")
             }
         }
     }
 
+    /// A round XY pad with a separate Z column.
+    private var jogPad: some View {
+        HStack(alignment: .center, spacing: 26) {
+            ZStack {
+                Circle()
+                    .fill(Color.primary.opacity(0.04))
+                    .overlay(Circle().strokeBorder(Color.primary.opacity(0.08)))
+                    .frame(width: 136, height: 136)
+                Circle()
+                    .strokeBorder(ControlTheme.green, lineWidth: 1.5)
+                    .frame(width: 16, height: 16)
+                jogButton("Y+", "Y", +1, "arrow.up").offset(y: -45)
+                jogButton("Y−", "Y", -1, "arrow.down").offset(y: 45)
+                jogButton("X−", "X", -1, "arrow.left").offset(x: -45)
+                jogButton("X+", "X", +1, "arrow.right").offset(x: 45)
+            }
+            .frame(width: 136, height: 136)
+            VStack(spacing: 10) {
+                jogButton("Z+", "Z", +1, "arrow.up.to.line")
+                jogButton("Z−", "Z", -1, "arrow.down.to.line")
+            }
+            .padding(6)
+            .background(Capsule().fill(Color.primary.opacity(0.04)))
+            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08)))
+        }
+        .padding(.leading, 8)
+    }
+
     private func jogButton(_ label: String, _ axis: String, _ sign: Double, _ symbol: String) -> some View {
         Button { printer.jog(axis, by: sign * step) } label: {
-            Label(label, systemImage: symbol).labelStyle(.titleAndIcon).frame(minWidth: 52)
+            VStack(spacing: 1) {
+                Image(systemName: symbol).font(.system(size: 13, weight: .semibold))
+                Text(label).font(.system(size: 9.5, weight: .semibold, design: .rounded)).foregroundStyle(.secondary)
+            }
         }
+        .buttonStyle(JogButtonStyle())
         .disabled(!printer.canMove || !printer.homedAxes.contains(axis))
+        .accessibilityLabel("Jog \(label)")
     }
 
     private var positionText: String {
         guard let p = printer.position else { return "Position unknown" }
-        return String(format: "X %.1f   Y %.1f   Z %.2f", p.x, p.y, p.z)
+        return String(format: "X %.1f  ·  Y %.1f  ·  Z %.2f", p.x, p.y, p.z)
     }
 
     // MARK: - Temperature
 
     private var temperatureCard: some View {
-        card("Temperature and fan", systemImage: "thermometer.medium", art: .controlTemperature) {
+        ControlCard(title: "Temperature and fan", systemImage: "thermometer.medium", art: .controlTemperature) {
             heaterRow("Nozzle", current: printer.nozzleTemp, target: printer.nozzleTarget,
                       value: $nozzleTarget, range: 0...260) { printer.setNozzle($0) }
             heaterRow("Bed", current: printer.bedTemp, target: printer.bedTarget,
                       value: $bedTarget, range: 0...100) { printer.setBed($0) }
-            HStack {
-                Text("Preheat").foregroundStyle(.secondary)
-                Button("PLA 210° / 60°") { printer.preheat(nozzle: 210, bed: 60) }
-                Button("PETG 235° / 80°") { printer.preheat(nozzle: 235, bed: 80) }
-                Button("Cool down") { printer.coolDown() }
+            HStack(spacing: 6) {
+                RowLabel("Preheat")
+                Button { printer.preheat(nozzle: 210, bed: 60) } label: { Label("PLA 210° / 60°", systemImage: "flame") }
+                Button { printer.preheat(nozzle: 235, bed: 80) } label: { Label("PETG 235° / 80°", systemImage: "flame") }
+                Button { printer.coolDown() } label: { Label("Cool down", systemImage: "snowflake") }
             }
             if printer.isPrinting {
                 Text("Changing temperatures mid-print affects the print. Use small steps.")
-                    .font(.caption).foregroundStyle(.orange)
+                    .font(.caption).foregroundStyle(ControlTheme.orange)
             }
-            Divider()
-            HStack {
-                Text("Fan").foregroundStyle(.secondary)
+            Divider().opacity(0.6)
+            HStack(spacing: 6) {
+                RowLabel("Fan")
                 Slider(value: $fanPercent, in: 0...100, step: 5) { editing in
                     if !editing { printer.setFan(percent: fanPercent) }
                 }
-                Text("\(Int(fanPercent))%").monospacedDigit().frame(width: 44, alignment: .trailing)
+                .controlSize(.small)
+                Text("\(Int(fanPercent))%")
+                    .font(.system(size: 12, design: .rounded)).monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .frame(width: 40, alignment: .trailing)
                 Button("Off") { fanPercent = 0; printer.setFan(percent: 0) }
             }
         }
@@ -208,45 +233,54 @@ struct ControlPanelView: View {
 
     private func heaterRow(_ name: String, current: Double?, target: Double?,
                            value: Binding<Int>, range: ClosedRange<Int>, set: @escaping (Int) -> Void) -> some View {
-        HStack {
-            Text(name).frame(width: 52, alignment: .leading)
+        HStack(spacing: 6) {
+            RowLabel(name)
             Text(current.map { String(format: "%.1f°", $0) } ?? "—")
-                .monospacedDigit().frame(width: 60, alignment: .trailing)
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(heatColor(current))
+                .frame(width: 56, alignment: .trailing)
             Text(target.map { String(format: "→ %.0f°", $0) } ?? "")
-                .monospacedDigit().foregroundStyle(.secondary).frame(width: 52, alignment: .leading)
-            Spacer()
-            Stepper(value: value, in: range, step: 5) {
-                TextField("", value: value, format: .number)
-                    .frame(width: 52)
-                    .multilineTextAlignment(.trailing)
-            }
+                .font(.system(size: 12, design: .rounded))
+                .monospacedDigit().foregroundStyle(.secondary)
+                .frame(width: 46, alignment: .leading)
+            Spacer(minLength: 4)
+            ValuePill(value: value, range: range, step: 5, unit: "°")
             Button("Set") { set(value.wrappedValue) }
+                .buttonStyle(ControlButtonStyle(kind: .primary))
             Button("Off") { set(0) }
         }
+    }
+
+    /// Warm colour once a heater is well above room temperature.
+    private func heatColor(_ temp: Double?) -> Color {
+        guard let temp else { return .secondary }
+        return temp >= 50 ? ControlTheme.orange : .primary
     }
 
     // MARK: - Extruder
 
     private var extruderCard: some View {
-        card("Extruder", systemImage: "arrow.down.to.line.compact", art: .controlExtruder) {
-            Picker("Amount", selection: $extrudeAmount) {
-                Text("5 mm").tag(5.0)
-                Text("10 mm").tag(10.0)
-                Text("25 mm").tag(25.0)
-                Text("50 mm").tag(50.0)
+        ControlCard(title: "Extruder", systemImage: "arrow.down.to.line.compact", art: .controlExtruder) {
+            HStack(spacing: 6) {
+                RowLabel("Amount")
+                ChipPicker(options: [("5 mm", 5.0), ("10 mm", 10.0), ("25 mm", 25.0), ("50 mm", 50.0)],
+                           selection: $extrudeAmount)
             }
-            .pickerStyle(.segmented)
-            HStack {
-                Button("Extrude") { printer.extrude(extrudeAmount) }
+            HStack(spacing: 6) {
+                Button { printer.extrude(extrudeAmount) } label: { Label("Extrude", systemImage: "drop") }
+                    .buttonStyle(ControlButtonStyle(kind: .primary))
                     .disabled(!printer.canMove || !printer.nozzleHotEnough)
-                Button("Retract") { printer.extrude(-extrudeAmount) }
+                Button { printer.extrude(-extrudeAmount) } label: { Label("Retract", systemImage: "arrow.up") }
                     .disabled(!printer.canMove || !printer.nozzleHotEnough)
                 Spacer()
-                Button("Filament change…") {
+                Button {
                     pending = PendingAction(
                         title: "Start a filament change?",
                         message: "Sends M600. The printer parks the nozzle, unloads the filament and waits for you to load the new one and confirm on its screen. Works mid-print if the firmware supports it.",
                         button: "Change filament") { printer.filamentChange() }
+                } label: {
+                    Label("Filament change…", systemImage: "arrow.triangle.2.circlepath")
                 }
             }
             .disabled(!printer.canControl)
@@ -260,28 +294,34 @@ struct ControlPanelView: View {
     // MARK: - Live tuning
 
     private var tuningCard: some View {
-        card("Live tuning", systemImage: "slider.horizontal.3", art: .controlTuning) {
-            HStack {
-                Text("Speed").frame(width: 60, alignment: .leading)
-                Stepper("\(speedPercent)%", value: $speedPercent, in: 10...300, step: 5).monospacedDigit()
+        ControlCard(title: "Live tuning", systemImage: "slider.horizontal.3", art: .controlTuning) {
+            HStack(spacing: 6) {
+                RowLabel("Speed")
+                ValuePill(value: $speedPercent, range: 10...300, step: 5, unit: "%")
                 Spacer()
                 Button("Set") { printer.setSpeed(percent: speedPercent) }
+                    .buttonStyle(ControlButtonStyle(kind: .primary))
                 Button("100%") { speedPercent = 100; printer.setSpeed(percent: 100) }
             }
-            HStack {
-                Text("Flow").frame(width: 60, alignment: .leading)
-                Stepper("\(flowPercent)%", value: $flowPercent, in: 50...150, step: 1).monospacedDigit()
+            HStack(spacing: 6) {
+                RowLabel("Flow")
+                ValuePill(value: $flowPercent, range: 50...150, step: 1, unit: "%")
                 Spacer()
                 Button("Set") { printer.setFlow(percent: flowPercent) }
+                    .buttonStyle(ControlButtonStyle(kind: .primary))
                 Button("100%") { flowPercent = 100; printer.setFlow(percent: 100) }
             }
-            HStack {
-                Text("Z offset").frame(width: 60, alignment: .leading)
+            HStack(spacing: 6) {
+                RowLabel("Z offset")
                 ForEach([-0.05, -0.01, 0.01, 0.05], id: \.self) { dz in
                     Button(String(format: "%+.2f", dz)) { printer.babystep(dz) }
+                        .buttonStyle(ChipButtonStyle())
                 }
+                .chipGroup()
                 Spacer()
-                Text(String(format: "%+.2f mm", printer.babystepTotal)).monospacedDigit().foregroundStyle(.secondary)
+                Text(String(format: "%+.2f mm", printer.babystepTotal))
+                    .font(.system(size: 12, design: .rounded))
+                    .monospacedDigit().foregroundStyle(.secondary)
             }
             .help("Babystep Z (M290) nudges the nozzle live during a print: − moves it closer to the bed. To keep a change for later prints, set the probe Z offset in the BLTouch card and save it.")
         }
@@ -290,14 +330,14 @@ struct ControlPanelView: View {
     // MARK: - BLTouch
 
     private var bltouchCard: some View {
-        card("BLTouch", systemImage: "arrow.down.to.line", art: .controlBltouch) {
-            HStack {
-                Text("Z offset").frame(width: 60, alignment: .leading)
+        ControlCard(title: "BLTouch", systemImage: "arrow.down.to.line", art: .controlBltouch) {
+            HStack(spacing: 6) {
+                RowLabel("Z offset")
                 Text(printer.probeOffsetZ.map { String(format: "%+.2f mm", $0) } ?? "—")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
                     .monospacedDigit()
-                    .frame(width: 72, alignment: .leading)
                 if printer.probeOffsetUnsaved {
-                    Text("Not saved").font(.caption).foregroundStyle(.orange)
+                    Text("Not saved").font(.caption).foregroundStyle(ControlTheme.orange)
                 }
                 Spacer()
                 Button {
@@ -307,26 +347,31 @@ struct ControlPanelView: View {
                 }
                 .help("Read the offset from the printer's settings (M503)")
             }
-            HStack {
+            HStack(spacing: 6) {
                 ForEach([-0.1, -0.05, 0.05, 0.1], id: \.self) { dz in
                     Button(String(format: "%+.2f", dz)) { printer.adjustProbeOffset(by: dz) }
+                        .buttonStyle(ChipButtonStyle())
                 }
+                .chipGroup()
                 Spacer()
-                Button("Save…") {
+                Button {
                     pending = PendingAction(
                         title: "Save the Z offset to the printer's memory?",
                         message: String(format: "Writes the Z offset (%+.2f mm) and the other current settings, including the bed mesh, to EEPROM (M500). They replace what the printer loads at startup.", printer.probeOffsetZ ?? 0),
                         button: "Save settings", destructive: true) { printer.saveSettings() }
+                } label: {
+                    Label("Save…", systemImage: "square.and.arrow.down")
                 }
+                .buttonStyle(ControlButtonStyle(kind: .warning))
                 .disabled(!printer.probeOffsetUnsaved)
             }
             .disabled(!printer.canMove || printer.probeOffsetZ == nil)
             .help("Probe Z offset (M851). More negative brings the nozzle closer to the bed. It's used from the next homing, which every print does.")
-            Divider()
-            HStack {
-                Text("Probe").frame(width: 60, alignment: .leading)
+            Divider().opacity(0.6)
+            HStack(spacing: 6) {
+                RowLabel("Probe")
                 ForEach(PrinterModel.ProbePin.allCases, id: \.self) { action in
-                    Button(action.rawValue) {
+                    Button {
                         if action == .selfTest {
                             pending = PendingAction(
                                 title: "Run the BLTouch self-test?",
@@ -335,6 +380,8 @@ struct ControlPanelView: View {
                         } else {
                             printer.probePin(action)
                         }
+                    } label: {
+                        Label(action.rawValue, systemImage: probeSymbol(action))
                     }
                     .help(action.help)
                 }
@@ -345,44 +392,65 @@ struct ControlPanelView: View {
         }
     }
 
+    private func probeSymbol(_ action: PrinterModel.ProbePin) -> String {
+        switch action {
+        case .selfTest: return "checkmark.circle"
+        case .deploy: return "arrow.down"
+        case .stow: return "arrow.up"
+        case .resetAlarm: return "arrow.counterclockwise"
+        }
+    }
+
     // MARK: - Leveling and settings
 
     private var levelingCard: some View {
-        card("Bed mesh and settings", systemImage: "square.grid.3x3", art: .controlMesh) {
+        ControlCard(title: "Bed mesh and settings", systemImage: "square.grid.3x3", art: .controlMesh) {
             Text(printer.levelingActive == false
                  ? "Leveling is off right now. Every print's start G-code probes a fresh mesh and turns it on."
                  : "Every print's start G-code probes a fresh mesh with the BLTouch before printing.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack {
-                Button("Auto-level…") {
+            HStack(spacing: 6) {
+                Button {
                     pending = PendingAction(
                         title: "Run auto bed leveling?",
                         message: "Homes all axes, then probes the bed with the BLTouch (G28, G29). It takes a few minutes. For best results preheat the bed first. The new mesh is used until the printer restarts unless you save it.",
                         button: "Level bed") { printer.autoLevel() }
+                } label: {
+                    Label("Auto-level…", systemImage: "square.grid.3x3")
                 }
+                .buttonStyle(ControlButtonStyle(kind: .primary))
                 .disabled(!printer.canMove)
-                Button("Show mesh") {
+                Button {
                     printer.showMesh()
                     showReport = true
+                } label: {
+                    Label("Show mesh", systemImage: "square.grid.3x3.topleft.filled")
                 }
                 .help("Show the current bed mesh as a colour map (M420 V)")
             }
-            HStack {
-                Button("Save to printer…") {
+            HStack(spacing: 6) {
+                Button {
                     pending = PendingAction(
                         title: "Save settings to the printer's memory?",
                         message: "Writes the current settings, including the bed mesh and the BLTouch Z offset, to EEPROM (M500). They replace what the printer loads at startup.",
                         button: "Save settings", destructive: true) { printer.saveSettings() }
+                } label: {
+                    Label("Save to printer…", systemImage: "square.and.arrow.down")
                 }
+                .buttonStyle(ControlButtonStyle(kind: .warning))
                 .disabled(!printer.canMove)
-                Button("Firmware info") {
+                Button {
                     printer.firmwareInfo()
                     showReport = true
+                } label: {
+                    Label("Firmware info", systemImage: "info.circle")
                 }
-                Button("Show settings") {
+                Button {
                     printer.reportSettings()
                     showReport = true
+                } label: {
+                    Label("Show settings", systemImage: "list.bullet.rectangle")
                 }
             }
             HStack {
@@ -398,41 +466,6 @@ struct ControlPanelView: View {
                 }
             }
         }
-    }
-
-    // MARK: - Helpers
-
-    private func card<Content: View>(_ title: String, systemImage: String, art: SketchArt,
-                                     @ViewBuilder content: () -> Content) -> some View {
-        GroupBox {
-            HStack(alignment: .center, spacing: 14) {
-                ControlCardArt(art: art, name: "control." + title)
-                VStack(alignment: .leading, spacing: 10) { content() }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(6)
-        } label: {
-            Label(title, systemImage: systemImage)
-        }
-    }
-}
-
-/// A faded line drawing of what a Control card does, in its own column on the left of the
-/// card so the controls never cover it.
-struct ControlCardArt: View {
-    let art: SketchArt
-    let name: String
-    @Environment(\.colorScheme) private var scheme
-
-    /// The drawing column's width. The Control window's minimum width allows for it.
-    static let width: CGFloat = 170
-
-    var body: some View {
-        SketchArtView(art: art, name: name, background: true)
-            .frame(width: Self.width, height: Self.width * art.height / art.width)
-            .opacity(scheme == .dark ? 0.32 : 0.26)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
     }
 }
 
