@@ -277,10 +277,13 @@ time and the 3D view still work.
   options below while on.
 - **Printer Control window:** motion, temperature and fan, extruder, live tuning,
   leveling and settings; see section 4 Each card has a faded line drawing of what it
-  controls in a 170 pt column on its left, beside the controls (`ControlCardArt`: the same
+  controls in a 150 pt column on its left, beside the controls (`ControlCardArt`: the same
   sketch pipeline as Getting Started, SVGs in `design/controls/`, generated into
-  `ControlsArt.swift`; 30% opacity in light mode, 34% in dark, not clickable, hidden from
-  VoiceOver, never animated). The window's minimum size is 1260 × 680 pt. Its look lives
+  `ControlsArt.swift`; 20% opacity in light mode, 34% in dark, not clickable, hidden from
+  VoiceOver, never animated). The window's minimum size is 1360 × 700 pt. Every row is a
+  `ControlRow`: a 64 pt grey label column (empty when the row has no label), then its
+  controls, so controls line up across rows; notes (`ControlNote`) indent to match. In
+  light mode buttons, pills and jog buttons are white with a firmer outline. Its look lives
   in `ControlStyles.swift`: soft rounded cards (`ControlCard`), rounded outlined buttons
   (`ControlButtonStyle`: solid green for each card's main action, orange outline for
   writes to EEPROM), chip rows (`ChipPicker`, `ChipButtonStyle`) for step, amount and Z

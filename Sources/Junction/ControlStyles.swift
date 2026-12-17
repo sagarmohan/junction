@@ -7,14 +7,18 @@ enum ControlTheme {
     static let orange = SketchArtView.orange
 
     static func windowBackground(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(white: 0.11) : Color(red: 0.949, green: 0.945, blue: 0.933)
+        scheme == .dark ? Color(white: 0.11) : Color(red: 0.925, green: 0.922, blue: 0.912)
     }
 
     static func cardBackground(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(white: 0.145) : Color(red: 0.984, green: 0.98, blue: 0.969)
+        scheme == .dark ? Color(white: 0.145) : Color(red: 0.972, green: 0.969, blue: 0.96)
     }
 
     static let buttonFont = Font.system(size: 12.5, weight: .medium, design: .rounded)
+
+    /// Width of the grey label column every row starts with, so controls line up.
+    static let labelWidth: CGFloat = 64
+    static let rowSpacing: CGFloat = 6
 }
 
 // MARK: - Buttons
@@ -34,6 +38,7 @@ private struct ControlButtonBody: View {
     let configuration: ButtonStyleConfiguration
     let kind: ControlButtonStyle.Kind
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.colorScheme) private var scheme
     @State private var hovering = false
 
     var body: some View {
@@ -48,6 +53,7 @@ private struct ControlButtonBody: View {
             .foregroundStyle(foreground)
             .background(shape.fill(fill))
             .overlay(shape.strokeBorder(stroke, lineWidth: 1))
+            .shadow(color: .black.opacity(scheme == .light && kind != .warning ? 0.06 : 0), radius: 1, y: 1)
             .contentShape(shape)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(isEnabled ? 1 : 0.4)
@@ -59,14 +65,16 @@ private struct ControlButtonBody: View {
         switch kind {
         case .normal: return .primary
         case .primary: return .white
-        case .warning: return ControlTheme.orange
+        case .warning: return scheme == .light ? Color(red: 0.78, green: 0.4, blue: 0.05) : ControlTheme.orange
         }
     }
 
     private var fill: Color {
         let pressed = configuration.isPressed
         switch kind {
-        case .normal: return Color.primary.opacity(pressed ? 0.14 : hovering ? 0.09 : 0.05)
+        case .normal:
+            if scheme == .light { return pressed ? Color(white: 0.88) : hovering ? Color(white: 0.95) : .white }
+            return Color.primary.opacity(pressed ? 0.14 : hovering ? 0.09 : 0.05)
         case .primary: return ControlTheme.green.opacity(pressed ? 0.8 : hovering ? 0.92 : 1)
         case .warning: return ControlTheme.orange.opacity(pressed ? 0.2 : hovering ? 0.12 : 0.05)
         }
@@ -74,9 +82,9 @@ private struct ControlButtonBody: View {
 
     private var stroke: Color {
         switch kind {
-        case .normal: return Color.primary.opacity(0.16)
+        case .normal: return Color.primary.opacity(scheme == .light ? 0.2 : 0.16)
         case .primary: return ControlTheme.green
-        case .warning: return ControlTheme.orange.opacity(0.6)
+        case .warning: return ControlTheme.orange.opacity(scheme == .light ? 0.8 : 0.6)
         }
     }
 }
@@ -129,7 +137,7 @@ private struct ChipBody: View {
             .fixedSize()
             .padding(.horizontal, 10)
             .frame(height: 22)
-            .foregroundStyle(selected ? ControlTheme.green : Color.primary.opacity(hovering ? 0.9 : 0.65))
+            .foregroundStyle(selected ? ControlTheme.green : Color.primary.opacity(hovering ? 0.95 : 0.78))
             .background(shape.fill(selected ? ControlTheme.green.opacity(0.16)
                                    : Color.primary.opacity(configuration.isPressed ? 0.1 : hovering ? 0.05 : 0)))
             .overlay(shape.strokeBorder(selected ? ControlTheme.green.opacity(0.45) : .clear))
@@ -172,6 +180,7 @@ struct ValuePill: View {
     let range: ClosedRange<Int>
     let step: Int
     let unit: String
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         HStack(spacing: 0) {
@@ -189,8 +198,8 @@ struct ValuePill: View {
             stepButton("plus", step)
         }
         .frame(height: 28)
-        .background(Capsule().fill(Color.primary.opacity(0.05)))
-        .overlay(Capsule().strokeBorder(Color.primary.opacity(0.16)))
+        .background(Capsule().fill(scheme == .light ? Color.white : Color.primary.opacity(0.05)))
+        .overlay(Capsule().strokeBorder(Color.primary.opacity(scheme == .light ? 0.2 : 0.16)))
         .onChange(of: value) { _, new in
             let clamped = min(max(new, range.lowerBound), range.upperBound)
             if clamped != new { value = clamped }
@@ -231,8 +240,8 @@ private struct JogBody: View {
         configuration.label
             .frame(width: 42, height: 42)
             .background(Circle().fill(configuration.isPressed ? ControlTheme.green.opacity(0.22)
-                                      : hovering ? Color.primary.opacity(0.08) : ControlTheme.cardBackground(scheme)))
-            .overlay(Circle().strokeBorder(hovering ? ControlTheme.green.opacity(0.6) : Color.primary.opacity(0.16)))
+                                      : hovering ? Color.primary.opacity(0.08) : scheme == .light ? .white : ControlTheme.cardBackground(scheme)))
+            .overlay(Circle().strokeBorder(hovering ? ControlTheme.green.opacity(0.6) : Color.primary.opacity(scheme == .light ? 0.2 : 0.16)))
             .contentShape(Circle())
             .scaleEffect(configuration.isPressed ? 0.95 : 1)
             .opacity(isEnabled ? 1 : 0.4)
@@ -260,7 +269,7 @@ struct ControlCard<Content: View>: View {
             } icon: {
                 Image(systemName: systemImage).foregroundStyle(ControlTheme.green)
             }
-            HStack(alignment: .center, spacing: 16) {
+            HStack(alignment: .top, spacing: 16) {
                 ControlCardArt(art: art, name: "control." + title)
                 VStack(alignment: .leading, spacing: 10) { content }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -281,12 +290,12 @@ struct ControlCardArt: View {
     @Environment(\.colorScheme) private var scheme
 
     /// The drawing column's width. The Control window's minimum width allows for it.
-    static let width: CGFloat = 170
+    static let width: CGFloat = 150
 
     var body: some View {
         SketchArtView(art: art, name: name, background: true)
             .frame(width: Self.width, height: Self.width * art.height / art.width)
-            .opacity(scheme == .dark ? 0.34 : 0.3)
+            .opacity(scheme == .dark ? 0.34 : 0.2)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
@@ -301,6 +310,42 @@ struct RowLabel: View {
         Text(text)
             .font(.system(size: 12, design: .rounded))
             .foregroundStyle(.secondary)
-            .frame(width: 62, alignment: .leading)
+            .frame(width: ControlTheme.labelWidth, alignment: .leading)
+    }
+}
+
+/// One row of a card: the grey label column, then the controls. Rows with no label keep
+/// the empty column, so every card's controls start on the same line.
+struct ControlRow<Content: View>: View {
+    let label: String
+    @ViewBuilder let content: Content
+    init(_ label: String = "", @ViewBuilder content: () -> Content) {
+        self.label = label
+        self.content = content()
+    }
+
+    var body: some View {
+        HStack(spacing: ControlTheme.rowSpacing) {
+            RowLabel(label)
+            content
+        }
+    }
+}
+
+/// A small note under a row, lined up with the controls.
+struct ControlNote: View {
+    let text: String
+    var color: Color = .secondary
+    init(_ text: String, color: Color = .secondary) {
+        self.text = text
+        self.color = color
+    }
+
+    var body: some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(color)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, ControlTheme.labelWidth + ControlTheme.rowSpacing)
     }
 }
