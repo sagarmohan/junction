@@ -53,6 +53,11 @@ the release workflow copies that section into the GitHub Release notes.
   controls on its left, beside the buttons: the moving print head, a thermometer, hotend
   and fan, sliders and a speed dial, the filament spool and extruder gears, the BLTouch
   probe touching the bed, and a bed mesh. The window is wider to make room.
+- **Printer Control has modern controls to match.** Cards are soft rounded panels;
+  buttons are rounded with icons, with each card's main action in green and saves to the
+  printer's memory in orange. Step size, extrude amount and Z nudges are chips;
+  temperatures, speed and flow use −/+ pills; jogging uses a round arrow pad with a
+  separate Z column. Every button still sends the same command, with the same locks.
 - **About has a new order.** Its tabs are now User Guide (shown first), The Story,
   Release Notes and Future Features. The Spec tab is gone; the full spec stays with the
   source code.

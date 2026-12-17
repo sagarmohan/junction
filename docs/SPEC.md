@@ -279,8 +279,14 @@ time and the 3D view still work.
   leveling and settings; see section 4 Each card has a faded line drawing of what it
   controls in a 170 pt column on its left, beside the controls (`ControlCardArt`: the same
   sketch pipeline as Getting Started, SVGs in `design/controls/`, generated into
-  `ControlsArt.swift`; 26% opacity in light mode, 32% in dark, not clickable, hidden from
-  VoiceOver, never animated). The window's minimum width is 1220 pt to fit two columns.
+  `ControlsArt.swift`; 30% opacity in light mode, 34% in dark, not clickable, hidden from
+  VoiceOver, never animated). The window's minimum size is 1260 × 680 pt. Its look lives
+  in `ControlStyles.swift`: soft rounded cards (`ControlCard`), rounded outlined buttons
+  (`ControlButtonStyle`: solid green for each card's main action, orange outline for
+  writes to EEPROM), chip rows (`ChipPicker`, `ChipButtonStyle`) for step, amount and Z
+  nudges, −/+ value pills (`ValuePill`, clamped to the old stepper ranges) for heater
+  targets, speed and flow, a round XY jog pad with a Z column, SF Symbols on buttons,
+  and the rounded system font.
 - **Console window:** terminal style (green on black) log of everything sent and
   received (last 1,000 lines), with a `>` prompt. Read-only commands send straight away;
   others confirm. Status polling is hidden by default; Auto-scroll, Copy and Clear.

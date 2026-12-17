@@ -1,0 +1,306 @@
+import SwiftUI
+
+/// The Printer Control window's look: soft rounded panels, outlined buttons, chips and
+/// value pills that sit with the card sketches. Plain SwiftUI styles, no custom drawing.
+enum ControlTheme {
+    static let green = SketchArtView.green
+    static let orange = SketchArtView.orange
+
+    static func windowBackground(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(white: 0.11) : Color(red: 0.949, green: 0.945, blue: 0.933)
+    }
+
+    static func cardBackground(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(white: 0.145) : Color(red: 0.984, green: 0.98, blue: 0.969)
+    }
+
+    static let buttonFont = Font.system(size: 12.5, weight: .medium, design: .rounded)
+}
+
+// MARK: - Buttons
+
+/// Rounded, outlined button. `.primary` is the card's main action (solid green);
+/// `.warning` writes to the printer's memory (orange outline).
+struct ControlButtonStyle: ButtonStyle {
+    enum Kind { case normal, primary, warning }
+    var kind: Kind = .normal
+
+    func makeBody(configuration: Configuration) -> some View {
+        ControlButtonBody(configuration: configuration, kind: kind)
+    }
+}
+
+private struct ControlButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    let kind: ControlButtonStyle.Kind
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var hovering = false
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        configuration.label
+            .labelStyle(ControlLabelStyle())
+            .font(ControlTheme.buttonFont)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 11)
+            .frame(minWidth: 28, minHeight: 28)
+            .foregroundStyle(foreground)
+            .background(shape.fill(fill))
+            .overlay(shape.strokeBorder(stroke, lineWidth: 1))
+            .contentShape(shape)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(isEnabled ? 1 : 0.4)
+            .onHover { hovering = $0 && isEnabled }
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+
+    private var foreground: Color {
+        switch kind {
+        case .normal: return .primary
+        case .primary: return .white
+        case .warning: return ControlTheme.orange
+        }
+    }
+
+    private var fill: Color {
+        let pressed = configuration.isPressed
+        switch kind {
+        case .normal: return Color.primary.opacity(pressed ? 0.14 : hovering ? 0.09 : 0.05)
+        case .primary: return ControlTheme.green.opacity(pressed ? 0.8 : hovering ? 0.92 : 1)
+        case .warning: return ControlTheme.orange.opacity(pressed ? 0.2 : hovering ? 0.12 : 0.05)
+        }
+    }
+
+    private var stroke: Color {
+        switch kind {
+        case .normal: return Color.primary.opacity(0.16)
+        case .primary: return ControlTheme.green
+        case .warning: return ControlTheme.orange.opacity(0.6)
+        }
+    }
+}
+
+/// Icon and title close together, icon a little smaller than the text.
+private struct ControlLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 5) {
+            configuration.icon.font(.system(size: 11, weight: .semibold))
+            configuration.title
+        }
+    }
+}
+
+/// A round icon-only button (refresh).
+struct ControlIconButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 12, weight: .semibold))
+            .frame(width: 28, height: 28)
+            .background(Circle().fill(Color.primary.opacity(configuration.isPressed ? 0.14 : 0.05)))
+            .overlay(Circle().strokeBorder(Color.primary.opacity(0.16)))
+            .contentShape(Circle())
+    }
+}
+
+// MARK: - Chips
+
+/// One chip in a chip group: a choice (`selected` shows it green) or a small action.
+struct ChipButtonStyle: ButtonStyle {
+    var selected = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        ChipBody(configuration: configuration, selected: selected)
+    }
+}
+
+private struct ChipBody: View {
+    let configuration: ButtonStyleConfiguration
+    let selected: Bool
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var hovering = false
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        configuration.label
+            .font(.system(size: 12, weight: .medium, design: .rounded))
+            .monospacedDigit()
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 10)
+            .frame(height: 22)
+            .foregroundStyle(selected ? ControlTheme.green : Color.primary.opacity(hovering ? 0.9 : 0.65))
+            .background(shape.fill(selected ? ControlTheme.green.opacity(0.16)
+                                   : Color.primary.opacity(configuration.isPressed ? 0.1 : hovering ? 0.05 : 0)))
+            .overlay(shape.strokeBorder(selected ? ControlTheme.green.opacity(0.45) : .clear))
+            .contentShape(shape)
+            .opacity(isEnabled ? 1 : 0.4)
+            .onHover { hovering = $0 && isEnabled }
+    }
+}
+
+extension View {
+    /// The tray a row of chips sits in.
+    func chipGroup() -> some View {
+        HStack(spacing: 3) { self }
+            .padding(3)
+            .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color.primary.opacity(0.04)))
+            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
+    }
+}
+
+/// A row of chips that picks one value (step size, extrude amount).
+struct ChipPicker<Value: Hashable>: View {
+    let options: [(label: String, value: Value)]
+    @Binding var selection: Value
+
+    var body: some View {
+        ForEach(options.indices, id: \.self) { i in
+            let option = options[i]
+            Button(option.label) { selection = option.value }
+                .buttonStyle(ChipButtonStyle(selected: option.value == selection))
+        }
+        .chipGroup()
+    }
+}
+
+// MARK: - Value pill
+
+/// A −/+ pill around an editable number, kept within `range`.
+struct ValuePill: View {
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    let step: Int
+    let unit: String
+
+    var body: some View {
+        HStack(spacing: 0) {
+            stepButton("minus", -step)
+            TextField("", value: $value, format: .number)
+                .textFieldStyle(.plain)
+                .multilineTextAlignment(.trailing)
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .frame(width: 34)
+            Text(unit)
+                .font(.system(size: 11, design: .rounded))
+                .foregroundStyle(.secondary)
+                .frame(width: 14, alignment: .leading)
+            stepButton("plus", step)
+        }
+        .frame(height: 28)
+        .background(Capsule().fill(Color.primary.opacity(0.05)))
+        .overlay(Capsule().strokeBorder(Color.primary.opacity(0.16)))
+        .onChange(of: value) { _, new in
+            let clamped = min(max(new, range.lowerBound), range.upperBound)
+            if clamped != new { value = clamped }
+        }
+    }
+
+    private func stepButton(_ symbol: String, _ delta: Int) -> some View {
+        Button {
+            value = min(max(value + delta, range.lowerBound), range.upperBound)
+        } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 9, weight: .bold))
+                .frame(width: 26, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .disabled(delta < 0 ? value <= range.lowerBound : value >= range.upperBound)
+    }
+}
+
+// MARK: - Jog pad
+
+/// A round jog button: arrow over its axis label.
+struct JogButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        JogBody(configuration: configuration)
+    }
+}
+
+private struct JogBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.colorScheme) private var scheme
+    @State private var hovering = false
+
+    var body: some View {
+        configuration.label
+            .frame(width: 42, height: 42)
+            .background(Circle().fill(configuration.isPressed ? ControlTheme.green.opacity(0.22)
+                                      : hovering ? Color.primary.opacity(0.08) : ControlTheme.cardBackground(scheme)))
+            .overlay(Circle().strokeBorder(hovering ? ControlTheme.green.opacity(0.6) : Color.primary.opacity(0.16)))
+            .contentShape(Circle())
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .opacity(isEnabled ? 1 : 0.4)
+            .onHover { hovering = $0 && isEnabled }
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+// MARK: - Card
+
+/// A Control card: a soft rounded panel with a green-icon title, the sketch on the left
+/// and the controls on the right.
+struct ControlCard<Content: View>: View {
+    let title: String
+    let systemImage: String
+    let art: SketchArt
+    @ViewBuilder let content: Content
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        VStack(alignment: .leading, spacing: 12) {
+            Label {
+                Text(title).font(.system(size: 14, weight: .semibold, design: .rounded))
+            } icon: {
+                Image(systemName: systemImage).foregroundStyle(ControlTheme.green)
+            }
+            HStack(alignment: .center, spacing: 16) {
+                ControlCardArt(art: art, name: "control." + title)
+                VStack(alignment: .leading, spacing: 10) { content }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(EdgeInsets(top: 14, leading: 16, bottom: 16, trailing: 16))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(shape.fill(ControlTheme.cardBackground(scheme)))
+        .overlay(shape.strokeBorder(Color.primary.opacity(0.08)))
+    }
+}
+
+/// A faded line drawing of what a Control card does, in its own column on the left of the
+/// card so the controls never cover it.
+struct ControlCardArt: View {
+    let art: SketchArt
+    let name: String
+    @Environment(\.colorScheme) private var scheme
+
+    /// The drawing column's width. The Control window's minimum width allows for it.
+    static let width: CGFloat = 170
+
+    var body: some View {
+        SketchArtView(art: art, name: name, background: true)
+            .frame(width: Self.width, height: Self.width * art.height / art.width)
+            .opacity(scheme == .dark ? 0.34 : 0.3)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The small grey label at the start of a row ("Home", "Step", "Nozzle").
+struct RowLabel: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 12, design: .rounded))
+            .foregroundStyle(.secondary)
+            .frame(width: 62, alignment: .leading)
+    }
+}
