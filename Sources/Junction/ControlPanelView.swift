@@ -443,9 +443,9 @@ struct ControlPanelView: View {
                 .help("Download new firmware and put it on an SD card, with step-by-step help")
             }
             if FirmwareUpdater.shared.updateAvailable {
-                ControlNote("New firmware version available", color: .green)
+                ControlNote("New firmware version available", color: ControlTheme.green)
             } else if let fw = FirmwareUpdater.shared.installed {
-                ControlNote("Printer runs \(fw.shortName)")
+                ControlNote("Printer runs \(fw.shortName)", color: ControlTheme.muted)
             }
         }
     }
