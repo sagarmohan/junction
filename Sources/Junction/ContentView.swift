@@ -608,6 +608,7 @@ struct ContentView: View {
         .sheet(isPresented: $showGettingStarted) {
             GettingStartedSheet { showGettingStarted = false }
         }
+        .onAppear { OpenHandler.openWindow = openWindow }
         .onReceive(NotificationCenter.default.publisher(for: .junctionShowGettingStarted)) { _ in
             whatsNewSince = nil
             showGettingStarted = true

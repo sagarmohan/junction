@@ -322,6 +322,16 @@ time and the 3D view still work.
   already has, which is copied and left where it is. It writes only to the queue's inbox
   (`Junction/Queue/Inbox`); the app moves files to `Queue/Files` and, after a print, to the
   Done folder. It never touches the printer.
+- **Opening files and links** (`OpenHandler.swift`, `AppDelegate.application(_:open:)`):
+  Info.plist (make-app.sh) imports UTI `com.junctionprint.gcode` (.gcode/.gco/.g, conforms
+  to public.plain-text) with a Viewer document type at rank Default, and registers URL
+  scheme `junction`. A file URL is added with source "Finder". `junction://queue?file=`
+  takes a path (`~` expanded) or a `file://` URL, plus optional `name` (≤120 chars), `note`
+  (≤500) and `source` (≤30, default "Link"). Missing files and other hosts show an alert.
+  If the file can't be read (App Store sandbox), an Open panel at that file asks the user to
+  confirm, which grants access. The last added item is selected, the app comes forward and
+  the Print Queue window opens (ContentView stores its `openWindow` action in
+  `OpenHandler.openWindow`). Never starts a print.
 - **Inbox folder** (Settings › Claude, `PrintQueue.processInboxFolder`, `InboxFolderSection`):
   for agents that save files but don't load MCP servers (the Muse app for Mac, which has
   local file access; or a cloud agent through a synced Dropbox folder). A user-chosen

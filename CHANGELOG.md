@@ -18,6 +18,10 @@ the release workflow copies that section into the GitHub Release notes.
   can't reset boards that restart on DTR and kill an SD print.
 
 ### Added
+- **Open .gcode files with Junction, and junction:// links.** Double-click a .gcode file
+  (or Open With › Junction) and it joins the Print Queue. Any AI agent, Muse included, can
+  queue a file it made by opening `junction://queue?file=~/path/print.gcode` (optional
+  `&name=`, `&note=` and `&source=Muse`). Nothing prints until you press Print.
 - **Inbox folder for the Muse app and other agents.** Settings › Claude › Inbox folder:
   choose a folder, such as Junction Inbox in your home folder (or a Dropbox folder for an
   agent that only reaches the cloud). Agents that can save files but don't use Junction's

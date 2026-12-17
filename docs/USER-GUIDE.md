@@ -138,8 +138,15 @@ on the printer's SD card. It has three groups:
 The top item in each group is next.
 
 - **Add prints** by pressing + or dragging .gcode files onto the main window or the Print
-  Queue window, by slicing a model with Slice, by downloading G-code from the
+  Queue window, by double-clicking a .gcode file in Finder (or right-click › Open With ›
+  Junction), by slicing a model with Slice, by downloading G-code from the
   Marketplace (Beta), or by asking Claude.
+- **Links for AI agents.** Any agent that can write a G-code file and open a link can queue
+  it, with no setup: `junction://queue?file=~/Downloads/cube.gcode`. Optional extras:
+  `&name=` (what the queue calls it), `&note=`, and `&source=Muse` (shows "From Muse").
+  Agents can also just open the file with Junction (`open -a Junction cube.gcode`). Either
+  way the file only joins the queue; nothing prints until you press Print. In the App Store
+  version, Junction asks you to confirm the file the first time a link points at it.
 - **Reorder** by grabbing a row by its ≡ handle and dragging it up or down within its
   group, in the sidebar or the Print Queue window. Or right-click a file and choose
   **Move to Top**, **Move Up**, **Move Down** or **Move to Bottom**. In the Print Queue
