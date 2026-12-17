@@ -1,8 +1,10 @@
 import SwiftUI
 import AppKit
 
-/// The Printer Control window's look: soft rounded panels, outlined buttons, chips and
-/// value pills that sit with the card sketches. Plain SwiftUI styles, no custom drawing.
+/// Junction's look, first made for Printer Control and now used in every window: soft
+/// rounded panels, outlined buttons, chips and value pills that sit with the sketches.
+/// Plain SwiftUI styles, no custom drawing. `.junctionStyle()` applies the defaults to a
+/// whole window.
 /// Light-mode colours are chosen for WCAG AA contrast (4.5:1 or better for text).
 enum ControlTheme {
     /// Bambu green in dark mode; a deeper green in light mode so white text on it and
@@ -213,7 +215,8 @@ struct ValuePill: View {
             Text(unit)
                 .font(.system(size: 11, design: .rounded))
                 .foregroundStyle(ControlTheme.muted)
-                .frame(width: 14, alignment: .leading)
+                .fixedSize()
+                .frame(minWidth: unit.isEmpty ? 4 : 14, alignment: .leading)
             stepButton("plus", step)
         }
         .frame(height: 28)
@@ -366,5 +369,46 @@ struct ControlNote: View {
             .foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.leading, ControlTheme.labelWidth + ControlTheme.rowSpacing)
+    }
+}
+
+// MARK: - App-wide defaults
+
+/// A GroupBox drawn as a soft rounded panel with a semibold rounded title, like the
+/// Control cards.
+struct PanelGroupBoxStyle: GroupBoxStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        PanelGroupBox(configuration: configuration)
+    }
+}
+
+private struct PanelGroupBox: View {
+    let configuration: GroupBoxStyleConfiguration
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        VStack(alignment: .leading, spacing: 10) {
+            configuration.label
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+            configuration.content
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(shape.fill(ControlTheme.cardBackground(scheme)))
+        .overlay(shape.strokeBorder(Color.primary.opacity(scheme == .light ? 0.12 : 0.08)))
+    }
+}
+
+extension View {
+    /// Junction's default look for a window: outlined rounded buttons, panel group boxes,
+    /// the rounded system font and green accents. Buttons that set their own style
+    /// (.plain, .link, .borderless) keep it.
+    func junctionStyle() -> some View {
+        self
+            .buttonStyle(ControlButtonStyle())
+            .groupBoxStyle(PanelGroupBoxStyle())
+            .fontDesign(.rounded)
+            .tint(ControlTheme.green)
     }
 }

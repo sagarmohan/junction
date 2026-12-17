@@ -71,6 +71,10 @@ the release workflow copies that section into the GitHub Release notes.
   printer's memory in orange. Step size, extrude amount and Z nudges are chips;
   temperatures, speed and flow use −/+ pills; jogging uses a round arrow pad with a
   separate Z column. Every button still sends the same command, with the same locks.
+- **The same look in every window.** The main window, Print Queue, History, Slice,
+  Settings, Connect to Claude, Guide, Marketplace, Feedback, About, the Console and the
+  menu bar panel now use the rounded buttons, soft panels, green chips and −/+ pills
+  from Printer Control. Light mode uses deeper colours so text stays easy to read.
 - **About has a new order.** Its tabs are now User Guide (shown first), The Story,
   Release Notes and Future Features. The Spec tab is gone; the full spec stays with the
   source code.

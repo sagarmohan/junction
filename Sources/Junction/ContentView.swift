@@ -406,7 +406,7 @@ struct ContentView: View {
                     } label: { Label("Stop", systemImage: "stop.fill") }
                 } else {
                     Button { printSelection() } label: { Label("Print", systemImage: "play.fill") }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(ControlButtonStyle(kind: .primary))
                         .disabled(!canPrintSelection)
                     if case .queued(let id) = selection, let item = queue.item(id), printer.cardFile(for: item) == nil {
                         Button { confirmQueueUploadOnly(item) } label: { Label("Put on Card", systemImage: "sdcard") }

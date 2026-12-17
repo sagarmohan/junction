@@ -55,12 +55,9 @@ struct SettingsView: View {
                 Button("Show All Tips Again") { Tips.resetAll() }
             }
             Section {
-                Picker("Default speed", selection: $simSpeed) {
-                    Text("60×").tag(60.0)
-                    Text("300×").tag(300.0)
-                    Text("1000×").tag(1000.0)
+                LabeledContent("Default speed") {
+                    ChipPicker(options: [("60×", 60.0), ("300×", 300.0), ("1000×", 1000.0)], selection: $simSpeed)
                 }
-                .pickerStyle(.segmented)
             } header: {
                 Text("Simulation")
             } footer: {

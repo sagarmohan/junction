@@ -314,7 +314,7 @@ struct QueueView: View {
                         .padding(.horizontal, 6)
                 }
                 .controlSize(.large)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(ControlButtonStyle(kind: .primary))
                 .disabled(!printer.canPrintFromQueue)
 
                 if cardFile == nil {
@@ -463,7 +463,7 @@ struct QueueView: View {
                 Button { confirmCardPrint(file) } label: {
                     Label("Print from card", systemImage: "printer.fill").padding(.horizontal, 6)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(ControlButtonStyle(kind: .primary))
                 .disabled(!printer.canMove)
                 Button(role: .destructive) { confirmCardDelete([file]) } label: {
                     Label("Delete from card", systemImage: "trash").padding(.horizontal, 6)
