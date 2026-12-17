@@ -4,6 +4,12 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 136
+
+- **Printer Control sketches are easier to see.** Each card now shows its drawing in its
+  own column on the left, with the controls on the right, so the buttons no longer cover
+  it. The window is wider to make room.
+
 ## Build 133
 
 - **Update the printer's firmware.** Printer › Update Firmware… finds new firmware for
