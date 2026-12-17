@@ -282,8 +282,11 @@ time and the 3D view still work.
   `ControlsArt.swift`; 20% opacity in light mode, 34% in dark, not clickable, hidden from
   VoiceOver, never animated). The window's minimum size is 1360 × 700 pt. Every row is a
   `ControlRow`: a 64 pt grey label column (empty when the row has no label), then its
-  controls, so controls line up across rows; notes (`ControlNote`) indent to match. In
-  light mode buttons, pills and jog buttons are white with a firmer outline. Its look lives
+  controls, so controls line up across rows; notes (`ControlNote`) indent to match. Light mode
+  is tuned for WCAG AA contrast: grey-filled buttons, pills and jog buttons with a 28%
+  black outline on near-white cards, a deeper green (#00873A) and amber (#A65200), and
+  muted text at #5C5C5C (`ControlTheme`'s adaptive colours). Disabled controls show at
+  50%. Its look lives
   in `ControlStyles.swift`: soft rounded cards (`ControlCard`), rounded outlined buttons
   (`ControlButtonStyle`: solid green for each card's main action, orange outline for
   writes to EEPROM), chip rows (`ChipPicker`, `ChipButtonStyle`) for step, amount and Z
