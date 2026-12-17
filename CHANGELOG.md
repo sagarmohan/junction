@@ -14,7 +14,9 @@ the release workflow copies that section into the GitHub Release notes.
   card in your Mac's card reader under a fresh name (older firmware files on the card are
   moved into an old-firmware folder, nothing is deleted), then walks you through the
   power-cycle that installs it, and tells you whether the printer came back with the new
-  version. Junction never installs firmware over USB.
+  version. Junction never installs firmware over USB. Professional Firmware is credited
+  to mriscoc and its contributors, with links to their website, wiki, forum, Reddit and
+  release notes.
 
 ### Fixed
 - **Opening the tour video crashed Junction** (build 90 and later), which also stopped any

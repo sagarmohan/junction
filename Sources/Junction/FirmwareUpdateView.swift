@@ -199,7 +199,6 @@ struct FirmwareUpdateView: View {
                         Button("Download \(asset.name)") { updater.download(asset) }
                             .disabled(updater.isDownloading)
                         Spacer()
-                        Link("Release notes", destination: updater.latest?.page ?? FirmwareUpdater.professionalPage)
                     }
                     if asset.name.lowercased().contains("ubl") {
                         Label("This build uses Unified Bed Leveling (UBL). On UBL, the G29 in Junction's start G-code doesn't probe a fresh mesh, so make and save a mesh once from the printer's menu; prints then load it.",
@@ -216,10 +215,31 @@ struct FirmwareUpdateView: View {
                     }
                 }
             }
+            credits
             Toggle("Check for new firmware once a day", isOn: Binding(get: { updater.checkAutomatically },
                                                                      set: { updater.checkAutomatically = $0 }))
                 .font(.callout)
         }
+    }
+
+    /// Credit to the people who make Professional Firmware, with links to their project.
+    private var credits: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Professional Firmware is made by mriscoc and its community of contributors, building on Marlin. Junction only downloads their releases; thank them, ask questions and report problems on their project.")
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 14) {
+                Link("Website", destination: FirmwareUpdater.professionalPage)
+                Link("Wiki", destination: FirmwareUpdater.professionalWiki)
+                Link("Forum", destination: FirmwareUpdater.professionalForum)
+                Link("Reddit", destination: FirmwareUpdater.professionalReddit)
+                Link("Release notes", destination: updater.latest?.page ?? FirmwareUpdater.professionalReleases)
+            }
+            .font(.caption)
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 6))
     }
 
     @ViewBuilder private var availabilityText: some View {

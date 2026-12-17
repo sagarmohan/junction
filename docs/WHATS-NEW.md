@@ -4,6 +4,11 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 146
+
+- **Credit for Professional Firmware.** Update Firmware names the people who make it and
+  links to their website, wiki, forum, Reddit and release notes.
+
 ## Build 145
 
 - **Printer Control has modern controls.** The buttons, steppers and sliders in each card

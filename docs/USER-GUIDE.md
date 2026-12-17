@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 145._
+_Last updated for version 0.6.0, build 146._
 
 ## Contents
 
@@ -463,7 +463,9 @@ firmware file isn't text), so it does everything around that step for you. Open
      times a year. Junction checks its releases (once a day after connecting, or **Check
      Now**) and says whether the release is newer than what your printer runs. **Download**
      fetches the file for your board and probe. It replaces the printer's menus with its
-     own. Builds marked UBL use Unified Bed Leveling: make and save a mesh once from the
+     own. It's made by mriscoc and a community of contributors, building on Marlin; the
+     window links to their website, wiki, forum, Reddit and release notes, which are the
+     places to thank them, ask questions and report problems. Builds marked UBL use Unified Bed Leveling: make and save a mesh once from the
      printer's menu, because the `G29` in Junction's start G-code doesn't probe a new
      mesh on UBL.
    - **Creality firmware** is what the printer came with. **Open Creality's Download

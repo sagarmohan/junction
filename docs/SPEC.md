@@ -309,7 +309,9 @@ time and the 3D view still work.
   day after connecting (toggle in the window, on by default), and compares the release
   tag date with the installed build date (36 h slack). Asset choice: `Ender3V2-<422|427>-`
   plus `BLT` with a probe or `MM` without, preferring non-UBL and `.bin`. Creality
-  firmware: link to Creality's download page plus Choose Downloaded File…. `.zip` files
+  firmware: link to Creality's download page plus Choose Downloaded File…. A credits box
+  under Professional Firmware names mriscoc and contributors (built on Marlin) and links
+  the repo, wiki, GitHub Discussions, r/Ender3v2Firmware and the releases page. `.zip` files
   are unpacked with `ditto`. Downloads go to `~/Library/Application Support/Junction/Firmware/<tag>/`.
   The board (4.2.2/4.2.7) is the user's choice, saved; the printer can't report it.
   Copy to card (FAT32 checked, >32 GB warned): other top-level `.bin` files move to

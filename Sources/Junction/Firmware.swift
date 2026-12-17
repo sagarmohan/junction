@@ -173,6 +173,10 @@ final class FirmwareUpdater {
     static let professionalRepo = "mriscoc/Ender3V2S1"
     static let professionalPage = URL(string: "https://github.com/mriscoc/Ender3V2S1")!
     static let professionalInstallGuide = URL(string: "https://github.com/mriscoc/Ender3V2S1/wiki/How-to-install-the-firmware")!
+    static let professionalWiki = URL(string: "https://github.com/mriscoc/Ender3V2S1/wiki")!
+    static let professionalForum = URL(string: "https://github.com/mriscoc/Ender3V2S1/discussions")!
+    static let professionalReddit = URL(string: "https://www.reddit.com/r/Ender3v2Firmware")!
+    static let professionalReleases = URL(string: "https://github.com/mriscoc/Ender3V2S1/releases")!
     static let crealityPage = URL(string: "https://www.creality.com/pages/download-ender-3-v2")!
 
     static let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
