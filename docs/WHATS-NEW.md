@@ -4,12 +4,16 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
-## Build 113
+## Build 133
 
 - **Update the printer's firmware.** Printer › Update Firmware… finds new firmware for
   your board, downloads it, puts it on an SD card in your Mac's card reader and walks you
   through switching the printer off and on to install it. Junction then checks the printer
   really runs the new version. It never installs firmware over USB.
+- **Printer Control looks friendlier.** Each card has a faint hand-drawn sketch of what it
+  controls behind its buttons, fading out towards the controls.
+- **Try a Sample Print.** Help › Try a Sample Print plays a built-in 20 mm cube in
+  Simulate, so you can see the print view with no printer or files.
 
 ## Build 111
 
