@@ -242,11 +242,13 @@ struct SliceView: View {
                 }
 
                 Section("Quality and strength") {
-                    Picker("Layer height", selection: $session.settings.layerHeight) {
-                        ForEach(SliceSettings.layerHeights, id: \.self) { h in Text(String(format: "%.2f", h)).tag(h) }
+                    LabeledContent("Layer height") {
+                        ChipPicker(options: SliceSettings.layerHeights.map { (String(format: "%.2f", $0), $0) },
+                                   selection: $session.settings.layerHeight)
                     }
-                    .pickerStyle(.segmented)
-                    Stepper("Walls: \(session.settings.walls)", value: $session.settings.walls, in: 1...8)
+                    LabeledContent("Walls") {
+                        ValuePill(value: $session.settings.walls, range: 1...8, step: 1, unit: "")
+                    }
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
                             Text("Infill")
@@ -263,23 +265,24 @@ struct SliceView: View {
                 }
 
                 Section("Supports and adhesion") {
-                    Picker("Supports", selection: $session.settings.supports) {
-                        ForEach(SupportMode.allCases) { Text($0.label).tag($0) }
+                    LabeledContent("Supports") {
+                        ChipPicker(options: SupportMode.allCases.map { ($0.label, $0) }, selection: $session.settings.supports)
                     }
-                    .pickerStyle(.segmented)
-                    Picker("Bed adhesion", selection: $session.settings.adhesion) {
-                        ForEach(Adhesion.allCases) { Text($0.label).tag($0) }
+                    LabeledContent("Bed adhesion") {
+                        ChipPicker(options: Adhesion.allCases.map { ($0.label, $0) }, selection: $session.settings.adhesion)
                     }
-                    .pickerStyle(.segmented)
                 }
 
                 Section("Temperature and speed") {
-                    Stepper("Nozzle: \(session.settings.nozzleTemp) °C", value: $session.settings.nozzleTemp, in: 180...260, step: 5)
-                    Stepper("Bed: \(session.settings.bedTemp) °C", value: $session.settings.bedTemp, in: 0...100, step: 5)
-                    Picker("Speed", selection: $session.settings.speed) {
-                        ForEach(SpeedMode.allCases) { Text($0.label).tag($0) }
+                    LabeledContent("Nozzle") {
+                        ValuePill(value: $session.settings.nozzleTemp, range: 180...260, step: 5, unit: "°C")
                     }
-                    .pickerStyle(.segmented)
+                    LabeledContent("Bed") {
+                        ValuePill(value: $session.settings.bedTemp, range: 0...100, step: 5, unit: "°C")
+                    }
+                    LabeledContent("Speed") {
+                        ChipPicker(options: SpeedMode.allCases.map { ($0.label, $0) }, selection: $session.settings.speed)
+                    }
                 }
 
                 Section {
@@ -307,7 +310,7 @@ struct SliceView: View {
                 } label: {
                     Text(session.result != nil ? "Add to queue" : "Slice and add to queue").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(ControlButtonStyle(kind: .primary))
                 .keyboardShortcut(.defaultAction)
                 .disabled(!session.canSlice && session.result == nil)
             }

@@ -413,12 +413,8 @@ struct PrintPreviewCard: View {
                                 .disabled(usesGCodeColor)
                                 .help("Back to the default green")
                         }
-                        Picker("Colours", selection: $colors) {
-                            ForEach(PrintViewColors.allCases) { Text($0.rawValue).tag($0) }
-                        }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
-                        .fixedSize()
+                        ChipPicker(options: PrintViewColors.allCases.map { ($0.rawValue, $0) }, selection: $colors)
+                            .fixedSize()
                     }
                     HStack(spacing: 12) {
                         Text("Layers").font(.caption).foregroundStyle(.secondary)

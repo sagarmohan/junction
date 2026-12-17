@@ -286,7 +286,10 @@ time and the 3D view still work.
   is tuned for WCAG AA contrast: grey-filled buttons, pills and jog buttons with a 28%
   black outline on near-white cards, a deeper green (#00873A) and amber (#A65200), and
   muted text at #5C5C5C (`ControlTheme`'s adaptive colours). Disabled controls show at
-  50%. Its look lives
+  50%. Every window's root gets `.junctionStyle()` (in `JunctionApp`): that button
+  style as the default, `PanelGroupBoxStyle` for group boxes, the rounded font and the
+  green tint. Segmented pickers outside toolbars are `ChipPicker`s and the Slice
+  window's steppers are `ValuePill`s. Its look lives
   in `ControlStyles.swift`: soft rounded cards (`ControlCard`), rounded outlined buttons
   (`ControlButtonStyle`: solid green for each card's main action, orange outline for
   writes to EEPROM), chip rows (`ChipPicker`, `ChipButtonStyle`) for step, amount and Z

@@ -68,10 +68,10 @@ struct FeedbackView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Picker("About", selection: $kind) {
-                ForEach(Feedback.Kind.allCases) { Text($0.rawValue).tag($0) }
+            HStack(spacing: 6) {
+                Text("About").foregroundStyle(ControlTheme.muted)
+                ChipPicker(options: Feedback.Kind.allCases.map { ($0.rawValue, $0) }, selection: $kind)
             }
-            .pickerStyle(.segmented)
 
             TextEditor(text: $message)
                 .font(.body)

@@ -61,6 +61,7 @@ struct JunctionApp: App {
         Window("Junction", id: "main") {
             ContentView()
                 .environment(printer)
+                .junctionStyle()
                 .frame(minWidth: 1100, minHeight: 680)
         }
         .windowResizability(.contentMinSize)
@@ -92,6 +93,7 @@ struct JunctionApp: App {
         Window("Console", id: "console") {
             ConsoleView()
                 .environment(printer)
+                .junctionStyle()
         }
         .windowResizability(.contentMinSize)
 
@@ -103,11 +105,13 @@ struct JunctionApp: App {
 
         Window("Connect to Claude", id: "claude-setup") {
             ClaudeSetupView()
+                .junctionStyle()
         }
         .windowResizability(.contentSize)
 
         Window("Slice", id: "slice") {
             SliceView()
+                .junctionStyle()
                 .frame(minWidth: 900, minHeight: 600)
         }
         .windowResizability(.contentMinSize)
@@ -115,42 +119,50 @@ struct JunctionApp: App {
         Window("Print Queue", id: "queue") {
             QueueView()
                 .environment(printer)
+                .junctionStyle()
         }
         .windowResizability(.contentMinSize)
 
         Window("Junction Guide", id: "guide") {
             GuideView()
+                .junctionStyle()
         }
         .windowResizability(.contentMinSize)
 
         Window("Print History", id: "history") {
             HistoryView()
+                .junctionStyle()
         }
         .windowResizability(.contentMinSize)
 
         Window("Model Marketplace (Beta)", id: "marketplace") {
             MarketplaceView()
+                .junctionStyle()
         }
         .windowResizability(.contentMinSize)
 
         Window("Send Feedback", id: "feedback") {
             FeedbackView()
+                .junctionStyle()
         }
         .windowResizability(.contentSize)
 
         Window("About Junction", id: "about") {
             AboutView()
+                .junctionStyle()
         }
         .windowResizability(.contentMinSize)
 
         Settings {
             SettingsView()
                 .environment(printer)
+                .junctionStyle()
         }
 
         MenuBarExtra {
             MenuBarPanel()
                 .environment(printer)
+                .junctionStyle()
         } label: {
             MenuBarLabel()
                 .environment(printer)

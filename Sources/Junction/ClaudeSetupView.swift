@@ -242,7 +242,7 @@ struct ClaudeSetupView: View {
                     if setup.desktop == .notConnected {
                         VStack(alignment: .trailing, spacing: 6) {
                             Button("Copy settings") { copy(ClaudeSetup.desktopSnippet) }
-                                .buttonStyle(.borderedProminent)
+                                .buttonStyle(ControlButtonStyle(kind: .primary))
                             Button("Open Claude") { setup.openDesktop() }
                             Button("I've added it") { setup.markAdded(desktop: true, true) }
                         }
@@ -251,10 +251,10 @@ struct ClaudeSetupView: View {
                     }
                 } else if setup.desktop == .notConnected || isFailed(setup.desktop) {
                     Button("Connect") { setup.connectDesktop() }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(ControlButtonStyle(kind: .primary))
                 } else if setup.desktop == .connected && setup.desktopNeedsRestart {
                     Button("Restart Claude") { run { await setup.restartDesktop() } }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(ControlButtonStyle(kind: .primary))
                 }
             }
 

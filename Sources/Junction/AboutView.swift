@@ -32,11 +32,10 @@ struct AboutView: View {
                 .padding(.horizontal, 24)
                 .padding(.top, 20)
                 .padding(.bottom, 14)
-            Picker("Section", selection: $state.section) {
-                ForEach(Section.allCases) { Text($0.rawValue).tag($0) }
+            HStack {
+                ChipPicker(options: Section.allCases.map { ($0.rawValue, $0) }, selection: $state.section)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, 24)
             .padding(.bottom, 12)
             Divider()
