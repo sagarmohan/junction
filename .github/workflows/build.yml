@@ -16,6 +16,10 @@ jobs:
         run: swift --version
       - name: Build (release)
         run: swift build -c release
+      - name: Build (App Store flavour)
+        run: swift build -c release -Xswiftc -DAPP_STORE
+      - name: Check junction-mcp carries its Info.plist
+        run: otool -s __TEXT __info_plist "$(swift build -c release --show-bin-path)/JunctionMCP" | head -3
       - name: Package app (no install)
         run: ./make-app.sh --no-install
       - name: Build installer

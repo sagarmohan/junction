@@ -356,6 +356,9 @@ extension PrintQueue {
     /// Copies an item's file onto a card mounted on the Mac. The file is unchanged, so when
     /// the card goes in the printer Junction recognises the print by its size.
     func copy(_ item: QueueItem, toCard volume: URL, eject: Bool) throws -> URL {
+        // App Store build: the sandbox needs the user's OK for this card (asked once).
+        let access = try CardAccess.open(volume)
+        defer { access?.stopAccessingSecurityScopedResource() }
         let safe: [Character] = item.name.unicodeScalars.map { scalar in
             scalar.isASCII && (CharacterSet.alphanumerics.contains(scalar) || scalar == "-") ? Character(scalar) : "_"
         }

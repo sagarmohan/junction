@@ -515,6 +515,9 @@ final class FirmwareUpdater {
     /// folder), so it can't be flashed by mistake. Nothing is deleted.
     func prepare(card: CardInfo, eject: Bool) throws -> PreparedCard {
         guard let source = chosenFile else { throw FirmwareError("Choose or download a firmware file first.") }
+        // The App Store build may only write to a card the user has allowed once.
+        let access = try CardAccess.open(card.url)
+        defer { access?.stopAccessingSecurityScopedResource() }
         let fm = FileManager.default
         var moved: [String] = []
         let top = (try? fm.contentsOfDirectory(at: card.url, includingPropertiesForKeys: nil)) ?? []

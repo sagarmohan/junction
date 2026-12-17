@@ -90,6 +90,9 @@ struct SketchArtView: View {
     let art: SketchArt
     /// Names the drawing in the path cache.
     let name: String
+    /// Faded line art behind other content: paper fills cut the lines behind them instead
+    /// of painting a panel, and text is left out.
+    var background = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -102,7 +105,7 @@ struct SketchArtView: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { context in
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || art.anims.isEmpty)) { context in
             Canvas { ctx, size in
                 draw(&ctx, size: size, time: reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate)
             }
@@ -124,6 +127,7 @@ struct SketchArtView: View {
             var c = ctx
             switch item {
             case let .text(text, x, y, size, anchor, bold, role, anim):
+                if background { continue }
                 apply(anim, to: &c, time: time)
                 let color: Color = role == .warmline ? Self.orange : role == .greenline ? Self.green : ink
                 let t = Text(text).font(.system(size: size, weight: bold ? .semibold : .regular, design: .rounded))
@@ -134,7 +138,15 @@ struct SketchArtView: View {
                 guard let s = strokes[i] else { continue }
                 apply(s.anim, to: &c, time: time)
                 let (fill, stroke, width, opacity, dash) = style(s.role, ink: ink, paper: paper)
-                if let fill { c.fill(s.main, with: .color(fill)) }
+                if let fill {
+                    if background && s.role == .paper {
+                        var cut = c
+                        cut.blendMode = .destinationOut
+                        cut.fill(s.main, with: .color(.black))
+                    } else {
+                        c.fill(s.main, with: .color(fill))
+                    }
+                }
                 guard let stroke else { continue }
                 var st = round
                 st.lineWidth = width

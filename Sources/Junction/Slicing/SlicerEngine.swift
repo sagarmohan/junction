@@ -46,6 +46,15 @@ enum SlicerKind: String, Codable, CaseIterable, Identifiable {
         }
     }
 
+    /// The slicer's own download page. The App Store build sends people here instead of
+    /// installing the slicer itself (App Store rule 2.4.5).
+    var downloadPage: URL {
+        switch self {
+        case .prusa: return URL(string: "https://www.prusa3d.com/page/prusaslicer_424/")!
+        case .orca: return URL(string: "https://github.com/SoftFever/OrcaSlicer/releases/latest")!
+        }
+    }
+
     func engine(app: URL) -> SlicerEngine {
         switch self {
         case .prusa: return PrusaSlicerEngine(app: app)

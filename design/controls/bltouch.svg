@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">
+  <!-- mount, probe body and pin -->
+  <rect class="paper" x="70" y="12" width="128" height="12" rx="3"/>
+  <rect class="paper" x="86" y="24" width="30" height="54" rx="5"/>
+  <line class="fine" x1="92" y1="36" x2="110" y2="36"/>
+  <line class="fine" x1="92" y1="44" x2="104" y2="44"/>
+  <circle class="accent" cx="101" cy="62" r="4"/>
+  <rect class="soft" x="95" y="78" width="12" height="8" rx="1"/>
+  <line class="ink" x1="101" y1="86" x2="101" y2="116"/>
+  <circle class="paper" cx="101" cy="117" r="2.5"/>
+  <path class="greenline" d="M88 112 L83 107"/>
+  <path class="greenline" d="M114 112 L119 107"/>
+  <path class="greenline" d="M86 120 L80 120"/>
+  <path class="greenline" d="M116 120 L122 120"/>
+  <!-- hotend beside it -->
+  <rect class="paper" x="150" y="24" width="34" height="30" rx="3"/>
+  <path class="paper" d="M160 54 L174 54 L167 68 Z"/>
+  <!-- bed and the Z offset gap -->
+  <rect class="soft" x="24" y="120" width="196" height="10" rx="2"/>
+  <line class="dashed" x1="167" y1="72" x2="167" y2="118"/>
+  <line class="fine" x1="200" y1="68" x2="212" y2="68"/>
+  <line class="fine" x1="200" y1="120" x2="212" y2="120"/>
+  <line class="fine" x1="206" y1="68" x2="206" y2="120"/>
+  <path class="fine" d="M202 74 L206 68 L210 74"/>
+  <path class="fine" d="M202 114 L206 120 L210 114"/>
+</svg>

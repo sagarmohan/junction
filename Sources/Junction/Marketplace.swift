@@ -79,6 +79,9 @@ final class Marketplace {
     /// UserDefaults key for Settings › Model Marketplace › Show the Model Marketplace.
     /// Off by default: the Marketplace is a Beta feature.
     nonisolated static let enabledKey = "marketplace.enabled"
+    /// Left out of the App Store build until MakerWorld and Printables give permission
+    /// (App Store rule 5.2.2).
+    nonisolated static var isAvailable: Bool { !Distribution.isAppStore }
 
     static let downloadsDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("Junction/Marketplace/Downloads", isDirectory: true)

@@ -29,6 +29,8 @@ the release workflow copies that section into the GitHub Release notes.
   can't reset boards that restart on DTR and kill an SD print.
 
 ### Added
+- **Try a Sample Print** (Help menu). Plays a built-in 20 mm cube, sliced for the Ender 3 V2
+  3D Printer, in Simulate at 300×, so you can see the print view with no printer or files.
 - **Getting Started cards.** The first time Junction opens, seven cards with hand-drawn
   sketches walk through setup: plug the printer in over USB with an empty SD card in it,
   connect, ask Claude for something to print (the easiest start, no slicing needed),
@@ -58,6 +60,10 @@ the release workflow copies that section into the GitHub Release notes.
   so empty hidden folders such as `.Trashes` may stay on the card; they take no space.
 
 ### Changed
+- **Printer Control looks friendlier.** Each card has a faint hand-drawn sketch of what it
+  controls behind its buttons: the moving print head, a thermometer, hotend and fan, sliders
+  and a speed dial, the filament spool and extruder gears, the BLTouch probe touching the
+  bed, and a bed mesh. They fade out towards the controls so nothing gets harder to read.
 - **About has a new order.** Its tabs are now User Guide (shown first), The Story,
   Release Notes and Future Features. The Spec tab is gone; the full spec stays with the
   source code.

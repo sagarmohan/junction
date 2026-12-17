@@ -152,10 +152,7 @@ final class PrintHistory {
 
     /// Where finished queue prints go. Settings › Print queue can choose another folder.
     static var doneDir: URL {
-        if let path = UserDefaults.standard.string(forKey: "doneFolderPath"), !path.isEmpty {
-            return URL(fileURLWithPath: path, isDirectory: true)
-        }
-        return defaultDoneDir
+        FolderAccess.restore(key: "doneFolderPath") ?? defaultDoneDir
     }
 
     /// Moves a finished queue item's G-code into the done folder and takes it out of the

@@ -38,8 +38,11 @@ struct QueueItem: Codable, Identifiable, Equatable {
 final class PrintQueue {
     static let shared = PrintQueue()
 
-    static let queueDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Junction/Queue", isDirectory: true)
+    /// The queue folder, shared with junction-mcp: Application Support/Junction/Queue, or
+    /// in the App Store build the App Group folder both are signed for.
+    static let queueDir = Distribution.sharedFolder?.appendingPathComponent("Queue", isDirectory: true)
+        ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Junction/Queue", isDirectory: true)
     static let inboxDir = queueDir.appendingPathComponent("Inbox", isDirectory: true)
     static let filesDir = queueDir.appendingPathComponent("Files", isDirectory: true)
     static let queueFile = queueDir.appendingPathComponent("queue.json")

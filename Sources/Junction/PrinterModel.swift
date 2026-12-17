@@ -131,9 +131,9 @@ final class PrinterModel {
     var loadingFileName: String?
     @ObservationIgnored private var loadingURL: URL?
     /// A sliced files folder the user chose in Settings; nil means `defaultWatchFolder`.
-    var watchFolder: URL? = UserDefaults.standard.string(forKey: Keys.watchFolder).map { URL(fileURLWithPath: $0, isDirectory: true) } {
+    var watchFolder: URL? = FolderAccess.restore(key: Keys.watchFolder) {
         didSet {
-            UserDefaults.standard.set(watchFolder?.path, forKey: Keys.watchFolder)
+            FolderAccess.save(watchFolder, key: Keys.watchFolder)
             lastAutoMatch = .distantPast
             autoMatchFile()
         }

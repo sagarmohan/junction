@@ -38,10 +38,48 @@ final class ClaudeSetup {
     // MARK: - Checking
 
     func refresh() {
-        desktop = desktopStatus()
-        claudeCLI = Self.findClaudeCLI()
-        code = codeStatus()
+        if Distribution.isAppStore {
+            // The sandbox can't read or edit Claude's settings, so the user pastes them in
+            // and tells Junction when it's done.
+            let installed = NSWorkspace.shared.urlForApplication(withBundleIdentifier: Self.desktopBundleID) != nil
+            desktop = !installed ? .missing : (UserDefaults.standard.bool(forKey: Self.desktopDoneKey) ? .connected : .notConnected)
+            claudeCLI = nil
+            code = UserDefaults.standard.bool(forKey: Self.codeDoneKey) ? .connected : .notConnected
+        } else {
+            desktop = desktopStatus()
+            claudeCLI = Self.findClaudeCLI()
+            code = codeStatus()
+        }
         Task { await testServer() }
+    }
+
+    // MARK: - App Store build: settings the user pastes into Claude
+
+    static let desktopDoneKey = "claude.desktopAddedByHand"
+    static let codeDoneKey = "claude.codeAddedByHand"
+
+    /// What goes in Claude Desktop's config file (Settings › Developer › Edit Config).
+    static var desktopSnippet: String {
+        """
+        {
+          "mcpServers": {
+            "junction": {
+              "command": "\(serverPath)"
+            }
+          }
+        }
+        """
+    }
+
+    func markAdded(desktop isDesktop: Bool, _ added: Bool) {
+        UserDefaults.standard.set(added, forKey: isDesktop ? Self.desktopDoneKey : Self.codeDoneKey)
+        refresh()
+    }
+
+    func openDesktop() {
+        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: Self.desktopBundleID) {
+            NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+        }
     }
 
     private func desktopStatus() -> Status {
@@ -200,7 +238,18 @@ struct ClaudeSetupView: View {
             step(1, "Junction's Claude tools", status: setup.server, detail: serverDetail) { EmptyView() }
 
             step(2, "Claude Desktop", status: setup.desktop, detail: desktopDetail) {
-                if setup.desktop == .notConnected || isFailed(setup.desktop) {
+                if Distribution.isAppStore {
+                    if setup.desktop == .notConnected {
+                        VStack(alignment: .trailing, spacing: 6) {
+                            Button("Copy settings") { copy(ClaudeSetup.desktopSnippet) }
+                                .buttonStyle(.borderedProminent)
+                            Button("Open Claude") { setup.openDesktop() }
+                            Button("I've added it") { setup.markAdded(desktop: true, true) }
+                        }
+                    } else if setup.desktop == .connected {
+                        Button("Undo") { setup.markAdded(desktop: true, false) }
+                    }
+                } else if setup.desktop == .notConnected || isFailed(setup.desktop) {
                     Button("Connect") { setup.connectDesktop() }
                         .buttonStyle(.borderedProminent)
                 } else if setup.desktop == .connected && setup.desktopNeedsRestart {
@@ -210,7 +259,16 @@ struct ClaudeSetupView: View {
             }
 
             step(3, "Claude Code (optional)", status: setup.code == .missing ? .skipped : setup.code, detail: codeDetail) {
-                if setup.code == .notConnected || isFailed(setup.code) {
+                if Distribution.isAppStore {
+                    if setup.code == .notConnected {
+                        VStack(alignment: .trailing, spacing: 6) {
+                            Button("Copy command") { copy(ClaudeSetup.codeCommand) }
+                            Button("I've added it") { setup.markAdded(desktop: false, true) }
+                        }
+                    } else if setup.code == .connected {
+                        Button("Undo") { setup.markAdded(desktop: false, false) }
+                    }
+                } else if setup.code == .notConnected || isFailed(setup.code) {
                     Button("Connect") { run { await setup.connectCode() } }
                 }
             }
@@ -235,7 +293,7 @@ struct ClaudeSetupView: View {
             }
         }
         .padding(24)
-        .frame(width: 560, height: 460)
+        .frame(width: 560, height: Distribution.isAppStore ? 560 : 460)
         .onAppear { setup.refresh() }
     }
 
@@ -279,8 +337,13 @@ struct ClaudeSetupView: View {
         switch setup.desktop {
         case .checking: return "Checking…"
         case .missing: return "Not installed. Get it from claude.ai/download, then press Check again."
-        case .notConnected: return "Adds Junction to Claude's config (a backup is kept)."
-        case .connected: return setup.desktopNeedsRestart ? "Added. Restart Claude to load it." : "Connected. Look for “junction” under Claude's connectors."
+        case .notConnected:
+            return Distribution.isAppStore
+                ? "Press Copy settings, then in Claude choose Settings › Developer › Edit Config. Paste into that file and save. If it already has \"mcpServers\", add just the \"junction\" entry inside it. Quit and reopen Claude, then press I've added it."
+                : "Adds Junction to Claude's config (a backup is kept)."
+        case .connected:
+            if Distribution.isAppStore { return "Added. Look for “junction” under Claude's connectors." }
+            return setup.desktopNeedsRestart ? "Added. Restart Claude to load it." : "Connected. Look for “junction” under Claude's connectors."
         case .failed(let s): return s
         case .working, .skipped: return ""
         }
@@ -290,7 +353,10 @@ struct ClaudeSetupView: View {
         switch setup.code {
         case .checking: return "Checking…"
         case .missing: return "Not on this Mac, so there's nothing to do here. This step is only for Claude Code, the version of Claude that runs in Terminal."
-        case .notConnected: return "Only if you use Claude Code, the version of Claude that runs in Terminal. Skip it if you just use the Claude app."
+        case .notConnected:
+            return Distribution.isAppStore
+                ? "Only if you use Claude Code, the version of Claude that runs in Terminal. Press Copy command, paste it into Terminal and press Return, then press I've added it."
+                : "Only if you use Claude Code, the version of Claude that runs in Terminal. Skip it if you just use the Claude app."
         case .connected: return "Connected. New Claude Code sessions can use Junction."
         case .failed(let s): return s
         case .working, .skipped: return ""

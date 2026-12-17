@@ -51,13 +51,9 @@ the Mac App Store. **Blocker** means Apple (or macOS) won't accept the app witho
 No App Sandbox here, so every feature keeps working. It ships first and stays alongside
 the store version.
 
-- **Blocker: certificates and keys.** A Developer ID Application certificate and an App
-  Store Connect API key, stored as encrypted GitHub secrets.
-- **Blocker: sign with the hardened runtime.** Sign `junction-mcp` first, then the app,
-  with the hardened runtime and a timestamp, in place of today's ad-hoc signature.
-- **Blocker: notarise and staple** each .dmg in the Release workflow, so the first launch
-  no longer needs "Open Anyway". Then drop the "Open Anyway" steps from the README and
-  User Guide.
+- **Blocker: publish the first signed release.** Signing and notarisation now run in the
+  Release workflow. After the first signed release, drop the "Open Anyway" steps from the
+  README and User Guide.
 - **Blocker: work with anyone's Ender 3 V2 3D Printer.** No fixed serial port name, and a printer
   profile (bed size, firmware) in place of built-in values.
 - **Nice to have: update check** for the download version, pointing at the latest release.
@@ -103,12 +99,19 @@ the store version.
   build number that always goes up.
 - **Blocker: testing without a printer.** Reviewers won't have an Ender 3 V2 3D Printer. Review notes
   explain Simulate, with the tour video and a short clip of a real print.
+- **Blocker: version 1.0.** The first store release is Junction 1.0: set `VERSION` to
+  1.0.0 when the store build is cut. Build numbers keep counting up, and earlier releases
+  stay under their 0.x headings in the release notes.
+- **Blocker: the app name.** The store name "Junction: 3D Print from Claude" uses another
+  company's product name, which App Review can reject without that company's approval
+  (guidelines 4.1(c) and 5.2.1). Fallback: "Junction: 3D Print with AI".
 - **Blocker: the store listing.** A name that isn't taken in the store, screenshots,
   description, keywords, support and privacy links (the support address is also where
   Send Feedback goes), Junction's App Store ID in Rate Junction, an age rating,
   and a price of Free
   (no accounts, licence keys or in-app purchases). Other companies'
   product names only say what Junction works with ("for the Creality Ender 3 V2 3D Printer").
+- **Blocker: support page and privacy policy** on a small public website.
 - **Nice to have: a safety note** at first connect (Junction heats and moves a real
   machine, so stay nearby), Universal builds for Intel Macs, and translations.
 
