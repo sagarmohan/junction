@@ -112,7 +112,7 @@ struct ControlPanelView: View {
                 Text(positionText)
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .monospacedDigit()
-                Spacer()
+                Color.clear.frame(width: 10, height: 1)
                 Button { printer.refreshPosition() } label: { Image(systemName: "arrow.clockwise") }
                     .buttonStyle(ControlIconButtonStyle())
                     .help("Ask the printer for its position (M114)")
@@ -208,10 +208,15 @@ struct ControlPanelView: View {
             }
             Divider().opacity(0.6)
             ControlRow("Fan") {
-                Slider(value: $fanPercent, in: 0...100, step: 5) { editing in
-                    if !editing { printer.setFan(percent: fanPercent) }
+                // No step: a stepped Slider draws a tick for every 5%. Snap on release instead.
+                Slider(value: $fanPercent, in: 0...100) { editing in
+                    if !editing {
+                        fanPercent = (fanPercent / 5).rounded() * 5
+                        printer.setFan(percent: fanPercent)
+                    }
                 }
                 .controlSize(.small)
+                .frame(width: 220)
                 Text("\(Int(fanPercent))%")
                     .font(.system(size: 12, design: .rounded)).monospacedDigit()
                     .foregroundStyle(ControlTheme.muted)
@@ -233,7 +238,7 @@ struct ControlPanelView: View {
                 .font(.system(size: 12, design: .rounded))
                 .monospacedDigit().foregroundStyle(ControlTheme.muted)
                 .frame(width: 46, alignment: .leading)
-            Spacer(minLength: 4)
+            Color.clear.frame(width: 10, height: 1)
             ValuePill(value: value, range: range, step: 5, unit: "°")
             Button("Set") { set(value.wrappedValue) }
                 .buttonStyle(ControlButtonStyle(kind: .primary))
@@ -261,7 +266,7 @@ struct ControlPanelView: View {
                     .disabled(!printer.canMove || !printer.nozzleHotEnough)
                 Button { printer.extrude(-extrudeAmount) } label: { Label("Retract", systemImage: "arrow.up") }
                     .disabled(!printer.canMove || !printer.nozzleHotEnough)
-                Spacer()
+                Color.clear.frame(width: 10, height: 1)
                 Button {
                     pending = PendingAction(
                         title: "Start a filament change?",
@@ -284,14 +289,14 @@ struct ControlPanelView: View {
         ControlCard(title: "Live tuning", systemImage: "slider.horizontal.3", art: .controlTuning) {
             ControlRow("Speed") {
                 ValuePill(value: $speedPercent, range: 10...300, step: 5, unit: "%")
-                Spacer()
+                Color.clear.frame(width: 10, height: 1)
                 Button("Set") { printer.setSpeed(percent: speedPercent) }
                     .buttonStyle(ControlButtonStyle(kind: .primary))
                 Button("100%") { speedPercent = 100; printer.setSpeed(percent: 100) }
             }
             ControlRow("Flow") {
                 ValuePill(value: $flowPercent, range: 50...150, step: 1, unit: "%")
-                Spacer()
+                Color.clear.frame(width: 10, height: 1)
                 Button("Set") { printer.setFlow(percent: flowPercent) }
                     .buttonStyle(ControlButtonStyle(kind: .primary))
                 Button("100%") { flowPercent = 100; printer.setFlow(percent: 100) }
@@ -302,7 +307,7 @@ struct ControlPanelView: View {
                         .buttonStyle(ChipButtonStyle())
                 }
                 .chipGroup()
-                Spacer()
+                Color.clear.frame(width: 10, height: 1)
                 Text(String(format: "%+.2f mm", printer.babystepTotal))
                     .font(.system(size: 12, design: .rounded))
                     .monospacedDigit().foregroundStyle(ControlTheme.muted)
@@ -322,7 +327,7 @@ struct ControlPanelView: View {
                 if printer.probeOffsetUnsaved {
                     Text("Not saved").font(.caption).foregroundStyle(ControlTheme.orange)
                 }
-                Spacer()
+                Color.clear.frame(width: 10, height: 1)
                 Button {
                     printer.refreshProbeSettings()
                 } label: {
@@ -336,7 +341,7 @@ struct ControlPanelView: View {
                         .buttonStyle(ChipButtonStyle())
                 }
                 .chipGroup()
-                Spacer()
+                Color.clear.frame(width: 10, height: 1)
                 Button {
                     pending = PendingAction(
                         title: "Save the Z offset to the printer's memory?",
