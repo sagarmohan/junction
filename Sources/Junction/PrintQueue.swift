@@ -72,8 +72,8 @@ final class PrintQueue {
     static let inboxFolderKey = "queue.inboxFolder"
     static let addedSubfolder = "Added to Junction"
 
-    /// A folder, usually synced from Dropbox or another cloud drive, where an AI agent that
-    /// runs in the cloud (like the Muse app) saves G-code. New files join the queue.
+    /// A folder where an AI agent that doesn't use junction-mcp (like the Muse app for Mac,
+    /// or a cloud agent through a synced Dropbox folder) saves G-code. New files join the queue.
     var inboxFolder: URL? = FolderAccess.restore(key: PrintQueue.inboxFolderKey) {
         didSet {
             FolderAccess.save(inboxFolder, key: Self.inboxFolderKey)

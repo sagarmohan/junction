@@ -139,7 +139,7 @@ final class ClaudeSetup {
 
     // Muse Code is Meta's terminal agent. It reads MCP servers from the "mcp_servers"
     // block of ~/.config/muse/settings.json, which must carry "schema_version": 1.
-    // (The Muse app itself runs in Meta's cloud, so it can't start a program on this Mac.)
+    // (The Muse app doesn't load MCP servers; it uses the inbox folder in Settings › Claude.)
 
     static let museDoneKey = "muse.addedByHand"
     static var museConfig: URL {
@@ -468,7 +468,7 @@ struct ClaudeSetupView: View {
         switch setup.muse {
         case .checking: return "Checking…"
         case .missing:
-            return "Not on this Mac. This step is only for Muse Code, Meta's agent that runs in Terminal. The Muse app runs in Meta's cloud, so it can't reach Junction."
+            return "Not on this Mac. This step is only for Muse Code, Meta's agent that runs in Terminal. For the Muse app, use Settings › Claude › Inbox folder."
         case .notConnected:
             return Distribution.isAppStore
                 ? "Only if you use Muse Code, Meta's agent that runs in Terminal. Press Copy settings and add it to ~/.config/muse/settings.json. If the file already has \"mcp_servers\", add just the \"junction\" entry inside it. Then press I've added it."

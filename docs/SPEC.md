@@ -323,7 +323,8 @@ time and the 3D view still work.
   (`Junction/Queue/Inbox`); the app moves files to `Queue/Files` and, after a print, to the
   Done folder. It never touches the printer.
 - **Inbox folder** (Settings › Claude, `PrintQueue.processInboxFolder`, `InboxFolderSection`):
-  for agents that run in the cloud (the Muse app via its Dropbox connector). A user-chosen
+  for agents that save files but don't load MCP servers (the Muse app for Mac, which has
+  local file access; or a cloud agent through a synced Dropbox folder). A user-chosen
   folder (`FolderAccess` key `queue.inboxFolder`, security-scoped in the App Store build) is
   checked every 2 s with the MCP inbox. A non-hidden `.gcode`/`.gco`/`.g` file is added once
   its size is non-zero and unchanged since the last check (so a syncing file isn't read
@@ -345,8 +346,8 @@ time and the 3D view still work.
   `~/.config/muse/` exists. Adds `mcp_servers.junction` = `{transport: "stdio", command:
   <path>, args: []}` to `~/.config/muse/settings.json`, sets `schema_version: 1` if missing
   (Muse Code won't start without it), keeps a `.junction-backup` copy and refuses invalid
-  JSON. The App Store build offers the snippet to copy instead. The Muse consumer app runs
-  in Meta's cloud and can't start a local stdio server, so it isn't supported.
+  JSON. The App Store build offers the snippet to copy instead. The Muse app has no MCP
+  server setting, so it uses the inbox folder.
   `junction-mcp` reads `clientInfo.name` on `initialize`; a client whose name contains
   "muse" marks queued files with source "Muse", otherwise "Claude".
 - **Model Marketplace (Beta)** (Printer → Model Marketplace (Beta)…, ⇧⌘L, or Marketplace in the

@@ -333,22 +333,23 @@ The window shows four steps:
 4. **Muse Code (optional).** Only for people who use Muse Code, Meta's AI agent that runs
    in Terminal. Press **Connect** and Junction adds itself to Muse Code's settings
    (`~/.config/muse/settings.json`, keeping a backup). New Muse Code sessions can then use
-   Junction; type `/mcp` in Muse to check. The Muse app itself runs in Meta's cloud, so it
-   can't reach Junction on your Mac.
+   Junction; type `/mcp` in Muse to check. For the Muse app, use the inbox folder below.
 
-### The Muse app and other cloud agents
+### The Muse app and other agents
 
-Some AI agents, like the Muse app from Meta, run on their company's servers and can't reach
-Junction on your Mac. They can still send prints through a synced folder:
+Some AI agents, like the Muse app from Meta, can save files on your Mac but don't use
+Junction's connector. They can send prints through an inbox folder:
 
-1. Make a folder in Dropbox (or another cloud drive that syncs to your Mac), for example
-   **Junction Inbox**.
-2. In Junction, open **Settings › Claude › Inbox folder**, press **Choose…** and pick that
-   folder. "Mark files as from" is **Muse** unless you change it.
-3. In the Muse app, connect Dropbox (Settings › Connectors), then ask it to save the G-code
-   it makes as a `.gcode` file in **Junction Inbox**.
+1. In Junction, open **Settings › Claude › Inbox folder**, press **Choose…**, make a folder
+   such as **Junction Inbox** in your home folder with **New Folder**, and choose it.
+   "Mark files as from" is **Muse** unless you change it.
+2. Ask the agent to save the G-code it makes as a `.gcode` file in that folder, for example
+   "Save it as cube.gcode in ~/Junction Inbox". In the Muse app for Mac, allow it to reach
+   that folder if it asks.
 
-Within a few seconds of the file syncing, it appears in the Print Queue marked "From Muse",
+An agent that only works in the cloud can use a Dropbox (or other synced) folder instead.
+
+Within a few seconds of the file arriving, it appears in the Print Queue marked "From Muse",
 and the original moves to **Added to Junction** inside the folder. Nothing prints until you
 press Print. **Turn Off** stops watching the folder.
 

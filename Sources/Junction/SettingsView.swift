@@ -236,8 +236,8 @@ private extension View {
     }
 }
 
-/// Settings › Claude: a synced folder where cloud agents (like the Muse app, through its
-/// Dropbox connector) save G-code for the Print Queue.
+/// Settings › Claude: a folder where agents that don't use junction-mcp (like the Muse
+/// app for Mac) save G-code for the Print Queue.
 struct InboxFolderSection: View {
     @State private var queue = PrintQueue.shared
 
@@ -260,9 +260,9 @@ struct InboxFolderSection: View {
                 Button("Choose…") { choose() }
             }
         } header: {
-            Text("Inbox folder (Muse app and other cloud agents)")
+            Text("Inbox folder (Muse app and other agents)")
         } footer: {
-            Text("Agents that run in the cloud, like the Muse app, can't reach Junction directly. Ask them to save G-code to a Dropbox folder (for example \"Junction Inbox\") that syncs to this Mac, and choose that folder here. New .gcode files join the Print Queue within a few seconds and move to \"\(PrintQueue.addedSubfolder)\" inside it. Nothing prints until you press Print.")
+            Text("For agents that can save files but don't use Junction's connector, like the Muse app. Choose a folder (for example \"Junction Inbox\" in your home folder, or a Dropbox folder for an agent that only reaches the cloud) and ask the agent to save G-code there. New .gcode files join the Print Queue within a few seconds and move to \"\(PrintQueue.addedSubfolder)\" inside it. Nothing prints until you press Print.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -274,9 +274,8 @@ struct InboxFolderSection: View {
         panel.canCreateDirectories = true
         panel.allowsMultipleSelection = false
         panel.prompt = "Use Folder"
-        panel.message = "Choose the synced folder your agent saves G-code to, such as Dropbox › Junction Inbox."
-        let cloud = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/CloudStorage")
-        panel.directoryURL = queue.inboxFolder ?? (FileManager.default.fileExists(atPath: cloud.path) ? cloud : nil)
+        panel.message = "Choose the folder your agent saves G-code to, such as Junction Inbox. New Folder makes one."
+        panel.directoryURL = queue.inboxFolder ?? FileManager.default.homeDirectoryForCurrentUser
         if panel.runModal() == .OK, let url = panel.url {
             queue.inboxFolder = url
         }
