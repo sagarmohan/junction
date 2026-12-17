@@ -43,7 +43,10 @@ dependencies, no bloat.
   `/Applications`. `--no-install` skips the install. Code lives on the Mac in `~/Development/Junction`.
 - **Ask Sagar before installing while Junction is running** over /Applications/Junction.app (installing quits
   and relaunches it). If Junction isn't running (`pgrep -x Junction` finds nothing), install without asking. Building, CI and
-  `./make-app.sh --no-install` are fine without asking.
+  `./make-app.sh --no-install` are fine without asking. `./make-app.sh` itself stops if
+  Junction is open; after Sagar OKs it, use `./make-app.sh --replace-running`, which quits
+  Junction politely (its own print/upload prompt applies), installs and reopens it. It never
+  installs while a USB print is running.
 - CI: GitHub Actions builds on a macOS runner (`.github/workflows/build.yml`).
 - Releases: bump `VERSION`, add a `CHANGELOG.md` section, then Actions → Release → Run workflow
   (Claude can't push tags from the cloud; Sagar clicks it). `release.yml` builds

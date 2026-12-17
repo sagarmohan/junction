@@ -511,7 +511,10 @@ the app checks it every 2 s).
 
 ## 9. Build and release
 
-- `./make-app.sh` builds `build/Junction.app` and installs it in `/Applications`.
+- `./make-app.sh` builds `build/Junction.app` and installs it in `/Applications`. It stops if
+  Junction is open unless given `--replace-running` (then it quits Junction with an Apple
+  event, so Junction's own print/upload prompt applies, waits up to 20 s, installs and
+  reopens it), and it never installs while `usb-print-in-progress.json` exists.
   The version comes from `VERSION`; the build number is the git commit count.
 - GitHub Actions builds every push on macOS. "Run workflow" on the Release action builds
   `Junction-x.y.z.dmg` and publishes a GitHub Release with that version's changelog.
