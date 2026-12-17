@@ -322,6 +322,15 @@ time and the 3D view still work.
   already has, which is copied and left where it is. It writes only to the queue's inbox
   (`Junction/Queue/Inbox`); the app moves files to `Queue/Files` and, after a print, to the
   Done folder. It never touches the printer.
+- **Inbox folder** (Settings › Claude, `PrintQueue.processInboxFolder`, `InboxFolderSection`):
+  for agents that run in the cloud (the Muse app via its Dropbox connector). A user-chosen
+  folder (`FolderAccess` key `queue.inboxFolder`, security-scoped in the App Store build) is
+  checked every 2 s with the MCP inbox. A non-hidden `.gcode`/`.gco`/`.g` file is added once
+  its size is non-zero and unchanged since the last check (so a syncing file isn't read
+  half-written), with source `queue.inboxFolderSource` (default "Muse"), then moved to
+  `Added to Junction/` in that folder (renamed with a timestamp if taken; deleted if it
+  can't be moved, so it isn't added twice). Agent sources (Claude, Muse, the inbox source)
+  get the orange "From …" badge.
 - **Connect to Claude** (Junction menu, Queue window): four steps. (1) Runs
   `junction-mcp` with `initialize` and `tools/list` to check it answers. (2) Claude Desktop
   (bundle id `com.anthropic.claudefordesktop`): adds `mcpServers.junction.command` to

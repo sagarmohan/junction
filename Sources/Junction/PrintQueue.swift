@@ -64,6 +64,26 @@ final class PrintQueue {
     private(set) var preview: (id: UUID, file: GCodeFile)?
     @ObservationIgnored private var previewTask: Task<Void, Never>?
     @ObservationIgnored private var inboxTimer: Timer?
+    /// File sizes seen in the inbox folder on the last check, to wait for syncing to finish.
+    @ObservationIgnored private var inboxFolderSizes: [String: Int] = [:]
+
+    // MARK: Inbox folder settings
+
+    static let inboxFolderKey = "queue.inboxFolder"
+    static let addedSubfolder = "Added to Junction"
+
+    /// A folder, usually synced from Dropbox or another cloud drive, where an AI agent that
+    /// runs in the cloud (like the Muse app) saves G-code. New files join the queue.
+    var inboxFolder: URL? = FolderAccess.restore(key: PrintQueue.inboxFolderKey) {
+        didSet {
+            FolderAccess.save(inboxFolder, key: Self.inboxFolderKey)
+            inboxFolderSizes = [:]
+        }
+    }
+    /// Shown as "From …" on files picked up from the inbox folder.
+    var inboxFolderSource: String = UserDefaults.standard.string(forKey: "queue.inboxFolderSource") ?? "Muse" {
+        didSet { UserDefaults.standard.set(inboxFolderSource, forKey: "queue.inboxFolderSource") }
+    }
 
     private init() {
         let fm = FileManager.default
@@ -73,7 +93,10 @@ final class PrintQueue {
         processInbox()
         // The MCP server can run while Junction is closed, so check the inbox regularly.
         inboxTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in
-            Task { @MainActor in PrintQueue.shared.processInbox() }
+            Task { @MainActor in
+                PrintQueue.shared.processInbox()
+                PrintQueue.shared.processInboxFolder()
+            }
         }
         for item in items where item.layers == nil { analyze(item.id) }
     }
@@ -211,6 +234,42 @@ final class PrintQueue {
                 }
             }
         }
+    }
+
+    // MARK: - Inbox folder
+
+    /// Adds G-code that has appeared in the inbox folder, once its size has stopped changing
+    /// (so a file still syncing isn't read half-written), then moves the original into
+    /// "Added to Junction" inside that folder so it isn't added twice.
+    func processInboxFolder() {
+        guard let folder = inboxFolder else { return }
+        let fm = FileManager.default
+        guard let entries = try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey],
+                                                        options: [.skipsHiddenFiles]) else { return }
+        var seen: [String: Int] = [:]
+        for url in entries where Self.gcodeExtensions.contains(url.pathExtension.lowercased()) {
+            guard let values = try? url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey]),
+                  values.isRegularFile == true else { continue }
+            let size = values.fileSize ?? 0
+            guard size > 0, inboxFolderSizes[url.path] == size else {
+                seen[url.path] = size
+                continue
+            }
+            let source = inboxFolderSource.trimmingCharacters(in: .whitespaces)
+            guard add(url, source: source.isEmpty ? "Inbox folder" : source) != nil else { continue }
+            let added = folder.appendingPathComponent(Self.addedSubfolder, isDirectory: true)
+            try? fm.createDirectory(at: added, withIntermediateDirectories: true)
+            var dest = added.appendingPathComponent(url.lastPathComponent)
+            if fm.fileExists(atPath: dest.path) {
+                let stamp = Int(Date().timeIntervalSince1970)
+                dest = added.appendingPathComponent("\(url.deletingPathExtension().lastPathComponent) \(stamp).\(url.pathExtension)")
+            }
+            if (try? fm.moveItem(at: url, to: dest)) == nil {
+                // Couldn't move it: delete the original rather than add it again next time.
+                try? fm.removeItem(at: url)
+            }
+        }
+        inboxFolderSizes = seen
     }
 
     // MARK: - Reading files

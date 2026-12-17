@@ -153,6 +153,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("3. Claude Code (optional)", "Only for people who use Claude Code in Terminal. If it isn't installed, this step shows a dash and you can skip it."),
                 .step("4. Muse Code (optional)", "Only for people who use Muse Code, Meta's agent that runs in Terminal. Press Connect. The Muse app runs in Meta's cloud and can't reach Junction."),
                 .text("Then try asking Claude: “Add ~/Downloads/cube.gcode to my Junction print queue.”"),
+                .step("Muse app and other cloud agents", "They can't reach your Mac, so use a synced folder: choose it in Settings › Claude › Inbox folder (for example Dropbox › Junction Inbox) and ask the agent to save G-code there. New files join the Print Queue."),
             ]
         case .power:
             return [

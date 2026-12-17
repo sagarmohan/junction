@@ -655,8 +655,10 @@ struct SDDeletionStatus: View {
 
 struct SourceBadge: View {
     let source: String
-    /// Items an AI agent added through junction-mcp.
-    static func isAgent(_ source: String) -> Bool { source == "Claude" || source == "Muse" }
+    /// Items an AI agent added: through junction-mcp, or through the inbox folder.
+    @MainActor static func isAgent(_ source: String) -> Bool {
+        source == "Claude" || source == "Muse" || source == PrintQueue.shared.inboxFolderSource
+    }
 
     var body: some View {
         Label(Self.isAgent(source) ? "From \(source)" : source, systemImage: Self.isAgent(source) ? "sparkles" : "folder")

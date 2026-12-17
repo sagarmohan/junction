@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 111._
+_Last updated for version 0.6.0, build 128._
 
 ## Contents
 
@@ -335,6 +335,22 @@ The window shows four steps:
    (`~/.config/muse/settings.json`, keeping a backup). New Muse Code sessions can then use
    Junction; type `/mcp` in Muse to check. The Muse app itself runs in Meta's cloud, so it
    can't reach Junction on your Mac.
+
+### The Muse app and other cloud agents
+
+Some AI agents, like the Muse app from Meta, run on their company's servers and can't reach
+Junction on your Mac. They can still send prints through a synced folder:
+
+1. Make a folder in Dropbox (or another cloud drive that syncs to your Mac), for example
+   **Junction Inbox**.
+2. In Junction, open **Settings › Claude › Inbox folder**, press **Choose…** and pick that
+   folder. "Mark files as from" is **Muse** unless you change it.
+3. In the Muse app, connect Dropbox (Settings › Connectors), then ask it to save the G-code
+   it makes as a `.gcode` file in **Junction Inbox**.
+
+Within a few seconds of the file syncing, it appears in the Print Queue marked "From Muse",
+and the original moves to **Added to Junction** inside the folder. Nothing prints until you
+press Print. **Turn Off** stops watching the folder.
 
 Once connected, try asking Claude: "Add ~/Downloads/cube.gcode to my Junction print
 queue." The file appears in the Print Queue marked as coming from Claude (or Muse), and you decide

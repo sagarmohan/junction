@@ -18,6 +18,12 @@ the release workflow copies that section into the GitHub Release notes.
   can't reset boards that restart on DTR and kill an SD print.
 
 ### Added
+- **Inbox folder for the Muse app and other cloud agents.** Settings › Claude › Inbox
+  folder: choose a folder that syncs to your Mac, such as Dropbox › Junction Inbox. Agents
+  that run in the cloud and can't reach your Mac, like the Muse app with its Dropbox
+  connector, save G-code there, and Junction adds each new file to the Print Queue within
+  a few seconds, marked "From Muse" (you can change the name). The original moves to
+  "Added to Junction" inside the folder. Nothing prints until you press Print.
 - **Muse Code can use Junction too.** Connect to Claude now has a fourth, optional step for
   Muse Code, Meta's AI agent that runs in Terminal. Press **Connect** and Junction adds
   itself to Muse Code's settings (keeping a backup), so Muse can add G-code to your Print
