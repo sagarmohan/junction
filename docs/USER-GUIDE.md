@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 111._
+_Last updated for version 0.6.0, build 128._
 
 ## Contents
 
@@ -138,8 +138,15 @@ on the printer's SD card. It has three groups:
 The top item in each group is next.
 
 - **Add prints** by pressing + or dragging .gcode files onto the main window or the Print
-  Queue window, by slicing a model with Slice, by downloading G-code from the
+  Queue window, by double-clicking a .gcode file in Finder (or right-click › Open With ›
+  Junction), by slicing a model with Slice, by downloading G-code from the
   Marketplace (Beta), or by asking Claude.
+- **Links for AI agents.** Any agent that can write a G-code file and open a link can queue
+  it, with no setup: `junction://queue?file=~/Downloads/cube.gcode`. Optional extras:
+  `&name=` (what the queue calls it), `&note=`, and `&source=Muse` (shows "From Muse").
+  Agents can also just open the file with Junction (`open -a Junction cube.gcode`). Either
+  way the file only joins the queue; nothing prints until you press Print. In the App Store
+  version, Junction asks you to confirm the file the first time a link points at it.
 - **Reorder** by grabbing a row by its ≡ handle and dragging it up or down within its
   group, in the sidebar or the Print Queue window. Or right-click a file and choose
   **Move to Top**, **Move Up**, **Move Down** or **Move to Bottom**. In the Print Queue
@@ -321,7 +328,7 @@ can add files, list the queue and remove items. **Claude can never start a print
 control the printer.** Only you can.
 
 Open **Junction › Connect to Claude…** (also in Settings › Claude and the Queue window).
-The window shows three steps:
+The window shows four steps:
 
 1. **Junction's Claude tools.** Junction checks its built-in connector works. Nothing to do.
 2. **Claude Desktop.** If the Claude app is installed, press **Connect**. Junction adds
@@ -330,10 +337,32 @@ The window shows three steps:
 3. **Claude Code (optional).** Only for people who use Claude Code, Anthropic's
    command-line tool. If it's installed, press **Connect**; if not, this step shows a dash
    and you can ignore it. Claude Desktop alone is enough.
+4. **Muse Code (optional).** Only for people who use Muse Code, Meta's AI agent that runs
+   in Terminal. Press **Connect** and Junction adds itself to Muse Code's settings
+   (`~/.config/muse/settings.json`, keeping a backup). New Muse Code sessions can then use
+   Junction; type `/mcp` in Muse to check. For the Muse app, use the inbox folder below.
+
+### The Muse app and other agents
+
+Some AI agents, like the Muse app from Meta, can save files on your Mac but don't use
+Junction's connector. They can send prints through an inbox folder:
+
+1. In Junction, open **Settings › Claude › Inbox folder**, press **Choose…**, make a folder
+   such as **Junction Inbox** in your home folder with **New Folder**, and choose it.
+   "Mark files as from" is **Muse** unless you change it.
+2. Ask the agent to save the G-code it makes as a `.gcode` file in that folder, for example
+   "Save it as cube.gcode in ~/Junction Inbox". In the Muse app for Mac, allow it to reach
+   that folder if it asks.
+
+An agent that only works in the cloud can use a Dropbox (or other synced) folder instead.
+
+Within a few seconds of the file arriving, it appears in the Print Queue marked "From Muse",
+and the original moves to **Added to Junction** inside the folder. Nothing prints until you
+press Print. **Turn Off** stops watching the folder.
 
 Once connected, try asking Claude: "Add ~/Downloads/cube.gcode to my Junction print
-queue." The file appears in the Print Queue marked as coming from Claude, and you decide when to
-print it.
+queue." The file appears in the Print Queue marked as coming from Claude (or Muse), and you decide
+when to print it.
 
 ### Where Claude's files go
 

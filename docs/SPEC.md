@@ -322,7 +322,27 @@ time and the 3D view still work.
   already has, which is copied and left where it is. It writes only to the queue's inbox
   (`Junction/Queue/Inbox`); the app moves files to `Queue/Files` and, after a print, to the
   Done folder. It never touches the printer.
-- **Connect to Claude** (Junction menu, Queue window): three steps. (1) Runs
+- **Opening files and links** (`OpenHandler.swift`, `AppDelegate.application(_:open:)`):
+  Info.plist (make-app.sh) imports UTI `com.junctionprint.gcode` (.gcode/.gco/.g, conforms
+  to public.plain-text) with a Viewer document type at rank Default, and registers URL
+  scheme `junction`. A file URL is added with source "Finder". `junction://queue?file=`
+  takes a path (`~` expanded) or a `file://` URL, plus optional `name` (≤120 chars), `note`
+  (≤500) and `source` (≤30, default "Link"). Missing files and other hosts show an alert.
+  If the file can't be read (App Store sandbox), an Open panel at that file asks the user to
+  confirm, which grants access. The last added item is selected, the app comes forward and
+  the Print Queue window opens (ContentView stores its `openWindow` action in
+  `OpenHandler.openWindow`). Never starts a print.
+- **Inbox folder** (Settings › Claude, `PrintQueue.processInboxFolder`, `InboxFolderSection`):
+  for agents that save files but don't load MCP servers (the Muse app for Mac, which has
+  local file access; or a cloud agent through a synced Dropbox folder). A user-chosen
+  folder (`FolderAccess` key `queue.inboxFolder`, security-scoped in the App Store build) is
+  checked every 2 s with the MCP inbox. A non-hidden `.gcode`/`.gco`/`.g` file is added once
+  its size is non-zero and unchanged since the last check (so a syncing file isn't read
+  half-written), with source `queue.inboxFolderSource` (default "Muse"), then moved to
+  `Added to Junction/` in that folder (renamed with a timestamp if taken; deleted if it
+  can't be moved, so it isn't added twice). Agent sources (Claude, Muse, the inbox source)
+  get the orange "From …" badge.
+- **Connect to Claude** (Junction menu, Queue window): four steps. (1) Runs
   `junction-mcp` with `initialize` and `tools/list` to check it answers. (2) Claude Desktop
   (bundle id `com.anthropic.claudefordesktop`): adds `mcpServers.junction.command` to
   `~/Library/Application Support/Claude/claude_desktop_config.json`, keeping other keys and
@@ -331,7 +351,15 @@ time and the 3D view still work.
   `~/.claude/local`, `/opt/homebrew/bin` or `/usr/local/bin` and runs
   `claude mcp add --scope user junction <path>` (removing an older entry first); without
   the CLI it offers the command to copy. Status is read from those config files and
-  `~/.claude.json`.
+  `~/.claude.json`. (4) Muse Code (Meta's terminal agent): shown when `muse` is in
+  `~/.local/bin`, `~/.muse/bin`, `/opt/homebrew/bin` or `/usr/local/bin`, or
+  `~/.config/muse/` exists. Adds `mcp_servers.junction` = `{transport: "stdio", command:
+  <path>, args: []}` to `~/.config/muse/settings.json`, sets `schema_version: 1` if missing
+  (Muse Code won't start without it), keeps a `.junction-backup` copy and refuses invalid
+  JSON. The App Store build offers the snippet to copy instead. The Muse app has no MCP
+  server setting, so it uses the inbox folder.
+  `junction-mcp` reads `clientInfo.name` on `initialize`; a client whose name contains
+  "muse" marks queued files with source "Muse", otherwise "Claude".
 - **Model Marketplace (Beta)** (Printer → Model Marketplace (Beta)…, ⇧⌘L, or Marketplace in the
   sidebar). Hidden unless Settings › Marketplace › Show the Model Marketplace is on
   (`marketplace.enabled`, default off); with it off the sidebar section and menu item are

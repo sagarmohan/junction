@@ -33,7 +33,7 @@ struct SettingsView: View {
                 .tabItem { Label("Slicer", systemImage: "square.stack.3d.up") }
                 .tag(SettingsTab.slicer)
             claudePane
-                .settingsPane(height: 240)
+                .settingsPane(height: 470)
                 .tabItem { Label("Claude", systemImage: "sparkles") }
                 .tag(SettingsTab.claude)
             if Marketplace.isAvailable {
@@ -178,9 +178,10 @@ struct SettingsView: View {
             } header: {
                 Text("Claude")
             } footer: {
-                Text("Connect Claude so it can add G-code to your Print Queue. Claude can never start a print; only you can.")
+                Text("Connect Claude (or Muse Code) so it can add G-code to your Print Queue. It can never start a print; only you can.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            InboxFolderSection()
         }
     }
 
@@ -232,5 +233,51 @@ private extension View {
     func settingsPane(height: CGFloat) -> some View {
         formStyle(.grouped)
             .frame(width: 560, height: height)
+    }
+}
+
+/// Settings › Claude: a folder where agents that don't use junction-mcp (like the Muse
+/// app for Mac) save G-code for the Print Queue.
+struct InboxFolderSection: View {
+    @State private var queue = PrintQueue.shared
+
+    var body: some View {
+        Section {
+            LabeledContent("Inbox folder") {
+                Text(queue.inboxFolder?.path(percentEncoded: false) ?? "Off")
+                    .lineLimit(1).truncationMode(.middle)
+                    .foregroundStyle(.secondary)
+            }
+            TextField("Mark files as from", text: Binding(
+                get: { queue.inboxFolderSource },
+                set: { queue.inboxFolderSource = $0 }), prompt: Text("Muse"))
+            HStack {
+                Spacer()
+                if let folder = queue.inboxFolder {
+                    Button("Turn Off") { queue.inboxFolder = nil }
+                    Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
+                }
+                Button("Choose…") { choose() }
+            }
+        } header: {
+            Text("Inbox folder (Muse app and other agents)")
+        } footer: {
+            Text("For agents that can save files but don't use Junction's connector, like the Muse app. Choose a folder (for example \"Junction Inbox\" in your home folder, or a Dropbox folder for an agent that only reaches the cloud) and ask the agent to save G-code there. New .gcode files join the Print Queue within a few seconds and move to \"\(PrintQueue.addedSubfolder)\" inside it. Nothing prints until you press Print.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private func choose() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.prompt = "Use Folder"
+        panel.message = "Choose the folder your agent saves G-code to, such as Junction Inbox. New Folder makes one."
+        panel.directoryURL = queue.inboxFolder ?? FileManager.default.homeDirectoryForCurrentUser
+        if panel.runModal() == .OK, let url = panel.url {
+            queue.inboxFolder = url
+        }
     }
 }
