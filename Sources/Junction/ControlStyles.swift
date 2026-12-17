@@ -1,18 +1,37 @@
 import SwiftUI
+import AppKit
 
 /// The Printer Control window's look: soft rounded panels, outlined buttons, chips and
 /// value pills that sit with the card sketches. Plain SwiftUI styles, no custom drawing.
+/// Light-mode colours are chosen for WCAG AA contrast (4.5:1 or better for text).
 enum ControlTheme {
-    static let green = SketchArtView.green
-    static let orange = SketchArtView.orange
+    /// Bambu green in dark mode; a deeper green in light mode so white text on it and
+    /// green text on a light tint stay readable (about 4.6:1).
+    static let green = adaptive(dark: (0, 0xAE, 0x42), light: (0, 0x87, 0x3A))
+    /// Warm orange in dark mode; a deeper amber in light mode (about 5.5:1 on white).
+    static let orange = adaptive(dark: (0xF0, 0x8A, 0x24), light: (0xA6, 0x52, 0x00))
+    /// Labels, units and notes: quieter than the main text but still about 6:1.
+    static let muted = adaptive(dark: (0x9E, 0x9E, 0xA3), light: (0x5C, 0x5C, 0x5C))
+
+    private static func adaptive(dark: (Int, Int, Int), light: (Int, Int, Int)) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let c = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
+            return NSColor(srgbRed: CGFloat(c.0) / 255, green: CGFloat(c.1) / 255, blue: CGFloat(c.2) / 255, alpha: 1)
+        })
+    }
 
     static func windowBackground(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(white: 0.11) : Color(red: 0.925, green: 0.922, blue: 0.912)
+        scheme == .dark ? Color(white: 0.11) : Color(red: 0.91, green: 0.906, blue: 0.894)
     }
 
     static func cardBackground(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(white: 0.145) : Color(red: 0.972, green: 0.969, blue: 0.96)
+        scheme == .dark ? Color(white: 0.145) : Color(red: 0.988, green: 0.988, blue: 0.984)
     }
+
+    /// Fill for ordinary buttons, pills and jog buttons in light mode: a light grey that
+    /// stands apart from the near-white card.
+    static let lightControlFill = Color(white: 0.945)
+    static let lightStroke = Color.black.opacity(0.28)
 
     static let buttonFont = Font.system(size: 12.5, weight: .medium, design: .rounded)
 
@@ -56,7 +75,7 @@ private struct ControlButtonBody: View {
             .shadow(color: .black.opacity(scheme == .light && kind != .warning ? 0.06 : 0), radius: 1, y: 1)
             .contentShape(shape)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .opacity(isEnabled ? 1 : 0.4)
+            .opacity(isEnabled ? 1 : 0.5)
             .onHover { hovering = $0 && isEnabled }
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
@@ -65,7 +84,7 @@ private struct ControlButtonBody: View {
         switch kind {
         case .normal: return .primary
         case .primary: return .white
-        case .warning: return scheme == .light ? Color(red: 0.78, green: 0.4, blue: 0.05) : ControlTheme.orange
+        case .warning: return ControlTheme.orange
         }
     }
 
@@ -73,7 +92,7 @@ private struct ControlButtonBody: View {
         let pressed = configuration.isPressed
         switch kind {
         case .normal:
-            if scheme == .light { return pressed ? Color(white: 0.88) : hovering ? Color(white: 0.95) : .white }
+            if scheme == .light { return pressed ? Color(white: 0.85) : hovering ? Color(white: 0.91) : ControlTheme.lightControlFill }
             return Color.primary.opacity(pressed ? 0.14 : hovering ? 0.09 : 0.05)
         case .primary: return ControlTheme.green.opacity(pressed ? 0.8 : hovering ? 0.92 : 1)
         case .warning: return ControlTheme.orange.opacity(pressed ? 0.2 : hovering ? 0.12 : 0.05)
@@ -82,9 +101,9 @@ private struct ControlButtonBody: View {
 
     private var stroke: Color {
         switch kind {
-        case .normal: return Color.primary.opacity(scheme == .light ? 0.2 : 0.16)
+        case .normal: return scheme == .light ? ControlTheme.lightStroke : Color.primary.opacity(0.16)
         case .primary: return ControlTheme.green
-        case .warning: return ControlTheme.orange.opacity(scheme == .light ? 0.8 : 0.6)
+        case .warning: return ControlTheme.orange.opacity(scheme == .light ? 0.85 : 0.6)
         }
     }
 }
@@ -137,12 +156,12 @@ private struct ChipBody: View {
             .fixedSize()
             .padding(.horizontal, 10)
             .frame(height: 22)
-            .foregroundStyle(selected ? ControlTheme.green : Color.primary.opacity(hovering ? 0.95 : 0.78))
+            .foregroundStyle(selected ? ControlTheme.green : Color.primary.opacity(hovering ? 1 : 0.85))
             .background(shape.fill(selected ? ControlTheme.green.opacity(0.16)
                                    : Color.primary.opacity(configuration.isPressed ? 0.1 : hovering ? 0.05 : 0)))
             .overlay(shape.strokeBorder(selected ? ControlTheme.green.opacity(0.45) : .clear))
             .contentShape(shape)
-            .opacity(isEnabled ? 1 : 0.4)
+            .opacity(isEnabled ? 1 : 0.5)
             .onHover { hovering = $0 && isEnabled }
     }
 }
@@ -152,8 +171,8 @@ extension View {
     func chipGroup() -> some View {
         HStack(spacing: 3) { self }
             .padding(3)
-            .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color.primary.opacity(0.04)))
-            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
+            .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color.primary.opacity(0.06)))
+            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Color.primary.opacity(0.14)))
     }
 }
 
@@ -193,13 +212,13 @@ struct ValuePill: View {
                 .frame(width: 34)
             Text(unit)
                 .font(.system(size: 11, design: .rounded))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(ControlTheme.muted)
                 .frame(width: 14, alignment: .leading)
             stepButton("plus", step)
         }
         .frame(height: 28)
-        .background(Capsule().fill(scheme == .light ? Color.white : Color.primary.opacity(0.05)))
-        .overlay(Capsule().strokeBorder(Color.primary.opacity(scheme == .light ? 0.2 : 0.16)))
+        .background(Capsule().fill(scheme == .light ? ControlTheme.lightControlFill : Color.primary.opacity(0.05)))
+        .overlay(Capsule().strokeBorder(scheme == .light ? ControlTheme.lightStroke : Color.primary.opacity(0.16)))
         .onChange(of: value) { _, new in
             let clamped = min(max(new, range.lowerBound), range.upperBound)
             if clamped != new { value = clamped }
@@ -216,7 +235,7 @@ struct ValuePill: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(ControlTheme.muted)
         .disabled(delta < 0 ? value <= range.lowerBound : value >= range.upperBound)
     }
 }
@@ -240,11 +259,11 @@ private struct JogBody: View {
         configuration.label
             .frame(width: 42, height: 42)
             .background(Circle().fill(configuration.isPressed ? ControlTheme.green.opacity(0.22)
-                                      : hovering ? Color.primary.opacity(0.08) : scheme == .light ? .white : ControlTheme.cardBackground(scheme)))
-            .overlay(Circle().strokeBorder(hovering ? ControlTheme.green.opacity(0.6) : Color.primary.opacity(scheme == .light ? 0.2 : 0.16)))
+                                      : hovering ? Color.primary.opacity(0.1) : scheme == .light ? ControlTheme.lightControlFill : ControlTheme.cardBackground(scheme)))
+            .overlay(Circle().strokeBorder(hovering ? ControlTheme.green.opacity(0.7) : scheme == .light ? ControlTheme.lightStroke : Color.primary.opacity(0.16)))
             .contentShape(Circle())
             .scaleEffect(configuration.isPressed ? 0.95 : 1)
-            .opacity(isEnabled ? 1 : 0.4)
+            .opacity(isEnabled ? 1 : 0.5)
             .onHover { hovering = $0 && isEnabled }
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
@@ -278,7 +297,7 @@ struct ControlCard<Content: View>: View {
         .padding(EdgeInsets(top: 14, leading: 16, bottom: 16, trailing: 16))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(shape.fill(ControlTheme.cardBackground(scheme)))
-        .overlay(shape.strokeBorder(Color.primary.opacity(0.08)))
+        .overlay(shape.strokeBorder(Color.primary.opacity(scheme == .light ? 0.12 : 0.08)))
     }
 }
 
@@ -309,7 +328,7 @@ struct RowLabel: View {
     var body: some View {
         Text(text)
             .font(.system(size: 12, design: .rounded))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(ControlTheme.muted)
             .frame(width: ControlTheme.labelWidth, alignment: .leading)
     }
 }
@@ -335,8 +354,8 @@ struct ControlRow<Content: View>: View {
 /// A small note under a row, lined up with the controls.
 struct ControlNote: View {
     let text: String
-    var color: Color = .secondary
-    init(_ text: String, color: Color = .secondary) {
+    var color: Color = ControlTheme.muted
+    init(_ text: String, color: Color = ControlTheme.muted) {
         self.text = text
         self.color = color
     }

@@ -77,7 +77,7 @@ struct ControlPanelView: View {
     private var statusBanner: some View {
         if !printer.canControl {
             banner("Not connected. Connect to the printer in the main window to use these controls.",
-                   systemImage: "cable.connector.slash", color: .secondary)
+                   systemImage: "cable.connector.slash", color: ControlTheme.muted)
         } else if printer.isPrinting {
             banner("Printing. Motion, homing, extrusion and leveling are locked. Live tuning, temperatures, fan, pause and stop still work.",
                    systemImage: "lock.fill", color: ControlTheme.orange)
@@ -177,7 +177,7 @@ struct ControlPanelView: View {
         Button { printer.jog(axis, by: sign * step) } label: {
             VStack(spacing: 1) {
                 Image(systemName: symbol).font(.system(size: 13, weight: .semibold))
-                Text(label).font(.system(size: 9.5, weight: .semibold, design: .rounded)).foregroundStyle(.secondary)
+                Text(label).font(.system(size: 9.5, weight: .semibold, design: .rounded)).foregroundStyle(ControlTheme.muted)
             }
         }
         .buttonStyle(JogButtonStyle())
@@ -215,7 +215,7 @@ struct ControlPanelView: View {
                 .controlSize(.small)
                 Text("\(Int(fanPercent))%")
                     .font(.system(size: 12, design: .rounded)).monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(ControlTheme.muted)
                     .frame(width: 40, alignment: .trailing)
                 Button("Off") { fanPercent = 0; printer.setFan(percent: 0) }
             }
@@ -232,7 +232,7 @@ struct ControlPanelView: View {
                 .frame(width: 56, alignment: .trailing)
             Text(target.map { String(format: "→ %.0f°", $0) } ?? "")
                 .font(.system(size: 12, design: .rounded))
-                .monospacedDigit().foregroundStyle(.secondary)
+                .monospacedDigit().foregroundStyle(ControlTheme.muted)
                 .frame(width: 46, alignment: .leading)
             Spacer(minLength: 4)
             ValuePill(value: value, range: range, step: 5, unit: "°")
@@ -244,7 +244,7 @@ struct ControlPanelView: View {
 
     /// Warm colour once a heater is well above room temperature.
     private func heatColor(_ temp: Double?) -> Color {
-        guard let temp else { return .secondary }
+        guard let temp else { return ControlTheme.muted }
         return temp >= 50 ? ControlTheme.orange : .primary
     }
 
@@ -306,7 +306,7 @@ struct ControlPanelView: View {
                 Spacer()
                 Text(String(format: "%+.2f mm", printer.babystepTotal))
                     .font(.system(size: 12, design: .rounded))
-                    .monospacedDigit().foregroundStyle(.secondary)
+                    .monospacedDigit().foregroundStyle(ControlTheme.muted)
             }
             .help("Babystep Z (M290) nudges the nozzle live during a print: − moves it closer to the bed. To keep a change for later prints, set the probe Z offset in the BLTouch card and save it.")
         }
