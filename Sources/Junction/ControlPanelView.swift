@@ -7,11 +7,8 @@ import AppKit
 /// pills, jog pad) lives in ControlStyles.swift.
 struct ControlPanelView: View {
     @Environment(PrinterModel.self) private var printer
-<<<<<<< HEAD
     @Environment(\.openWindow) private var openWindow
-=======
     @Environment(\.colorScheme) private var scheme
->>>>>>> origin/claude/project-thread-dnsyf8
 
     @State private var step: Double = 10
     @State private var extrudeAmount: Double = 10
@@ -453,10 +450,12 @@ struct ControlPanelView: View {
                     Label("Show settings", systemImage: "list.bullet.rectangle")
                 }
             }
-            HStack {
-                Button("Update firmware…") {
+            HStack(spacing: 6) {
+                Button {
                     openWindow(id: "firmware")
                     NSApp.activate(ignoringOtherApps: true)
+                } label: {
+                    Label("Update firmware…", systemImage: "arrow.down.circle")
                 }
                 .help("Download new firmware and put it on an SD card, with step-by-step help")
                 if FirmwareUpdater.shared.updateAvailable {
