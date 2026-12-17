@@ -411,8 +411,8 @@ idle printer is switched on.
 Movement, extruding, leveling and starting prints are locked while a job is active.
 Risky actions ask for confirmation.
 
-Each card has a faint sketch of what it controls in its bottom right corner, so you can
-find the right card at a glance. The sketches are only pictures: clicking them does nothing.
+Each card has a faint sketch of what it controls on its left, so you can find the
+right card at a glance. The sketches are only pictures: clicking them does nothing.
 
 The **Console** (⇧⌘K) shows everything sent to and received from the printer. You can type
 commands at the `>` prompt; read-only ones go straight away, anything else asks first.

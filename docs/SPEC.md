@@ -277,10 +277,10 @@ time and the 3D view still work.
   options below while on.
 - **Printer Control window:** motion, temperature and fan, extruder, live tuning,
   leveling and settings; see section 4 Each card has a faded line drawing of what it
-  controls behind its bottom right corner (`ControlCardArt`: the same sketch pipeline as
-  Getting Started, SVGs in `design/controls/`, generated into `ControlsArt.swift`; about
-  13% opacity in light mode, 16% in dark, faded out towards the buttons, not clickable,
-  hidden from VoiceOver, never animated).
+  controls in a 170 pt column on its left, beside the controls (`ControlCardArt`: the same
+  sketch pipeline as Getting Started, SVGs in `design/controls/`, generated into
+  `ControlsArt.swift`; 26% opacity in light mode, 32% in dark, not clickable, hidden from
+  VoiceOver, never animated). The window's minimum width is 1220 pt to fit two columns.
 - **Console window:** terminal style (green on black) log of everything sent and
   received (last 1,000 lines), with a `>` prompt. Read-only commands send straight away;
   others confirm. Status polling is hidden by default; Auto-scroll, Copy and Clear.

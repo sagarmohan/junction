@@ -48,7 +48,7 @@ struct ControlPanelView: View {
             }
             .padding(20)
         }
-        .frame(minWidth: 860, minHeight: 640)
+        .frame(minWidth: 1220, minHeight: 640)
         .disabled(!printer.canControl)
         .sheet(isPresented: $showReport) { ReportSheet() }
         .task(id: printer.canControl) {
@@ -392,30 +392,32 @@ struct ControlPanelView: View {
     private func card<Content: View>(_ title: String, systemImage: String, art: SketchArt,
                                      @ViewBuilder content: () -> Content) -> some View {
         GroupBox {
-            VStack(alignment: .leading, spacing: 10) { content() }
-                .padding(6)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(alignment: .bottomTrailing) { ControlCardArt(art: art, name: "control." + title) }
+            HStack(alignment: .center, spacing: 14) {
+                ControlCardArt(art: art, name: "control." + title)
+                VStack(alignment: .leading, spacing: 10) { content() }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(6)
         } label: {
             Label(title, systemImage: systemImage)
         }
     }
 }
 
-/// A line drawing of what a Control card does, faded behind its controls at the bottom
-/// right and fading out towards the buttons so it never competes with them.
+/// A faded line drawing of what a Control card does, in its own column on the left of the
+/// card so the controls never cover it.
 struct ControlCardArt: View {
     let art: SketchArt
     let name: String
     @Environment(\.colorScheme) private var scheme
 
+    /// The drawing column's width. The Control window's minimum width allows for it.
+    static let width: CGFloat = 170
+
     var body: some View {
         SketchArtView(art: art, name: name, background: true)
-            .aspectRatio(art.width / art.height, contentMode: .fit)
-            .frame(maxWidth: 240, maxHeight: 150)
-            .opacity(scheme == .dark ? 0.16 : 0.13)
-            .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.55)],
-                                 startPoint: .leading, endPoint: .trailing))
+            .frame(width: Self.width, height: Self.width * art.height / art.width)
+            .opacity(scheme == .dark ? 0.32 : 0.26)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
