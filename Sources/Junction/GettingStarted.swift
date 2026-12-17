@@ -137,7 +137,7 @@ struct GettingStartedSheet: View {
                         isLast ? finish() : go(to: index + 1)
                     }
                     .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(ControlButtonStyle(kind: .primary))
                     .tint(SketchArtView.orange)
                 }
                 .frame(width: 210, alignment: .trailing)

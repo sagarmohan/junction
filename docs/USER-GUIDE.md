@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 111._
+_Last updated for version 0.6.0, build 128._
 
 ## Contents
 
@@ -410,6 +410,9 @@ idle printer is switched on.
 
 Movement, extruding, leveling and starting prints are locked while a job is active.
 Risky actions ask for confirmation.
+
+Each card has a faint sketch of what it controls on its left, so you can find the
+right card at a glance. The sketches are only pictures: clicking them does nothing.
 
 The **Console** (⇧⌘K) shows everything sent to and received from the printer. You can type
 commands at the `>` prompt; read-only ones go straight away, anything else asks first.

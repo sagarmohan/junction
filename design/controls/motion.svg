@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">
+  <!-- gantry rail, carriage, hotend and nozzle -->
+  <rect class="paper" x="96" y="18" width="136" height="12" rx="3"/>
+  <rect class="paper" x="140" y="12" width="48" height="40" rx="5"/>
+  <circle class="fine" cx="152" cy="24" r="3"/>
+  <circle class="fine" cx="176" cy="24" r="3"/>
+  <rect class="soft" x="152" y="52" width="24" height="16" rx="2"/>
+  <path class="paper" d="M158 68 L170 68 L164 80 Z"/>
+  <line class="dashed" x1="164" y1="84" x2="164" y2="122"/>
+  <rect class="soft" x="112" y="124" width="104" height="9" rx="2"/>
+  <!-- XY cross of arrows -->
+  <line class="ink" x1="18" y1="86" x2="98" y2="86"/>
+  <path class="ink" d="M27 79 L18 86 L27 93"/>
+  <path class="ink" d="M89 79 L98 86 L89 93"/>
+  <line class="ink" x1="58" y1="46" x2="58" y2="126"/>
+  <path class="ink" d="M51 55 L58 46 L65 55"/>
+  <path class="ink" d="M51 117 L58 126 L65 117"/>
+  <circle class="paper" cx="58" cy="86" r="7"/>
+  <circle class="dark" cx="58" cy="86" r="2"/>
+  <!-- Z arrow -->
+  <line class="greenline" x1="222" y1="46" x2="222" y2="110"/>
+  <path class="greenline" d="M215 55 L222 46 L229 55"/>
+  <path class="greenline" d="M215 101 L222 110 L229 101"/>
+</svg>
