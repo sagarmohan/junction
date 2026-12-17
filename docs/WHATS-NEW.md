@@ -4,10 +4,13 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
-## Build 146
+## Build 148
 
 - **Credit for Professional Firmware.** Update Firmware names the people who make it and
   links to their website, wiki, forum, Reddit and release notes.
+- **Printer Control rows stay together.** Buttons such as Set, Off, Refresh and Filament
+  change no longer drift to the far edge of a wide card, and the fan slider has no tick
+  marks.
 
 ## Build 145
 
