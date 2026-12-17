@@ -4,11 +4,11 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
-## Build 137
+## Build 142
 
 - **Printer Control has modern controls.** The buttons, steppers and sliders in each card
-  have a cleaner new look to go with the sketches. They do the same things, with the same
-  locks during a print.
+  have a cleaner new look to go with the sketches, in light and dark mode, with every row
+  lined up. They do the same things, with the same locks during a print.
 
 ## Build 136
 
