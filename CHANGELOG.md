@@ -61,9 +61,9 @@ the release workflow copies that section into the GitHub Release notes.
 
 ### Changed
 - **Printer Control looks friendlier.** Each card has a faint hand-drawn sketch of what it
-  controls behind its buttons: the moving print head, a thermometer, hotend and fan, sliders
-  and a speed dial, the filament spool and extruder gears, the BLTouch probe touching the
-  bed, and a bed mesh. They fade out towards the controls so nothing gets harder to read.
+  controls on its left, beside the buttons: the moving print head, a thermometer, hotend
+  and fan, sliders and a speed dial, the filament spool and extruder gears, the BLTouch
+  probe touching the bed, and a bed mesh. The window is wider to make room.
 - **About has a new order.** Its tabs are now User Guide (shown first), The Story,
   Release Notes and Future Features. The Spec tab is gone; the full spec stays with the
   source code.
