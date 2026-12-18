@@ -7,6 +7,7 @@ import AppKit
 /// pills, jog pad) lives in ControlStyles.swift.
 struct ControlPanelView: View {
     @Environment(PrinterModel.self) private var printer
+    @Environment(\.openWindow) private var openWindow
     @Environment(\.colorScheme) private var scheme
 
     @State private var step: Double = 10
@@ -438,6 +439,18 @@ struct ControlPanelView: View {
                 } label: {
                     Label("Firmware info", systemImage: "info.circle")
                 }
+                Button {
+                    openWindow(id: "firmware")
+                    NSApp.activate(ignoringOtherApps: true)
+                } label: {
+                    Label("Update firmware…", systemImage: "arrow.down.circle")
+                }
+                .help("Download new firmware and put it on an SD card, with step-by-step help")
+            }
+            if FirmwareUpdater.shared.updateAvailable {
+                ControlNote("New firmware version available", color: ControlTheme.green)
+            } else if let fw = FirmwareUpdater.shared.installed {
+                ControlNote("Printer runs \(fw.shortName)", color: ControlTheme.muted)
             }
         }
     }

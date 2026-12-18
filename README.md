@@ -32,7 +32,9 @@ builds `Junction-x.y.z.dmg` and publishes a GitHub Release with that changelog s
 The app is ad-hoc signed, not notarized, so the first launch needs System Settings →
 Privacy & Security → Open Anyway.
 
-`./make-app.sh --no-install` only builds `build/Junction.app`. `swift run` runs it
+`./make-app.sh --no-install` only builds `build/Junction.app`. If Junction is open the
+install stops; `./make-app.sh --replace-running` quits it politely, installs and reopens it
+(never during a USB print). `swift run` runs it
 straight from Terminal. GitHub Actions builds every push on a Mac runner.
 
 You can also open `Package.swift` in Xcode and press Run.

@@ -302,6 +302,27 @@ time and the 3D view still work.
 - **Report sheets:** Firmware info (M115), settings (M503) and bed mesh (M420 V) replies
   are collected until "ok" (5 s timeout) and shown in a sheet with Copy. The mesh sheet
   also draws the bilinear grid as a colour map (`BLTouch.swift`, `BedMesh`).
+- **Update Firmware window** (`Firmware.swift`, `FirmwareUpdateView.swift`; Printer ›
+  Update Firmware…, and a button in Control's Bed mesh and settings card). `M115` is sent
+  on every connect (read-only); any `FIRMWARE_NAME:` line is parsed into
+  `FirmwareIdentity` (name, source URL, machine, build date from Marlin's `__DATE__`
+  or a `YYYYMMDD` tag) and remembered in UserDefaults. Professional Firmware
+  (`mriscoc/Ender3V2S1`) is the only Ender 3 V2 firmware with a release feed: Junction
+  reads `releases/latest` from the GitHub API on opening the window and at most once a
+  day after connecting (toggle in the window, on by default), and compares the release
+  tag date with the installed build date (36 h slack). Asset choice: `Ender3V2-<422|427>-`
+  plus `BLT` with a probe or `MM` without, preferring non-UBL and `.bin`. Creality
+  firmware: link to Creality's download page plus Choose Downloaded File…. A credits box
+  under Professional Firmware names mriscoc and contributors (built on Marlin) and links
+  the repo, wiki, GitHub Discussions, r/Ender3v2Firmware and the releases page. `.zip` files
+  are unpacked with `ditto`. Downloads go to `~/Library/Application Support/Junction/Firmware/<tag>/`.
+  The board (4.2.2/4.2.7) is the user's choice, saved; the printer can't report it.
+  Copy to card (FAT32 checked, >32 GB warned): other top-level `.bin` files move to
+  `old-firmware/`, the file is copied as `FW<ddHHmm>.bin` (the bootloader skips a name it
+  has flashed), the `._` sidecar is removed, optional eject. A pending flash is saved; the
+  next M115 reply with a different `FIRMWARE_NAME` line reports success, the same line
+  after 60 s reports that it didn't take. Junction never flashes or sends the `.bin` over
+  USB (`M28` is text-only and `BINARY_FILE_TRANSFER` is 0 on stock firmware).
 - **BLTouch card** (`BLTouch.swift`): the probe Z offset comes from the `M851` line of
   `M503`, sent when the Control window opens (not during an upload, stream or SD delete).
   Leveling on/off comes from `M420 S` / "Bed Leveling ON". "Settings Stored" clears the
@@ -493,7 +514,10 @@ the app checks it every 2 s).
 
 ## 9. Build and release
 
-- `./make-app.sh` builds `build/Junction.app` and installs it in `/Applications`.
+- `./make-app.sh` builds `build/Junction.app` and installs it in `/Applications`. It stops if
+  Junction is open unless given `--replace-running` (then it quits Junction with an Apple
+  event, so Junction's own print/upload prompt applies, waits up to 20 s, installs and
+  reopens it), and it never installs while `usb-print-in-progress.json` exists.
   The version comes from `VERSION`; the build number is the git commit count.
 - GitHub Actions builds every push on macOS. "Run workflow" on the Release action builds
   `Junction-x.y.z.dmg` and publishes a GitHub Release with that version's changelog.
@@ -503,4 +527,4 @@ the app checks it every 2 s).
 
 ## 10. Non-goals (for now)
 
-Network access beyond downloading a slicer from GitHub when asked (the MCP server is local stdio only), firmware changes, other printers.
+Network access beyond downloading a slicer from GitHub when asked and checking GitHub for firmware releases (the MCP server is local stdio only), flashing firmware over USB, other printers.

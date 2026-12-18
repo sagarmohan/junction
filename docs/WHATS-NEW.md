@@ -4,6 +4,43 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 153
+
+- **Every window now has the Printer Control look,** including Update Firmware.
+- **Safer installs.** A new build is never installed while a USB print is running, and
+  Junction is quit the normal way (so it can ask about a print or upload) and reopened.
+
+## Build 148
+
+- **Credit for Professional Firmware.** Update Firmware names the people who make it and
+  links to their website, wiki, forum, Reddit and release notes.
+- **Printer Control rows stay together.** Buttons such as Set, Off, Refresh and Filament
+  change no longer drift to the far edge of a wide card, and the fan slider has no tick
+  marks.
+
+## Build 145
+
+- **Printer Control has modern controls.** The buttons, steppers and sliders in each card
+  have a cleaner new look to go with the sketches, in light and dark mode (with stronger contrast in light mode), with every row
+  lined up. They do the same things, with the same locks during a print.
+
+## Build 136
+
+- **Printer Control sketches are easier to see.** Each card now shows its drawing in its
+  own column on the left, with the controls on the right, so the buttons no longer cover
+  it. The window is wider to make room.
+
+## Build 133
+
+- **Update the printer's firmware.** Printer › Update Firmware… finds new firmware for
+  your board, downloads it, puts it on an SD card in your Mac's card reader and walks you
+  through switching the printer off and on to install it. Junction then checks the printer
+  really runs the new version. It never installs firmware over USB.
+- **Printer Control looks friendlier.** Each card has a faint hand-drawn sketch of what it
+  controls behind its buttons, fading out towards the controls.
+- **Try a Sample Print.** Help › Try a Sample Print plays a built-in 20 mm cube in
+  Simulate, so you can see the print view with no printer or files.
+
 ## Build 111
 
 - **Fixed: opening the tour video crashed Junction.** If a print was running over USB,

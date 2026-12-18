@@ -2,11 +2,21 @@
 # Builds Junction in release mode, wraps it in Junction.app and installs it in /Applications.
 #   ./make-app.sh             build and install to /Applications
 #   ./make-app.sh --no-install   only build ./build/Junction.app
+#   ./make-app.sh --replace-running   also install while Junction is open (quits it politely
+#                                     first, then reopens it). Without this flag the install
+#                                     stops if Junction is running. Never installs during a
+#                                     USB print.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 INSTALL=1
-[[ "${1:-}" == "--no-install" ]] && INSTALL=0
+REPLACE_RUNNING=0
+for arg in "$@"; do
+  case "$arg" in
+    --no-install) INSTALL=0 ;;
+    --replace-running) REPLACE_RUNNING=1 ;;
+  esac
+done
 
 VERSION="${VERSION:-$(cat VERSION)}"
 # Build number: the number of commits, so every pushed change counts as a build.
@@ -60,10 +70,37 @@ echo "Built: $(pwd)/$APP"
 
 if [[ $INSTALL -eq 1 ]]; then
   DEST="/Applications/Junction.app"
-  # Quit a running copy so the new one replaces it cleanly.
-  pkill -x Junction 2>/dev/null && sleep 1 || true
+  # A USB print lives in Junction: replacing the app would stop it. Junction keeps this file
+  # only while a USB print runs (see PrintHistory.checkpointFile).
+  CHECKPOINT="$HOME/Library/Application Support/Junction/History/usb-print-in-progress.json"
+  WAS_RUNNING=0
+  if pgrep -x Junction >/dev/null; then
+    if [[ -f "$CHECKPOINT" ]]; then
+      echo "Not installed: a USB print is running in Junction. Install after it finishes." >&2
+      exit 2
+    fi
+    if [[ $REPLACE_RUNNING -eq 0 ]]; then
+      echo "Not installed: Junction is open. Ask first, then run with --replace-running." >&2
+      exit 2
+    fi
+    WAS_RUNNING=1
+    # Quit it the normal way, so Junction itself asks before ending an upload or a print.
+    osascript -e 'tell application id "com.junctionprint.junction" to quit' >/dev/null 2>&1 || true
+    for _ in $(seq 1 20); do
+      pgrep -x Junction >/dev/null || break
+      sleep 1
+    done
+    if pgrep -x Junction >/dev/null; then
+      echo "Not installed: Junction didn't quit (it may be asking about a print or upload)." >&2
+      exit 2
+    fi
+  fi
   rm -rf "$DEST"
   ditto "$APP" "$DEST"
   touch "$DEST"   # nudge Finder and the Dock to pick up a new icon
   echo "Installed: $DEST"
+  if [[ $WAS_RUNNING -eq 1 ]]; then
+    open "$DEST"
+    echo "Reopened Junction."
+  fi
 fi

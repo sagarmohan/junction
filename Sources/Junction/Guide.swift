@@ -5,7 +5,7 @@ import AppKit
 /// Guide window (Help → Junction Guide, or the ? buttons) that keeps every topic. The full
 /// User Guide (docs/USER-GUIDE.md) is shown in About and Help → Junction User Guide.
 enum GuideTopic: String, CaseIterable, Identifiable {
-    case gettingStarted, printMethods, queue, simulate, history, sdCard, slicing, marketplace, claude, power
+    case gettingStarted, printMethods, queue, simulate, history, sdCard, slicing, marketplace, claude, power, firmware
 
     /// Topics listed in the Guide. The App Store build has no Marketplace.
     static var shown: [GuideTopic] { allCases.filter { $0 != .marketplace || Marketplace.isAvailable } }
@@ -24,6 +24,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .marketplace: return "The Model Marketplace"
         case .claude: return "Connecting Claude"
         case .power: return "Printer power looks off"
+        case .firmware: return "Updating the firmware"
         }
     }
 
@@ -39,6 +40,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .marketplace: return "bag"
         case .claude: return "sparkles"
         case .power: return "powerplug"
+        case .firmware: return "cpu"
         }
     }
 
@@ -65,6 +67,8 @@ enum GuideTopic: String, CaseIterable, Identifiable {
             return "Connect Claude so it can add G-code to your queue. Claude can never start a print; only you can."
         case .power:
             return "If a heater doesn't warm within 40 seconds, or the printer restarts as soon as it's asked to heat, it's probably on USB power only. Junction turns the heaters off and stops the job."
+        case .firmware:
+            return "Printer › Update Firmware… finds and downloads firmware for your board, puts it on an SD card in your Mac's card reader and walks you through switching the printer off and on to install it."
         }
     }
 
@@ -159,6 +163,14 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("What Junction does", "When a heater should be warming and hasn't risen within 40 seconds, or the printer restarts within 10 seconds of being asked to heat (on USB power alone it usually does, and you may hear the probe click), Junction shows a red banner in the main and Printer Control windows and a notification, turns the heaters off and stops the job. The print is recorded as failed in History."),
                 .step("What to do", "Turn the printer on and start again. The banner clears when a heater warms or when you dismiss it."),
                 .text("Junction can only notice this while a heater has a target, so it can't tell whether an idle printer is on. Junction never heats the printer just to test. Switching the printer on doesn't trigger the warning."),
+            ]
+        case .firmware:
+            return [
+                .text("The Ender 3 V2 installs firmware from its SD card at power-on. Junction can't install it over USB, so it prepares the card and guides you."),
+                .step("Your printer", "Junction reads the firmware version on every connect (M115, safe any time). Choose your main board, 4.2.2 or 4.2.7, printed on the board under the bed's cover."),
+                .step("Get the firmware", "Professional Firmware (community): Junction checks for new releases and downloads the file for your board and probe. Creality firmware: download it from Creality's page, then choose the file."),
+                .step("Copy to a card", "Use a FAT32 card in the Mac's reader. Junction copies the file to the top folder under a fresh name and moves older .bin files into an old-firmware folder."),
+                .step("Install", "Disconnect, unplug the USB cable, switch the printer off, insert the card and switch it on. The screen stays dark for up to 30 seconds. Reconnect and Junction confirms the new version."),
             ]
         }
     }
