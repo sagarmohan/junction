@@ -120,6 +120,7 @@ struct JunctionApp: App {
         Window("Update Firmware", id: "firmware") {
             FirmwareUpdateView()
                 .environment(printer)
+                .junctionStyle()
         }
         .windowResizability(.contentMinSize)
 

@@ -4,6 +4,12 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 153
+
+- **Every window now has the Printer Control look,** including Update Firmware.
+- **Safer installs.** A new build is never installed while a USB print is running, and
+  Junction is quit the normal way (so it can ask about a print or upload) and reopened.
+
 ## Build 148
 
 - **Credit for Professional Firmware.** Update Firmware names the people who make it and

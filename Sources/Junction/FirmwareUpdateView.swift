@@ -110,13 +110,11 @@ struct FirmwareUpdateView: View {
             Divider()
             HStack {
                 Text("Main board")
-                Picker("Main board", selection: Binding(get: { updater.board }, set: { updater.board = $0 })) {
-                    Text("Choose…").tag(MainBoard?.none)
-                    ForEach(MainBoard.allCases) { Text($0.rawValue).tag(Optional($0)) }
+                ChipPicker(options: MainBoard.allCases.map { ($0.rawValue, Optional($0)) },
+                           selection: Binding(get: { updater.board }, set: { updater.board = $0 }))
+                if updater.board == nil {
+                    Text("Not chosen yet").font(.caption).foregroundStyle(ControlTheme.muted)
                 }
-                .labelsHidden()
-                .pickerStyle(.segmented)
-                .frame(maxWidth: 260)
             }
             Text("The printer can't tell Junction which board it has. Look on the board itself: with the printer unplugged, remove the cover under the bed and read the version printed next to the Creality logo (V4.2.2 or V4.2.7). Firmware for the wrong board won't run.")
                 .font(.caption).foregroundStyle(.secondary)
@@ -127,11 +125,9 @@ struct FirmwareUpdateView: View {
 
     private var firmwareSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Picker("Firmware", selection: $source) {
-                ForEach(Source.allCases) { Text($0.rawValue).tag($0) }
+            HStack {
+                ChipPicker(options: Source.allCases.map { ($0.rawValue, $0) }, selection: $source)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
 
             switch source {
             case .professional: professionalSource
@@ -197,6 +193,7 @@ struct FirmwareUpdateView: View {
                 } else if let asset = updater.matchingAsset {
                     HStack {
                         Button("Download \(asset.name)") { updater.download(asset) }
+                            .buttonStyle(ControlButtonStyle(kind: .primary))
                             .disabled(updater.isDownloading)
                         Spacer()
                     }
@@ -300,6 +297,7 @@ struct FirmwareUpdateView: View {
                 Toggle("Eject the card when done", isOn: $eject)
                 HStack {
                     Button("Copy Firmware to Card…") { confirmCopy = true }
+                        .buttonStyle(ControlButtonStyle(kind: .primary))
                         .disabled(updater.chosenFile == nil || selectedCard == nil)
                     if updater.chosenFile == nil {
                         Text("Get the firmware first (step 2).").font(.caption).foregroundStyle(.secondary)
