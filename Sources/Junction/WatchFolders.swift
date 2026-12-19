@@ -62,7 +62,7 @@ final class WatchFolders {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .move: "Move it into “\(WatchFolders.addedSubfolder)”"
+            case .move: "Move it into “Added to Junction”"
             case .trash: "Move it to the Trash"
             }
         }
