@@ -37,6 +37,9 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    /// For other parts of Junction (watch folders).
+    func notify(title: String, body: String) { post(title: title, body: body) }
+
     private func post(title: String, body: String) {
         guard available else { return }
         // Don't repeat the same alert more than once a minute.

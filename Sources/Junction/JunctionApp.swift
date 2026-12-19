@@ -12,6 +12,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         PrinterModel.shared.startUp()
         // Start watching for files Claude sends, even before the Queue window is opened.
         _ = PrintQueue.shared
+        // Pick up files other apps save into the watch folders (Settings › Watch Folders).
+        WatchFolders.shared.start()
         // Listen for models handed over for slicing (e.g. from the model library).
         _ = SliceSession.shared
     }
