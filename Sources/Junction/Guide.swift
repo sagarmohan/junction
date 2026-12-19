@@ -102,7 +102,8 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("Ready on the card", "Queued files already on the printer's card. Print starts them straight away, with no copying."),
                 .step("Waiting to go on the card", "Queued files not on the card yet. Put on card copies one without printing; Upload all to card copies them all, one after another. Print over USB is in the right-click menu."),
                 .step("Only on the card", "Files on the card that aren't in the queue, such as ones copied on another computer. Print them, or delete them to tidy up (⌘-click or ⇧-click to pick several)."),
-                .step("Add prints", "Press + or drag .gcode files in, slice a model with Slice\(Marketplace.isAvailable ? ", download from the Marketplace (Beta)" : ""), or ask Claude (it can add files but never start a print)."),
+                .step("Add prints", "Press + or drag .gcode files in, double-click a .gcode file in Finder (or Open With › Junction), slice a model with Slice\(Marketplace.isAvailable ? ", download from the Marketplace (Beta)" : ""), or ask Claude (it can add files but never start a print)."),
+                .step("Links for agents", "Any AI agent can queue a file with a link: junction://queue?file=~/Downloads/cube.gcode (add &source=Muse to mark it From Muse). Nothing prints until you press Print."),
                 .step("Order", "Drag a row by its ≡ handle, or right-click › Move Up / Move Down (⌥⌘↑ / ⌥⌘↓ in the Print Queue window). The top one in each group is next."),
                 .step("Next file on the card", "When a print finishes, Junction can put the next waiting file on the card while you clear the bed. Turn this on or off in the Print Queue window or Settings › Print Queue."),
                 .step("Check card", "Junction reads the card when it connects and after every upload, print and delete. The refresh button reads it again."),
@@ -155,7 +156,9 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("1. Junction's Claude tools", "Junction checks its built-in connector works. Nothing to do."),
                 .step("2. Claude Desktop", "Press Connect, then restart Claude when asked."),
                 .step("3. Claude Code (optional)", "Only for people who use Claude Code in Terminal. If it isn't installed, this step shows a dash and you can skip it."),
+                .step("4. Muse Code (optional)", "Only for people who use Muse Code, Meta's agent that runs in Terminal. Press Connect. For the Muse app, use the inbox folder below."),
                 .text("Then try asking Claude: “Add ~/Downloads/cube.gcode to my Junction print queue.”"),
+                .step("Muse app and other agents", "Choose a folder in Settings › Claude › Inbox folder (for example Junction Inbox in your home folder) and ask the agent to save G-code there. New files join the Print Queue."),
             ]
         case .power:
             return [

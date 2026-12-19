@@ -40,6 +40,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return .terminateLater
     }
 
+    /// .gcode files opened with Junction and junction://queue?file=… links (OpenHandler).
+    func application(_ application: NSApplication, open urls: [URL]) {
+        OpenHandler.handle(urls)
+    }
+
     // Keep watching the print from the menu bar after the window is closed.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
