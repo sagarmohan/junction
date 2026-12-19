@@ -5,7 +5,7 @@ import AppKit
 /// Guide window (Help → Junction Guide, or the ? buttons) that keeps every topic. The full
 /// User Guide (docs/USER-GUIDE.md) is shown in About and Help → Junction User Guide.
 enum GuideTopic: String, CaseIterable, Identifiable {
-    case gettingStarted, printMethods, queue, simulate, history, sdCard, slicing, marketplace, claude, power, firmware
+    case gettingStarted, printMethods, queue, simulate, history, sdCard, slicing, marketplace, claude, watchFolders, power, firmware
 
     /// Topics listed in the Guide. The App Store build has no Marketplace.
     static var shown: [GuideTopic] { allCases.filter { $0 != .marketplace || Marketplace.isAvailable } }
@@ -23,6 +23,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .slicing: return "Slicing a model"
         case .marketplace: return "The Model Marketplace"
         case .claude: return "Connecting Claude"
+        case .watchFolders: return "Watch folders"
         case .power: return "Printer power looks off"
         case .firmware: return "Updating the firmware"
         }
@@ -39,6 +40,7 @@ enum GuideTopic: String, CaseIterable, Identifiable {
         case .slicing: return "square.stack.3d.up"
         case .marketplace: return "bag"
         case .claude: return "sparkles"
+        case .watchFolders: return "tray.and.arrow.down"
         case .power: return "powerplug"
         case .firmware: return "cpu"
         }
@@ -65,6 +67,8 @@ enum GuideTopic: String, CaseIterable, Identifiable {
             return "Beta, off until you turn it on in Settings. Browse MakerWorld and Printables inside Junction. Downloaded models open in Slice, and G-code goes to the Print Queue."
         case .claude:
             return "Connect Claude so it can add G-code to your queue. Claude can never start a print; only you can."
+        case .watchFolders:
+            return "Any app can hand Junction a print by saving it into a watch folder. G-code joins the Print Queue, models open in Slice, and the original moves to “Added to Junction”."
         case .power:
             return "If a heater doesn't warm within 40 seconds, or the printer restarts as soon as it's asked to heat, it's probably on USB power only. Junction turns the heaters off and stops the job."
         case .firmware:
@@ -102,7 +106,8 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("Ready on the card", "Queued files already on the printer's card. Print starts them straight away, with no copying."),
                 .step("Waiting to go on the card", "Queued files not on the card yet. Put on card copies one without printing; Upload all to card copies them all, one after another. Print over USB is in the right-click menu."),
                 .step("Only on the card", "Files on the card that aren't in the queue, such as ones copied on another computer. Print them, or delete them to tidy up (⌘-click or ⇧-click to pick several)."),
-                .step("Add prints", "Press + or drag .gcode files in, slice a model with Slice\(Marketplace.isAvailable ? ", download from the Marketplace (Beta)" : ""), or ask Claude (it can add files but never start a print)."),
+                .step("Add prints", "Press + or drag .gcode files in, double-click a .gcode file in Finder (or Open With › Junction), slice a model with Slice\(Marketplace.isAvailable ? ", download from the Marketplace (Beta)" : ""), or ask Claude (it can add files but never start a print)."),
+                .step("Links for agents", "Any AI agent can queue a file with a link: junction://queue?file=~/Downloads/cube.gcode (add &source=Muse to mark it From Muse). Nothing prints until you press Print."),
                 .step("Order", "Drag a row by its ≡ handle, or right-click › Move Up / Move Down (⌥⌘↑ / ⌥⌘↓ in the Print Queue window). The top one in each group is next."),
                 .step("Next file on the card", "When a print finishes, Junction can put the next waiting file on the card while you clear the bed. Turn this on or off in the Print Queue window or Settings › Print Queue."),
                 .step("Check card", "Junction reads the card when it connects and after every upload, print and delete. The refresh button reads it again."),
@@ -155,7 +160,17 @@ enum GuideTopic: String, CaseIterable, Identifiable {
                 .step("1. Junction's Claude tools", "Junction checks its built-in connector works. Nothing to do."),
                 .step("2. Claude Desktop", "Press Connect, then restart Claude when asked."),
                 .step("3. Claude Code (optional)", "Only for people who use Claude Code in Terminal. If it isn't installed, this step shows a dash and you can skip it."),
+                .step("4. Muse Code (optional)", "Only for people who use Muse Code, Meta's agent that runs in Terminal. Press Connect. For the Muse app, use a watch folder."),
                 .text("Then try asking Claude: “Add ~/Downloads/cube.gcode to my Junction print queue.”"),
+                .step("Muse app and other agents", "Add a watch folder in Settings › Watch Folders (for example Junction Inbox in your home folder) and ask the agent to save G-code there. New files join the Print Queue."),
+            ]
+        case .watchFolders:
+            return [
+                .text("A watch folder lets any app send Junction a file with no setup: a slicer exporting G-code, a browser download, an AI agent such as the Muse app, or a synced Dropbox or iCloud folder. Nothing prints until you press Print."),
+                .step("1. Add a folder", "Settings › Watch Folders › Add Folder…, or Use Junction Inbox to make one in your home folder. Give it a label; queue items show “From” that label."),
+                .step("2. Save files into it", "Point the other app's save or export folder at it. Junction waits until a file stops changing, so big or syncing files aren't read half-written."),
+                .step("3. Junction takes over", "G-code (.gcode, .gco, .g) joins the Print Queue. STL, 3MF and OBJ models open in Slice. Junction keeps its own copy and moves the original into “Added to Junction” (or the Trash, if you choose)."),
+                .step("If a file can't be added", "It moves into “Couldn't Add” with a note saying why, such as a sliced .gcode.3mf project that needs exporting as plain G-code."),
             ]
         case .power:
             return [

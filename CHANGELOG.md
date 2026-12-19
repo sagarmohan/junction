@@ -31,6 +31,26 @@ the release workflow copies that section into the GitHub Release notes.
   can't reset boards that restart on DTR and kill an SD print.
 
 ### Added
+- **Open .gcode files with Junction, and junction:// links.** Double-click a .gcode file
+  (or Open With › Junction) and it joins the Print Queue. Any AI agent, Muse included, can
+  queue a file it made by opening `junction://queue?file=~/path/print.gcode` (optional
+  `&name=`, `&note=` and `&source=Muse`). Nothing prints until you press Print.
+- **Watch folders: any app can send Junction a print.** Settings › Watch Folders: add one
+  or more folders (or press **Use Junction Inbox** to make one in your home folder) and
+  give each a label. Anything that can save a file can then hand Junction a print with no
+  setup: a slicer's export folder, a browser download, an AI agent like the Muse app, or a
+  Dropbox or iCloud folder. Junction waits until a file stops changing, then G-code joins
+  the Print Queue marked "From" the folder's label, and STL, 3MF and OBJ models open in
+  Slice. Junction keeps its own copy and moves the original into "Added to Junction" (or
+  the Trash, if you choose). A file it can't use, such as a sliced .gcode.3mf project,
+  moves into "Couldn't Add" with a note saying why. Settings shows what was picked up
+  recently, and a notification says when a file arrives. Nothing prints until you press
+  Print.
+- **Muse Code can use Junction too.** Connect to Claude now has a fourth, optional step for
+  Muse Code, Meta's AI agent that runs in Terminal. Press **Connect** and Junction adds
+  itself to Muse Code's settings (keeping a backup), so Muse can add G-code to your Print
+  Queue, list it and remove items, just like Claude. Like Claude, it can never start a
+  print. Files Muse adds are marked "From Muse". For the Muse app, use a watch folder.
 - **Try a Sample Print** (Help menu). Plays a built-in 20 mm cube, sliced for the Ender 3 V2
   3D Printer, in Simulate at 300×, so you can see the print view with no printer or files.
 - **Getting Started cards.** The first time Junction opens, seven cards with hand-drawn

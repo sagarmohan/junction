@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-// junction-mcp: a tiny MCP server that lets Claude (Claude Desktop, Claude Code) add
+// junction-mcp: a tiny MCP server that lets Claude (Claude Desktop, Claude Code) or Muse Code add
 // G-code files to Junction's print queue.
 //
 // It speaks MCP over stdio: newline-delimited JSON-RPC 2.0, one message per line.
@@ -13,6 +13,9 @@ import Security
 //   ~/Library/Application Support/Junction/Queue/Inbox/       drop box (written by this server)
 //     <id>.gcode + <id>.json   a file to add; the .json (name, note, source) is written last
 //     <id>.remove              a queue item id to remove
+
+/// Who started this server, shown as the queue item's source. Set from `initialize`.
+var agentName = "Claude"
 
 let serverName = "junction"
 let serverVersion = "0.4.0"
@@ -171,7 +174,7 @@ func addToQueue(_ args: [String: Any]) throws -> String {
     }
 
     let name = (args["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? defaultName
-    var meta: [String: Any] = ["name": name, "source": "Claude", "addedAt": ISO8601DateFormatter().string(from: Date())]
+    var meta: [String: Any] = ["name": name, "source": agentName, "addedAt": ISO8601DateFormatter().string(from: Date())]
     if let note { meta["note"] = note }
     if let path, !path.isEmpty { meta["originalPath"] = (path as NSString).expandingTildeInPath }
     // The sidecar goes last: Junction only takes a .gcode once its .json exists.
@@ -261,6 +264,7 @@ func removeFromQueue(_ args: [String: Any]) throws -> String {
 
 // MARK: - Main loop
 
+
 func handle(_ message: [String: Any]) {
     let method = message["method"] as? String ?? ""
     guard let id = message["id"] else { return } // notifications need no reply
@@ -269,6 +273,8 @@ func handle(_ message: [String: Any]) {
     switch method {
     case "initialize":
         let requested = params["protocolVersion"] as? String ?? "2025-06-18"
+        let client = ((params["clientInfo"] as? [String: Any])?["name"] as? String ?? "").lowercased()
+        agentName = client.contains("muse") ? "Muse" : "Claude"
         respond(id, result: [
             "protocolVersion": requested,
             "capabilities": ["tools": ["listChanged": false]],

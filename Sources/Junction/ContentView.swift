@@ -244,8 +244,8 @@ struct ContentView: View {
                 .foregroundStyle(onCard ? Color.green : Color.orange)
                 .help(onCard ? "On the printer's card as \(item.sdName ?? "")" : "Not on the card yet")
             Text(item.name).lineLimit(1).truncationMode(.middle)
-            if item.source == "Claude" {
-                Image(systemName: "sparkles").font(.caption2).foregroundStyle(.orange).help("Added by Claude")
+            if SourceBadge.isAgent(item.source) || SourceBadge.isWatchFolder(item.source) {
+                Image(systemName: "sparkles").font(.caption2).foregroundStyle(.orange).help("Added by \(item.source)")
             }
             Spacer()
             if uploading, let job = printer.hostJob {
@@ -608,6 +608,7 @@ struct ContentView: View {
         .sheet(isPresented: $showGettingStarted) {
             GettingStartedSheet { showGettingStarted = false }
         }
+        .onAppear { OpenHandler.openWindow = openWindow }
         .onReceive(NotificationCenter.default.publisher(for: .junctionShowGettingStarted)) { _ in
             whatsNewSince = nil
             showGettingStarted = true

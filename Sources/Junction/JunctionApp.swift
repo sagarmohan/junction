@@ -12,6 +12,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         PrinterModel.shared.startUp()
         // Start watching for files Claude sends, even before the Queue window is opened.
         _ = PrintQueue.shared
+        // Pick up files other apps save into the watch folders (Settings › Watch Folders).
+        WatchFolders.shared.start()
         // Listen for models handed over for slicing (e.g. from the model library).
         _ = SliceSession.shared
     }
@@ -38,6 +40,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             sender.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater
+    }
+
+    /// .gcode files opened with Junction and junction://queue?file=… links (OpenHandler).
+    func application(_ application: NSApplication, open urls: [URL]) {
+        OpenHandler.handle(urls)
     }
 
     // Keep watching the print from the menu bar after the window is closed.

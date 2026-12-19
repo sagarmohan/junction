@@ -4,6 +4,15 @@ One section per build, newest first. Junction shows the sections newer than the 
 last opened, once, the first time a new build launches. Help › What's New in Junction
 shows them again.
 
+## Build 161
+
+- **Watch folders.** Settings › Watch Folders: any app that can save a file can now send
+  Junction a print. Save G-code into a watch folder and it joins the Print Queue; save an
+  STL, 3MF or OBJ and it opens in Slice. The original moves into "Added to Junction" so
+  it's never added twice. Nothing prints until you press Print.
+- **Open .gcode files with Junction**, and `junction://queue?file=…` links, add the file to
+  the Print Queue.
+
 ## Build 153
 
 - **Every window now has the Printer Control look,** including Update Firmware.

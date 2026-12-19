@@ -362,7 +362,36 @@ time and the 3D view still work.
   already has, which is copied and left where it is. It writes only to the queue's inbox
   (`Junction/Queue/Inbox`); the app moves files to `Queue/Files` and, after a print, to the
   Done folder. It never touches the printer.
-- **Connect to Claude** (Junction menu, Queue window): three steps. (1) Runs
+- **Opening files and links** (`OpenHandler.swift`, `AppDelegate.application(_:open:)`):
+  Info.plist (make-app.sh) imports UTI `com.junctionprint.gcode` (.gcode/.gco/.g, conforms
+  to public.plain-text) with a Viewer document type at rank Default, and registers URL
+  scheme `junction`. A file URL is added with source "Finder". `junction://queue?file=`
+  takes a path (`~` expanded) or a `file://` URL, plus optional `name` (≤120 chars), `note`
+  (≤500) and `source` (≤30, default "Link"). Missing files and other hosts show an alert.
+  If the file can't be read (App Store sandbox), an Open panel at that file asks the user to
+  confirm, which grants access. The last added item is selected, the app comes forward and
+  the Print Queue window opens (ContentView stores its `openWindow` action in
+  `OpenHandler.openWindow`). Never starts a print.
+- **Watch folders** (Settings › Watch Folders, `WatchFolders.swift`, `WatchFoldersView.swift`):
+  hand-off with no integration for any app that can save a file (slicer export folders,
+  downloads, the Muse app, synced Dropbox/iCloud folders). A list of `WatchFolder`
+  (`path`, `label`, `enabled`, `accessKey`; JSON in `watchFolders.list`), each remembered
+  through `FolderAccess` under its own key (security-scoped in the App Store build). PR 14's
+  single `queue.inboxFolder`/`queue.inboxFolderSource` is moved into the list once.
+  `WatchFolders.shared.start()` (at launch) checks every enabled folder every 2 s, top level
+  only, skipping hidden files, partial downloads (`.part`, `.crdownload`, `.download`,
+  `.tmp`…) and folders. A file is taken once its size is non-zero and its size and
+  modification date match the previous check. G-code → `PrintQueue.add(source: label)`;
+  STL/OBJ/3MF → copied to `Slicing/Imported/` and opened with `SliceSession.open`, Slice
+  window opened (setting `watchFolders.openModelsInSlice`, default on; when off, left in
+  place); `.gcode.3mf` → refused with a reason. After a success the original moves to
+  `Added to Junction/` (`name 2.ext` if taken) or the Trash (`watchFolders.afterAdding`);
+  after a failure it moves to `Couldn't Add/` with a `.txt` note. A file that can't be
+  moved is remembered for the session instead of deleted. The last 30 outcomes are kept
+  in `watchFolders.recent`; `watchFolders.notify` (default on) posts a notification per
+  file. Junction's own folders (queue, Slicing, done folder and anything inside them) are
+  refused. Queue items whose source is a folder label get a "From …" badge with a tray icon.
+- **Connect to Claude** (Junction menu, Queue window): four steps. (1) Runs
   `junction-mcp` with `initialize` and `tools/list` to check it answers. (2) Claude Desktop
   (bundle id `com.anthropic.claudefordesktop`): adds `mcpServers.junction.command` to
   `~/Library/Application Support/Claude/claude_desktop_config.json`, keeping other keys and
@@ -371,7 +400,15 @@ time and the 3D view still work.
   `~/.claude/local`, `/opt/homebrew/bin` or `/usr/local/bin` and runs
   `claude mcp add --scope user junction <path>` (removing an older entry first); without
   the CLI it offers the command to copy. Status is read from those config files and
-  `~/.claude.json`.
+  `~/.claude.json`. (4) Muse Code (Meta's terminal agent): shown when `muse` is in
+  `~/.local/bin`, `~/.muse/bin`, `/opt/homebrew/bin` or `/usr/local/bin`, or
+  `~/.config/muse/` exists. Adds `mcp_servers.junction` = `{transport: "stdio", command:
+  <path>, args: []}` to `~/.config/muse/settings.json`, sets `schema_version: 1` if missing
+  (Muse Code won't start without it), keeps a `.junction-backup` copy and refuses invalid
+  JSON. The App Store build offers the snippet to copy instead. The Muse app has no MCP
+  server setting, so it saves into a watch folder.
+  `junction-mcp` reads `clientInfo.name` on `initialize`; a client whose name contains
+  "muse" marks queued files with source "Muse", otherwise "Claude".
 - **Model Marketplace (Beta)** (Printer → Model Marketplace (Beta)…, ⇧⌘L, or Marketplace in the
   sidebar). Hidden unless Settings › Marketplace › Show the Model Marketplace is on
   (`marketplace.enabled`, default off); with it off the sidebar section and menu item are
@@ -462,7 +499,7 @@ started from the sidebar or an upload finishes, and the job's size matches that 
 send `M30 <name>` 3 s later; stopped jobs clear it), `slicerKind`, `slicerApp.prusa`, `slicerApp.orca`,
 `marketplace.enabled` (default off), `marketplace.site`, `marketplace.favorites`, `marketplace.recent` (JSON), `marketplace.autoSlice`,
 `filamentFromGCode`, `moveFinishedToDone`, `doneFolderPath`, `showLaunchScreen`,
-`tips.allHidden`, `tip.dismissed.<topic>`, `sidebar.*Expanded`, `successfulPrintCount`, `ratingPromptVersion`.
+`tips.allHidden`, `tip.dismissed.<topic>`, `watchFolders.*` (list, recent, afterAdding, openModelsInSlice, notify), `sidebar.*Expanded`, `successfulPrintCount`, `ratingPromptVersion`.
 
 The queue lives in `~/Library/Application Support/Junction/Queue/`: `queue.json` (the
 ordered items; written only by the app), `Files/` (a copy of each item's G-code) and
@@ -494,6 +531,8 @@ the app checks it every 2 s).
 | `PrinterQueue.swift` | Upload/stream/copy-to-card actions, SD byte mapping, 8.3 names |
 | `QueueView.swift` | Print Queue window, job banner, 3D preview |
 | `ClaudeSetupView.swift` | Connect to Claude setup, connection status |
+| `OpenHandler.swift` | Opening .gcode files and `junction://queue` links |
+| `WatchFolders.swift`, `WatchFoldersView.swift` | Watch folders: checking, ingesting, moving originals; Settings tab |
 | `Slicing/SlicerEngine.swift` | Engine protocol, slicer kinds, process runner, chosen slicer and test |
 | `Slicing/PrusaSlicerEngine.swift`, `OrcaSlicerEngine.swift` | The two engines |
 | `Slicing/SlicerInstaller.swift` | Download, verify and install a slicer from GitHub |

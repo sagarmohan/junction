@@ -566,7 +566,7 @@ struct QueueRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(item.name).lineLimit(1)
-                    if item.source == "Claude" { SourceBadge(source: item.source) }
+                    if SourceBadge.isAgent(item.source) || SourceBadge.isWatchFolder(item.source) { SourceBadge(source: item.source) }
                 }
                 HStack(spacing: 8) {
                     if analyzing { Text("Reading…") }
@@ -655,11 +655,21 @@ struct SDDeletionStatus: View {
 
 struct SourceBadge: View {
     let source: String
+    /// Items an AI agent added through junction-mcp.
+    @MainActor static func isAgent(_ source: String) -> Bool {
+        source == "Claude" || source == "Muse"
+    }
+    /// Items picked up from a watch folder.
+    @MainActor static func isWatchFolder(_ source: String) -> Bool {
+        !isAgent(source) && WatchFolders.shared.isFolderLabel(source)
+    }
+
     var body: some View {
-        Label(source == "Claude" ? "From Claude" : source, systemImage: source == "Claude" ? "sparkles" : "folder")
+        Label(Self.isAgent(source) || Self.isWatchFolder(source) ? "From \(source)" : source,
+              systemImage: Self.isAgent(source) ? "sparkles" : Self.isWatchFolder(source) ? "tray.and.arrow.down" : "folder")
             .font(.caption2.weight(.medium))
             .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(source == "Claude" ? Color.orange.opacity(0.18) : Color.secondary.opacity(0.15), in: Capsule())
+            .background(Self.isAgent(source) ? Color.orange.opacity(0.18) : Color.secondary.opacity(0.15), in: Capsule())
     }
 }
 

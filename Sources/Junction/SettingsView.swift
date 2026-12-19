@@ -33,9 +33,13 @@ struct SettingsView: View {
                 .tabItem { Label("Slicer", systemImage: "square.stack.3d.up") }
                 .tag(SettingsTab.slicer)
             claudePane
-                .settingsPane(height: 240)
+                .settingsPane(height: 300)
                 .tabItem { Label("Claude", systemImage: "sparkles") }
                 .tag(SettingsTab.claude)
+            WatchFoldersPane()
+                .settingsPane(height: 560)
+                .tabItem { Label("Watch Folders", systemImage: "tray.and.arrow.down") }
+                .tag(SettingsTab.watchFolders)
             if Marketplace.isAvailable {
                 Form { MarketplaceSettingsSection() }
                     .settingsPane(height: 340)
@@ -175,7 +179,13 @@ struct SettingsView: View {
             } header: {
                 Text("Claude")
             } footer: {
-                Text("Connect Claude so it can add G-code to your Print Queue. Claude can never start a print; only you can.")
+                Text("Connect Claude (or Muse Code) so it can add G-code to your Print Queue. It can never start a print; only you can.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section {
+                Button("Watch Folders…") { SettingsTab.watchFolders.select() }
+            } footer: {
+                Text("Agents that can save files but don't use Junction's connector, like the Muse app, can save G-code into a watch folder instead.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -214,7 +224,7 @@ struct SettingsView: View {
 /// The Settings window's tabs. Stored so it reopens on the last tab, and so other windows
 /// (Slice's "change in Settings") can open it on the right one.
 enum SettingsTab: String {
-    case general, printer, queue, slicer, claude, marketplace
+    case general, printer, queue, slicer, claude, watchFolders, marketplace
     static let storageKey = "settings.tab"
 
     /// Opens Settings on this tab.

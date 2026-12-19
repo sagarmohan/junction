@@ -6,7 +6,7 @@ the printer. This guide covers everything in Junction 0.6. For short help on one
 press ⌘? or any ? button in the app. For a narrated ten-minute walk-through, see
 **The Junction tour** below.
 
-_Last updated for version 0.6.0, build 153._
+_Last updated for version 0.6.0, build 161._
 
 ## Contents
 
@@ -21,6 +21,7 @@ _Last updated for version 0.6.0, build 153._
 - Slicing models
 - The Model Marketplace (Beta)
 - Connecting Claude
+- Watch folders
 - Print History and the done folder
 - The power-off check
 - Printer Control and the Console
@@ -139,8 +140,15 @@ on the printer's SD card. It has three groups:
 The top item in each group is next.
 
 - **Add prints** by pressing + or dragging .gcode files onto the main window or the Print
-  Queue window, by slicing a model with Slice, by downloading G-code from the
+  Queue window, by double-clicking a .gcode file in Finder (or right-click › Open With ›
+  Junction), by slicing a model with Slice, by downloading G-code from the
   Marketplace (Beta), or by asking Claude.
+- **Links for AI agents.** Any agent that can write a G-code file and open a link can queue
+  it, with no setup: `junction://queue?file=~/Downloads/cube.gcode`. Optional extras:
+  `&name=` (what the queue calls it), `&note=`, and `&source=Muse` (shows "From Muse").
+  Agents can also just open the file with Junction (`open -a Junction cube.gcode`). Either
+  way the file only joins the queue; nothing prints until you press Print. In the App Store
+  version, Junction asks you to confirm the file the first time a link points at it.
 - **Reorder** by grabbing a row by its ≡ handle and dragging it up or down within its
   group, in the sidebar or the Print Queue window. Or right-click a file and choose
   **Move to Top**, **Move Up**, **Move Down** or **Move to Bottom**. In the Print Queue
@@ -322,7 +330,7 @@ can add files, list the queue and remove items. **Claude can never start a print
 control the printer.** Only you can.
 
 Open **Junction › Connect to Claude…** (also in Settings › Claude and the Queue window).
-The window shows three steps:
+The window shows four steps:
 
 1. **Junction's Claude tools.** Junction checks its built-in connector works. Nothing to do.
 2. **Claude Desktop.** If the Claude app is installed, press **Connect**. Junction adds
@@ -331,10 +339,22 @@ The window shows three steps:
 3. **Claude Code (optional).** Only for people who use Claude Code, Anthropic's
    command-line tool. If it's installed, press **Connect**; if not, this step shows a dash
    and you can ignore it. Claude Desktop alone is enough.
+4. **Muse Code (optional).** Only for people who use Muse Code, Meta's AI agent that runs
+   in Terminal. Press **Connect** and Junction adds itself to Muse Code's settings
+   (`~/.config/muse/settings.json`, keeping a backup). New Muse Code sessions can then use
+   Junction; type `/mcp` in Muse to check. For the Muse app, use a watch folder (below).
+
+### The Muse app and other agents
+
+Some AI agents, like the Muse app from Meta, can save files on your Mac but don't use
+Junction's connector. They can send prints through a [watch folder](#watch-folders): add
+one such as **Junction Inbox** in Settings › Watch Folders, label it **Muse**, and ask the
+agent to save the G-code it makes there, for example "Save it as cube.gcode in
+~/Junction Inbox". The file appears in the Print Queue marked "From Muse".
 
 Once connected, try asking Claude: "Add ~/Downloads/cube.gcode to my Junction print
-queue." The file appears in the Print Queue marked as coming from Claude, and you decide when to
-print it.
+queue." The file appears in the Print Queue marked as coming from Claude (or Muse), and you decide
+when to print it.
 
 ### Where Claude's files go
 
@@ -352,6 +372,47 @@ not in your folders:
    moves to the **Done** folder (Settings › Print Queue). Print History can put it back.
 
 Settings › Print Queue shows these folders and opens them in Finder.
+
+## Watch folders
+
+A watch folder lets any app send Junction a file, with no setup in that app: a slicer's
+export folder, your browser's downloads, an AI agent such as the Muse app, or a Dropbox or
+iCloud folder that another computer saves into. Nothing prints until you press Print.
+
+**Add a folder.** Open **Settings › Watch Folders** and press **Add Folder…** (you can make
+a new folder in the panel), or press **Use Junction Inbox** to make a Junction Inbox folder
+in your home folder. You can watch several folders. Each one has:
+
+- a **switch** to pause it without removing it,
+- a **label**, shown as "From …" on the queue items it adds (it starts as the folder's
+  name; type something like **Muse** or **PrusaSlicer**),
+- **Show** to open it in Finder, and **Remove** to stop watching it (nothing in it is
+  deleted).
+
+Junction's own folders (the queue, the sliced-files folder and the done folder) can't be
+watch folders, so Junction never picks up its own files.
+
+**What Junction does with a file.** Every couple of seconds Junction looks in each folder.
+It waits until a new file's size stops changing, so a big download or a file still syncing
+isn't read half-written. Then:
+
+| File | What happens |
+|---|---|
+| G-code (`.gcode`, `.gco`, `.g`) | Joins the Print Queue, marked "From" the folder's label. |
+| A model (`.stl`, `.3mf`, `.obj`) | Opens in the Slice window, so you can pick settings and slice it. Turn off **Open STL, 3MF and OBJ models in Slice** to leave models alone. |
+| A sliced `.gcode.3mf` project (Bambu Studio, OrcaSlicer) | Not used: export plain G-code from the slicer instead. |
+| Anything else, and hidden or half-downloaded files | Left alone. |
+
+Junction keeps its own copy of every file it takes, then moves the original into an
+**Added to Junction** folder inside the watch folder, so it's never added twice. Choose
+**Move it to the Trash** under **After Junction takes a file** if you'd rather not keep
+the originals. A file Junction can't use moves into **Couldn't Add**, next to a short
+note saying why.
+
+**Recent** in Settings lists the last files picked up and what happened to each, and a
+notification tells you when a file arrives (turn it off with **Notify me when a file is
+picked up**). Junction only watches while it's open; files saved while it's closed are
+picked up the next time it opens.
 
 ## Print History and the done folder
 
@@ -491,7 +552,7 @@ printer: install the right one the same way.
 
 ## Settings
 
-Open Junction › Settings… (⌘,). Settings has six tabs along the top. Each one scrolls if
+Open Junction › Settings… (⌘,). Settings has seven tabs along the top. Each one scrolls if
 it holds more than fits, and Settings opens on the tab you used last.
 
 | Tab | What it does |
@@ -501,6 +562,7 @@ it holds more than fits, and Settings opens on the tab you used last.
 | Print Queue | Put the next file on the card when a print finishes. Show the queue folder. Move finished prints to the done folder, and choose that folder. |
 | Slicer | Choose, install and test PrusaSlicer or OrcaSlicer. Slice's **change in Settings** link opens this tab. |
 | Claude | Connection status and **Set Up…** for Connect to Claude. |
+| Watch Folders | Folders other apps save prints into, each with a switch and a label; what to do with the original after Junction takes it; whether models open in Slice; notifications; recent activity. See [Watch folders](#watch-folders). |
 | Marketplace (Beta) | Show the Model Marketplace (off at first). While it's on: open downloaded models in Slice straight away, show the downloads folder, sign out of the sites. |
 
 The print view's colour is set in the 3D view itself: **Filament** draws the model in
